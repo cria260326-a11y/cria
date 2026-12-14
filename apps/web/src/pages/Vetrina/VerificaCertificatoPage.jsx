@@ -32,7 +32,7 @@ import {
 
 const FONT_TITOLI = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400,50;0,9..144,600,50&display=swap';
 
-const P3 = PRODOTTI.P3;
+const P3 = PRODOTTI.P4;
 const CODICI_DEMO = ['CRIA-7K2Q-94HF', 'CRIA-3XDM-5PLA'];
 
 // ─── Limite ai tentativi ──────────────────────────────────────────────────────
@@ -93,7 +93,7 @@ const ValoreDiOggi = () => (
             Il certificato dice com’è andato il periodo certificato, non com’è oggi. Per il semaforo di oggi serve
             un’interrogazione:{' '}
             <Link to="/verifica" className="font-medium text-[#1A2D52] underline underline-offset-4 hover:no-underline">{P3.nome}</Link>,
-            {' '}{prezzoProdotto('P3')}.
+            {' '}{prezzoProdotto('P4')}.
         </p>
     </div>
 );

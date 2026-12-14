@@ -155,9 +155,9 @@ const VenditePage = () => {
                                 )}
                                 {...dati.unaTantum.quota}
                                 nota="Si paga prima della verifica di CRIA" />
-                            <RigaUnaTantum testa={<TestaProdotto codice="P3" />} {...dati.unaTantum.P3}
-                                nota={`Diventa un credito per ${PRODOTTI.P3.scalabileEntroGiorni} giorni`} />
-                            <RigaUnaTantum testa={<TestaProdotto codice="P7" />} {...dati.unaTantum.P7}
+                            <RigaUnaTantum testa={<TestaProdotto codice="P4" />} {...dati.unaTantum.P4}
+                                nota={`Diventa un credito per ${PRODOTTI.P4.scalabileEntroGiorni} giorni`} />
+                            <RigaUnaTantum testa={<TestaProdotto codice="CERT" />} {...dati.unaTantum.CERT}
                                 nota={`Più ${dati.certificatiGratuiti} certificati gratuiti a chi ha un contratto CRIA: non sono vendite`} />
                             <div className="py-3 flex items-start gap-3">
                                 <TestaProdotto codice="P6" />
@@ -225,7 +225,7 @@ const VenditePage = () => {
                         <p className="max-w-3xl">
                             La provvigione è una quota del valore del primo anno, con le aliquote di Impostazioni:{' '}
                             {Object.entries(ALIQUOTE_PROVVIGIONE).map(([c, a]) => `${a}% ${c}`).join(', ')}.
-                            P1E, P5 e P7 un’aliquota non ce l’hanno ancora.
+                            P5, P7 e il certificato un’aliquota non ce l’hanno ancora.
                         </p>
                         <Link to="/dashboard/admin/provvigioni" className="inline-flex items-center gap-1 font-medium text-foreground hover:underline">
                             Pagamenti in Provvigioni <ArrowRight className="w-3.5 h-3.5" />

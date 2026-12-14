@@ -25,7 +25,7 @@ const fontMono = `'JetBrains Mono', 'SF Mono', monospace`;
 const fontSettingsSoft = "'SOFT' 50, 'opsz' 144";
 
 // non ha ancora questo valore: sta qui, in un posto solo.
-const P3 = PRODOTTI.P3;
+const P3 = PRODOTTI.P4;
 const PREZZO = fmtEuro(P3.prezzo);
 const ORE = P3.oreEsito;
 const GIORNI_SCALA = P3.scalabileEntroGiorni;
@@ -567,7 +567,7 @@ const AltreStrade = () => {
         {
             icon: FileText,
             titolo: t('verifica.altriCasi.caso2.titolo'),
-            desc: t('verifica.altriCasi.caso2.testo', { prezzo: fmtEuro(PRODOTTI.P7.prezzo) }),
+            desc: t('verifica.altriCasi.caso2.testo', { prezzo: fmtEuro(PRODOTTI.CERT.prezzo) }),
             link: { to: '/per-inquilini', label: t('verifica.altriCasi.caso2.link') },
         },
         {
@@ -758,7 +758,7 @@ const VerificaInquilinoPage = () => {
         <>
             <Helmet>
                 <title>{semplice(t('verifica.meta.titolo', { nomeProdotto: P3.nome }))}</title>
-                <meta name="description" content={semplice(t('verifica.meta.descrizione', { ore: ORE, prezzo: prezzoProdotto('P3'), giorni: GIORNI_SCALA }))} />
+                <meta name="description" content={semplice(t('verifica.meta.descrizione', { ore: ORE, prezzo: prezzoProdotto('P4'), giorni: GIORNI_SCALA }))} />
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
                 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300,50;0,9..144,400,50;0,9..144,500,50;0,9..144,600,50;0,9..144,700,50;1,9..144,300,50;1,9..144,400,50&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />

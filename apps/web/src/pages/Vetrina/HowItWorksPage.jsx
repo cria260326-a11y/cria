@@ -917,8 +917,8 @@ const SeNonPaga = () => {
 
 // ─── 06 I PRODOTTI DEL PROPRIETARIO ───────────────────────────────────────────
 // Gli id restano quelli linkati dalle altre pagine (/come-funziona#cria-gestione).
-const ANCORE_PRODOTTO = { P1: 'cria-gestione', P1E: 'cria-gestione-esistente', P2: 'cria-completo', P5: 'cria-segnalazione' };
-const COLORI_PRODOTTO = { P1: '#22C55E', P1E: '#0EA5E9', P2: '#1A2D52', P5: '#6B6B5E' };
+const ANCORE_PRODOTTO = { P1: 'cria-gestione', P2: 'cria-completo', P5: 'cria-segnalazione' };
+const COLORI_PRODOTTO = { P1: '#22C55E', P2: '#1A2D52', P5: '#6B6B5E' };
 
 const Si = ({ testo }) => (
   <span className="inline-flex items-center gap-1.5 justify-center">
@@ -1033,13 +1033,13 @@ const CTAFinale = () => {
     {
       chi: t('comeFunziona.chiusura.porta2.chi'),
       cosa: t('comeFunziona.chiusura.porta2.titolo'),
-      dettaglio: t('comeFunziona.chiusura.porta2.testo', { nomeProdotto: nomeProdotto('P3'), prezzo: prezzoProdotto('P3'), ore: PRODOTTI.P3.oreEsito }),
+      dettaglio: t('comeFunziona.chiusura.porta2.testo', { nomeProdotto: nomeProdotto('P4'), prezzo: prezzoProdotto('P4'), ore: PRODOTTI.P4.oreEsito }),
       to: '/verifica',
     },
     {
       chi: t('comeFunziona.chiusura.porta3.chi'),
       cosa: t('comeFunziona.chiusura.porta3.titolo'),
-      dettaglio: t('comeFunziona.chiusura.porta3.testo', { prezzo: fmtEuro(PRODOTTI.P7.prezzo) }),
+      dettaglio: t('comeFunziona.chiusura.porta3.testo', { prezzo: fmtEuro(PRODOTTI.CERT.prezzo) }),
       to: '/per-inquilini',
     },
     {

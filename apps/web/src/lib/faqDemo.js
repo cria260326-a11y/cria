@@ -43,16 +43,15 @@ export const PAGINE_FAQ = [
 export const SEGNAPOSTO = [
     { chiave: 'quota_iscrizione', etichetta: 'Quota di iscrizione', valore: () => fmtEuro(PARAMETRI.quotaIscrizione) },
     { chiave: 'prezzo_P1', etichetta: `Prezzo ${PRODOTTI.P1.nome}, nuovo contratto`, valore: () => prezzoProdotto('P1') },
-    { chiave: 'prezzo_P1E', etichetta: `Prezzo ${PRODOTTI.P1E.nome}, contratto esistente`, valore: () => prezzoProdotto('P1E') },
     { chiave: 'prezzo_P2', etichetta: `Prezzo ${PRODOTTI.P2.nome}`, valore: () => prezzoProdotto('P2') },
     { chiave: 'prezzo_P5', etichetta: `Prezzo ${PRODOTTI.P5.nome}`, valore: () => prezzoProdotto('P5') },
-    { chiave: 'prezzo_P3', etichetta: `Prezzo ${PRODOTTI.P3.nome}`, valore: () => prezzoProdotto('P3') },
-    { chiave: 'prezzo_P7', etichetta: `Prezzo ${PRODOTTI.P7.nome}`, valore: () => prezzoProdotto('P7') },
+    { chiave: 'prezzo_P3', etichetta: `Prezzo ${PRODOTTI.P4.nome}`, valore: () => prezzoProdotto('P4') },
+    { chiave: 'prezzo_P7', etichetta: `Prezzo ${PRODOTTI.CERT.nome}`, valore: () => prezzoProdotto('CERT') },
     { chiave: 'giorni_finestra', etichetta: 'Giorni della finestra di copertura', valore: () => String(PARAMETRI.giorniFinestraCopertura) },
     { chiave: 'giorno_chiusura', etichetta: 'Giorno di chiusura del mese', valore: () => String(PARAMETRI.giornoChiusuraMese) },
     { chiave: 'giorni_contestazione', etichetta: 'Giorni per contestare', valore: () => String(PARAMETRI.giorniContestazione) },
     { chiave: 'giorni_risposta', etichetta: 'Giorni per la decisione di CRIA', valore: () => String(PARAMETRI.giorniRispostaContestazione) },
-    { chiave: 'ore_esito', etichetta: `Ore per l’esito di ${PRODOTTI.P3.nome}`, valore: () => String(PRODOTTI.P3.oreEsito) },
+    { chiave: 'ore_esito', etichetta: `Ore per l’esito di ${PRODOTTI.P4.nome}`, valore: () => String(PRODOTTI.P4.oreEsito) },
 ];
 
 const MAPPA_SEGNAPOSTO = Object.fromEntries(SEGNAPOSTO.map(s => [s.chiave, s.valore]));

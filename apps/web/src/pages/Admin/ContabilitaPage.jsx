@@ -154,7 +154,7 @@ const ContabilitaPage = () => {
                     <Contatore icona={Banknote} colore="bg-emerald-600" etichetta="Canoni da girare ai proprietari" valore={euro(totaleP2.daGirare)}
                         nota={`Incassati ${euro(totaleP2.incassato)} nel mese col P2`} />
                     <Contatore icona={Wallet} colore="bg-amber-500" etichetta="Crediti CRIA Verifica aperti" valore={euro(crediti.disponibili.importo)}
-                        nota={`${crediti.disponibili.n} da scalare entro ${PRODOTTI.P3.scalabileEntroGiorni} giorni`} />
+                        nota={`${crediti.disponibili.n} da scalare entro ${PRODOTTI.P4.scalabileEntroGiorni} giorni`} />
                 </div>
 
                 <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
@@ -263,7 +263,7 @@ const ContabilitaPage = () => {
                     </Riquadro>
 
                     <Riquadro icona={Wallet} titolo="Crediti di CRIA Verifica"
-                        sottotitolo={`I ${fmtEuro(PRODOTTI.P3.prezzo)} si scalano dal primo acquisto dello stesso account entro ${PRODOTTI.P3.scalabileEntroGiorni} giorni, uno per acquisto: finché il credito è aperto, è uno sconto che il cliente può ancora chiedere.`}>
+                        sottotitolo={`I ${fmtEuro(PRODOTTI.P4.prezzo)} si scalano dal primo acquisto dello stesso account entro ${PRODOTTI.P4.scalabileEntroGiorni} giorni, uno per acquisto: finché il credito è aperto, è uno sconto che il cliente può ancora chiedere.`}>
                         <div className="divide-y divide-border">
                             <Riga etichetta="Aperti" nota={`${crediti.disponibili.n} · al ${fmtData(OGGI)}`} valore={euro(crediti.disponibili.importo)} forte />
                             <Riga etichetta="Usati in un acquisto" nota={`${crediti.usati.n} ${crediti.usati.n === 1 ? 'credito' : 'crediti'} · diventati sconto`} valore={euro(crediti.usati.importo)} />

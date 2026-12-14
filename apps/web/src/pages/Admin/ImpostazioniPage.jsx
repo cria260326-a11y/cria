@@ -16,7 +16,7 @@ const IMPOSTAZIONI_INIZIALI = {
     // Provvigioni: le stesse aliquote che usa Vendite (O-25)
     provvigioneCommerciale_p1: ALIQUOTE_PROVVIGIONE.P1,
     provvigioneCommerciale_p2: ALIQUOTE_PROVVIGIONE.P2,
-    provvigioneCommerciale_p3: ALIQUOTE_PROVVIGIONE.P3,
+    provvigioneCommerciale_p4: ALIQUOTE_PROVVIGIONE.P4,
     compensoAvvocato_p1: 80,
     compensoAvvocato_p2: 150,
 
@@ -129,7 +129,7 @@ const ImpostazioniPage = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                         <CampoNum label="CRIA Gestione (P1)" value={imp.provvigioneCommerciale_p1} onChange={v => set('provvigioneCommerciale_p1', v)} suffisso="%" />
                         <CampoNum label="CRIA Completo (P2)" value={imp.provvigioneCommerciale_p2} onChange={v => set('provvigioneCommerciale_p2', v)} suffisso="%" />
-                        <CampoNum label="CRIA Verifica (P3)" value={imp.provvigioneCommerciale_p3} onChange={v => set('provvigioneCommerciale_p3', v)} suffisso="%" />
+                        <CampoNum label="CRIA Verifica (P3)" value={imp.provvigioneCommerciale_p4} onChange={v => set('provvigioneCommerciale_p4', v)} suffisso="%" />
                     </div>
                 </Sezione>
 

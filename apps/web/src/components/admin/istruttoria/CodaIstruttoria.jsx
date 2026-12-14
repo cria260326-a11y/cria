@@ -15,7 +15,7 @@ import { Pill, Termine } from '@/components/admin/istruttoria/Elementi';
 export const VISTE = [
     { id: 'da_deliberare', etichetta: 'Da deliberare', filtro: v => v.fase === 'da_deliberare' && v.tipo !== 'verifica', vuota: 'Nessuna pratica da deliberare.' },
     { id: 'in_arrivo', etichetta: 'In arrivo', filtro: v => v.fase === 'in_arrivo', vuota: 'Nessuna pratica in attesa di documenti.' },
-    { id: 'verifiche', etichetta: PRODOTTI.P3.nome, filtro: v => v.tipo === 'verifica', vuota: `Nessuna richiesta di ${PRODOTTI.P3.nome}.` },
+    { id: 'verifiche', etichetta: PRODOTTI.P4.nome, filtro: v => v.tipo === 'verifica', vuota: `Nessuna richiesta di ${PRODOTTI.P4.nome}.` },
     { id: 'deliberate', etichetta: 'Deliberate', filtro: v => v.fase === 'deliberata' && v.tipo !== 'verifica', vuota: 'Nessuna delibera.' },
 ];
 

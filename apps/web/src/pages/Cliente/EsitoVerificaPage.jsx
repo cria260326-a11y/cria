@@ -27,7 +27,7 @@ import { fmtData } from '@/lib/formato';
 // soldi pagati, con la sua scadenza.
 // ═════════════════════════════════════════════════════════════════════════════
 
-const P3 = PRODOTTI.P3;
+const P3 = PRODOTTI.P4;
 const INDIETRO = { to: '/dashboard/cliente', label: 'Le tue verifiche' };
 
 const ICONA_SEMAFORO = {

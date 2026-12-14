@@ -56,7 +56,7 @@ export const TassoDissenso = ({ dissenso, conNomi = true }) => {
                 {mai && (
                     <p className="flex items-start gap-2 text-xs text-amber-800"><AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" /> Nessun dissenso in {anno.totale} delibere: va guardato con il responsabile.</p>
                 )}
-                <p className="text-[11px] text-muted-foreground">Contano solo le delibere con una proposta da cui si poteva dissentire. Le richieste di {PRODOTTI.P3.nome} no.</p>
+                <p className="text-[11px] text-muted-foreground">Contano solo le delibere con una proposta da cui si poteva dissentire. Le richieste di {PRODOTTI.P4.nome} no.</p>
             </CardContent>
         </Card>
     );

@@ -24,7 +24,7 @@ import { fmtData } from '@/lib/formato';
 // su P4.
 // ═════════════════════════════════════════════════════════════════════════════
 
-const P3 = PRODOTTI.P3;
+const P3 = PRODOTTI.P4;
 
 // P4 acquistato ma onboarding non ancora avviato → mostra CTA
 const CONSULENZA_ATTIVA = {

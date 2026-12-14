@@ -30,7 +30,7 @@ import { cn } from '@/lib/utils';
 // Il codice fiscale del candidato si vede per intero solo qui, dove lo si scrive.
 // ═════════════════════════════════════════════════════════════════════════════
 
-const P3 = PRODOTTI.P3;
+const P3 = PRODOTTI.P4;
 const RIQUADRO = cn(SCHEDA, 'p-5 sm:p-8');
 const LUNGHEZZA_CF = 16;
 
@@ -297,9 +297,9 @@ const NuovaVerificaPage = () => {
                                         valore={metodo}
                                         onScegli={(m) => { setMetodo(m); setErroreMetodo(''); }}
                                         disabled={invio}
-                                        prodotto={catalogo.trova('P3')}
+                                        prodotto={catalogo.trova('P4')}
                                         importo={P3.prezzo}
-                                        causale={causaleCliente(catalogo.trova('P3'), nomeVisualizzato(persona))}
+                                        causale={causaleCliente(catalogo.trova('P4'), nomeVisualizzato(persona))}
                                         notaBonifico="La richiesta parte quando il bonifico arriva"
                                     />
                                     {erroreMetodo && <p className="text-sm text-red-600">{erroreMetodo}</p>}

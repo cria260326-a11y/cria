@@ -9,9 +9,9 @@ import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 
 // I prodotti che il catalogo non colora, perché non stanno su un contratto.
 const ALTRI_COLORI = {
-    P3: 'bg-amber-100 text-amber-800',
+    P4: 'bg-amber-100 text-amber-800',
     P6: 'bg-teal-100 text-teal-800',
-    P7: 'bg-emerald-100 text-emerald-800',
+    CERT: 'bg-emerald-100 text-emerald-800',
 };
 
 export const ChipProdotto = ({ codice, conNome = false }) => (

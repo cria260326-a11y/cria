@@ -27,7 +27,7 @@ const {
     giornoScadenzaCanone, giorniFinestraCopertura, giornoChiusuraMese,
     giorniContestazione, giorniRispostaContestazione, solleciti,
 } = PARAMETRI;
-const VERIFICA = PRODOTTI.P3;
+const VERIFICA = PRODOTTI.P4;
 
 const maiuscola = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const elenco = (voci) => (voci.length < 2 ? voci.join('') : `${voci.slice(0, -1).join(', ')} e ${voci[voci.length - 1]}`);
@@ -309,7 +309,6 @@ const DomandaDelMese = () => {
 // ─── I QUATTRO PRODOTTI ───────────────────────────────────────────────────────
 const STILE_PRODOTTO = {
     P1: { colore: '#22C55E' },
-    P1E: { colore: '#C97B5C' },
     P2: { colore: '#E8B59C', scuro: true },
     P5: { colore: '#6B6B5E' },
 };
@@ -710,7 +709,7 @@ const PrimaDiFirmare = () => {
     const passi = [
         { num: '01', titolo: t('perProprietari.verifica.passo1.titolo'), desc: t('perProprietari.verifica.passo1.testo') },
         { num: '02', titolo: t('perProprietari.verifica.passo2.titolo'), desc: t('perProprietari.verifica.passo2.testo') },
-        { num: '03', titolo: t('perProprietari.verifica.passo3.titolo', { prezzo: prezzoProdotto('P3') }), desc: t('perProprietari.verifica.passo3.testo') },
+        { num: '03', titolo: t('perProprietari.verifica.passo3.titolo', { prezzo: prezzoProdotto('P4') }), desc: t('perProprietari.verifica.passo3.testo') },
         { num: '04', titolo: t('perProprietari.verifica.passo4.titolo', { ore: VERIFICA.oreEsito }), desc: t('perProprietari.verifica.passo4.testo') },
     ];
 

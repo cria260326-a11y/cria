@@ -22,7 +22,7 @@ const useColonne = () => {
             link: [
                 { id: 'proprietari', l: t('comune.piede.perChiE.proprietari'), to: '/per-proprietari' },
                 { id: 'inquilini', l: t('comune.piede.perChiE.inquilini'), to: '/per-inquilini' },
-                { id: 'verifica', l: PRODOTTI.P3.nome, to: '/verifica' },
+                { id: 'verifica', l: PRODOTTI.P4.nome, to: '/verifica' },
                 { id: 'agenzie', l: t('comune.piede.perChiE.agenzie', { nomeProdotto: PRODOTTI.P6.nome }), to: '/supporto' },
             ],
         },

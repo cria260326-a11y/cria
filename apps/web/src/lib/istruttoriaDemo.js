@@ -280,7 +280,7 @@ const documentiAutocandidatura = (a, s, chiave, nome) => {
 };
 
 // ─── Le voci della coda ───────────────────────────────────────────────────────
-const TIPO_ETICHETTA = { pratica: 'Pratica', autocandidatura: 'Autocandidatura', verifica: PRODOTTI.P3.nome, contratto: 'Pratica chiusa' };
+const TIPO_ETICHETTA = { pratica: 'Pratica', autocandidatura: 'Autocandidatura', verifica: PRODOTTI.P4.nome, contratto: 'Pratica chiusa' };
 
 const vocePratica = (p, s, deliberaDi) => {
     const chiave = chiaveDi('pratica', p.id);
@@ -357,8 +357,8 @@ const voceAutocandidatura = (a, s, deliberaDi) => {
     return {
         chiave, tipo: 'autocandidatura', id: a.id, raw: a,
         titolo: `Autocandidatura di ${nome}`,
-        sottotitolo: `${PRODOTTI.P7.nome} · ${primaProva || 'nessun immobile indicato'}`,
-        etichettaTipo: TIPO_ETICHETTA.autocandidatura, prodotto: 'P7',
+        sottotitolo: `${PRODOTTI.CERT.nome} · ${primaProva || 'nessun immobile indicato'}`,
+        etichettaTipo: TIPO_ETICHETTA.autocandidatura, prodotto: 'CERT',
         clienteId: a.personaId, cliente: nome, candidato: nome,
         provincia: provinciaDaTesto(primaProva),
         acquisitoDa: ACQUISIZIONI[a.personaId]?.operatoreId || null, acquisizione: ACQUISIZIONI[a.personaId] || null,
@@ -390,7 +390,7 @@ const voceVerifica = (v, deliberaDi) => {
         chiave, tipo: 'verifica', id: v.id, raw: v,
         titolo: `Verifica su ${nomeCandidato(v.soggetto)}`,
         sottotitolo: `Chiesta da ${persona ? nomeVisualizzato(persona) : 'un cliente'} il ${fmtData(v.richiestaIl)}`,
-        etichettaTipo: TIPO_ETICHETTA.verifica, prodotto: 'P3',
+        etichettaTipo: TIPO_ETICHETTA.verifica, prodotto: 'P4',
         clienteId: v.personaId, cliente: persona ? nomeVisualizzato(persona) : 'Cliente', candidato: nomeCandidato(v.soggetto),
         soggetto: v.soggetto,
         provincia: null,
@@ -398,7 +398,7 @@ const voceVerifica = (v, deliberaDi) => {
         complessita: { livello: 'bassa', fattori: [] },
         arrivataIl: v.richiestaIl, completaIl: v.richiestaIl, conclusaIl: v.esito?.il || registro?.deliberataIl || null,
         fase, statoTesto: fase === 'deliberata' ? `Esito pubblicato il ${fmtData(v.esito?.il)}` : `Esito entro il ${fmtData(entro)}`,
-        termine: fase === 'deliberata' ? null : { data: entro, calendario: 'solari', perche: `${PRODOTTI.P3.oreEsito} ore dalla richiesta` },
+        termine: fase === 'deliberata' ? null : { data: entro, calendario: 'solari', perche: `${PRODOTTI.P4.oreEsito} ore dalla richiesta` },
         documenti: [],
         avanzamento: null,
         proposta: null,
@@ -783,9 +783,9 @@ export const riepilogoIstruttoria = (dati) => {
             urgentiPerOperatore: conteggioPerOperatore(documenti.filter(urgente)),
         },
         {
-            chiave: 'verifiche_da_esitare', funzione: 'istruttoria', etichetta: `${PRODOTTI.P3.nome} da esitare`,
+            chiave: 'verifiche_da_esitare', funzione: 'istruttoria', etichetta: `${PRODOTTI.P4.nome} da esitare`,
             valore: verifiche.length, urgenti: verifiche.filter(urgente).length,
-            nota: `Esito in piattaforma entro ${PRODOTTI.P3.oreEsito} ore dalla richiesta`,
+            nota: `Esito in piattaforma entro ${PRODOTTI.P4.oreEsito} ore dalla richiesta`,
             percorso: `${PERCORSO_ISTRUTTORIA}?vista=verifiche`, perOperatore: conteggioPerOperatore(verifiche),
             urgentiPerOperatore: conteggioPerOperatore(verifiche.filter(urgente)),
         },

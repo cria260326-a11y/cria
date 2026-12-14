@@ -24,9 +24,9 @@ const fontSettingsSoft = "'SOFT' 50, 'opsz' 144";
 // I testi sono in src/testi/catalogo/home.js: l'admin li cambia da Testi.
 // Prezzi, percentuali, franchigie e giorni arrivano da catalogo.js e semaforo.js:
 // in questa pagina non si scrive a mano nessun numero del listino o delle regole.
-const P3 = PRODOTTI.P3;
+const P3 = PRODOTTI.P4;
 const P6 = PRODOTTI.P6;
-const P7 = PRODOTTI.P7;
+const P7 = PRODOTTI.CERT;
 
 const mesiTesto = (n) => `${n} ${n === 1 ? 'mese' : 'mesi'}`;
 const giorniTesto = (n) => `${n} ${n === 1 ? 'giorno' : 'giorni'}`;
@@ -544,8 +544,8 @@ const QuattroPorte = () => {
       chi: t('home.porte.porta1.chi'),
       domanda: t('home.porte.porta1.domanda'),
       desc: P3.sintesi,
-      prodotto: nomeProdotto('P3'),
-      prezzo: prezzoProdotto('P3'),
+      prodotto: nomeProdotto('P4'),
+      prezzo: prezzoProdotto('P4'),
       cta: t('home.porte.porta1.pulsante'),
       to: '/verifica',
     },
@@ -868,10 +868,10 @@ const PrimaDiFirmare = () => {
               {t('home.prima.verifica.occhiello')}
             </p>
             <h3 className="text-3xl lg:text-4xl mb-1 leading-tight" style={{ fontFamily: fontHeader, fontVariationSettings: fontSettingsSoft, color: '#1A2D52', fontWeight: 400 }}>
-              {nomeProdotto('P3')}
+              {nomeProdotto('P4')}
             </h3>
             <p className="text-lg italic mb-8" style={{ fontFamily: fontHeader, fontVariationSettings: fontSettingsSoft, color: '#C97B5C', fontWeight: 300 }}>
-              {prezzoProdotto('P3')}
+              {prezzoProdotto('P4')}
             </p>
 
             <div className="grid md:grid-cols-2 gap-8 mb-8">

@@ -12,7 +12,7 @@ import { modelloDelCiclo } from '@/lib/prodottiDemo';
 // Fase 4: tabella parametri_versioni e i parametri congelati sul contratto.
 // ═════════════════════════════════════════════════════════════════════════════
 
-const PRODOTTI_CICLO = ['P1', 'P1E', 'P2', 'P5'];
+const PRODOTTI_CICLO = ['P1', 'P2', 'P5'];
 
 // Scadenza del canone: la dice il contratto di locazione, non il prodotto.
 const GIORNO_SCADENZA = PARAMETRI.giornoScadenzaCanone;
@@ -33,11 +33,6 @@ const VERSIONI = [{
         'P1.sollecito2': 3,
         'P1.chiusura': PARAMETRI.giornoChiusuraMese,
         'P1.franchigia': P.P1.franchigiaMesi,
-        'P1E.finestra': PARAMETRI.giorniFinestraCopertura,
-        'P1E.sollecito1': 1,
-        'P1E.sollecito2': 3,
-        'P1E.chiusura': PARAMETRI.giornoChiusuraMese,
-        'P1E.franchigia': P.P1E.franchigiaMesi,
         'P2.franchigia': P.P2.franchigiaMesi,
         'P5.finestra': PARAMETRI.giorniFinestraCopertura,
         'P5.sollecito1': 1,

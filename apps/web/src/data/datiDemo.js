@@ -141,7 +141,7 @@ export const CONTRATTI = [
     }),
     contratto({
         id: 'c-verdi5',
-        prodotto: 'P1E',
+        prodotto: 'P1',
         canone: 950,
         deposito: 2850,
         immobile: { indirizzo: 'Via Verdi 5', cap: '20121', citta: 'Milano', provincia: 'MI', lat: 45.46902, lng: 9.18871, tipologia: 'Monolocale', mq: 38, catasto: 'Foglio 349 · Particella 114 · Sub 3' },

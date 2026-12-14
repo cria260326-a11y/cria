@@ -9,7 +9,7 @@ import { COPERTURA, SEGNALAZIONE } from '@/lib/etichette';
 import { nomeMese, fmtData, meseSuccessivo } from '@/lib/formato';
 
 // P-11 — «Il canone è arrivato?». Ogni mese il canone scade il giorno
-// giornoScadenzaCanone e chi incassa da sé (P1, P1E, P5) dice se è arrivato.
+// giornoScadenzaCanone e chi incassa da sé (P1, P5) dice se è arrivato.
 // Il mancato pagamento segnalato entro la finestra tiene la copertura; dopo
 // conta lo stesso come non pagato ma la copertura del mese decade; senza
 // risposta entro giornoChiusuraMese il mese è non rilevato. Con CRIA
