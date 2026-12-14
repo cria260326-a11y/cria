@@ -169,7 +169,7 @@ import ProfiloCommercialePage from '@/pages/Commerciale/ProfiloCommercialePage';
    ═══════════════════════════════════════════════════════════════════════════ */
 function App() {
    return (
-      <BrowserRouter>
+      <BrowserRouter basename="/test">
          <ScrollToTop />
          <TestiProvider>
          <AuthProvider>

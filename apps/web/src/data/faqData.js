@@ -40,7 +40,7 @@ export const FAQ_INIZIALI = [
     {
         id: 2, categoriaId: 1, ordine: 2, attiva: true,
         domanda: 'Quali sono i prodotti e quanto costano?',
-        risposta: `Per il proprietario, sul contratto: ${nomeProdotto('P1')} (${prezzoProdotto('P1')}), ${nomeProdotto('P1E')} (${prezzoProdotto('P1E')}), ${nomeProdotto('P2')} (${prezzoProdotto('P2')}) e ${nomeProdotto('P5')} (${prezzoProdotto('P5')}). Per chi valuta un candidato: ${nomeProdotto('P3')}, ${prezzoProdotto('P3')}. Per l'inquilino: il certificato è gratuito con un contratto CRIA attivo, oppure costa ${fmtEuro(P.P7.prezzo)} su autocandidatura. Per le agenzie: ${nomeProdotto('P6')}, abbonamento mensile con prezzo in definizione.`,
+        risposta: `Per il proprietario, sul contratto: ${nomeProdotto('P1')} (${prezzoProdotto('P1')}), ${nomeProdotto('P2')} (${prezzoProdotto('P2')}) e ${nomeProdotto('P5')} (${prezzoProdotto('P5')}). Per chi valuta un candidato: ${nomeProdotto('P4')}, ${prezzoProdotto('P4')}. Per l'inquilino: il certificato è gratuito con un contratto CRIA attivo, oppure costa ${fmtEuro(P.CERT.prezzo)} su autocandidatura. Per le agenzie: ${nomeProdotto('P6')}, abbonamento mensile con prezzo in definizione.`,
     },
     {
         id: 3, categoriaId: 1, ordine: 3, attiva: true,
@@ -84,7 +84,7 @@ export const FAQ_INIZIALI = [
     {
         id: 10, categoriaId: 3, ordine: 1, attiva: true,
         domanda: `Che differenza c'è tra ${P.P1.nome}, ${P.P2.nome} e ${P.P5.nome}?`,
-        risposta: `${nomeProdotto('P1')}: ${prezzoProdotto('P1')}, con garanzia e franchigia di ${mesi(P.P1.franchigiaMesi)}; incassi tu il canone e ogni mese segnali se è arrivato. ${nomeProdotto('P1E')}: lo stesso per un contratto già in corso, ${prezzoProdotto('P1E')}, franchigia di ${mesi(P.P1E.franchigiaMesi)}. ${nomeProdotto('P2')}: ${prezzoProdotto('P2')}, con garanzia e franchigia di ${mesi(P.P2.franchigiaMesi)}; CRIA incassa il canone dall'inquilino e te lo bonifica, tu non segnali nulla. ${nomeProdotto('P5')}: ${prezzoProdotto('P5')}, senza garanzia; segnali i pagamenti e costruisci lo storico dell'inquilino.`,
+        risposta: `${nomeProdotto('P1')}: ${prezzoProdotto('P1')}, con garanzia e franchigia di ${mesi(P.P1.franchigiaMesi)}; incassi tu il canone e ogni mese segnali se è arrivato. ${nomeProdotto('P2')}: ${prezzoProdotto('P2')}, con garanzia e franchigia di ${mesi(P.P2.franchigiaMesi)}; CRIA incassa il canone dall'inquilino e te lo bonifica, tu non segnali nulla. ${nomeProdotto('P5')}: ${prezzoProdotto('P5')}, senza garanzia; segnali i pagamenti e costruisci lo storico dell'inquilino.`,
     },
     {
         id: 11, categoriaId: 3, ordine: 2, attiva: true,
@@ -149,8 +149,8 @@ export const FAQ_INIZIALI = [
     // ─── CRIA Verifica ───────────────────────────────────────────────────────
     {
         id: 22, categoriaId: 6, ordine: 1, attiva: true,
-        domanda: `Come funziona ${nomeProdotto('P3')}?`,
-        risposta: `È per chi sta per affittare. Serve un account con i dati di fatturazione completi. Inserisci nome, cognome, data e luogo di nascita e codice fiscale del candidato e paghi ${fmtEuro(P.P3.prezzo)}. Il risultato arriva entro ${P.P3.oreEsito} ore.`,
+        domanda: `Come funziona ${nomeProdotto('P4')}?`,
+        risposta: `È per chi sta per affittare. Serve un account con i dati di fatturazione completi. Inserisci nome, cognome, data e luogo di nascita e codice fiscale del candidato e paghi ${fmtEuro(P.P4.prezzo)}. Il risultato arriva entro ${P.P4.oreEsito} ore.`,
     },
     {
         id: 23, categoriaId: 6, ordine: 2, attiva: true,
@@ -164,8 +164,8 @@ export const FAQ_INIZIALI = [
     },
     {
         id: 25, categoriaId: 6, ordine: 4, attiva: true,
-        domanda: `I ${fmtEuro(P.P3.prezzo)} della verifica si recuperano?`,
-        risposta: `Sì: si scalano dal primo prodotto che acquisti entro ${P.P3.scalabileEntroGiorni} giorni, sullo stesso account che ha fatto l'interrogazione. Si scala una sola interrogazione per acquisto.`,
+        domanda: `I ${fmtEuro(P.P4.prezzo)} della verifica si recuperano?`,
+        risposta: `Sì: si scalano dal primo prodotto che acquisti entro ${P.P4.scalabileEntroGiorni} giorni, sullo stesso account che ha fatto l'interrogazione. Si scala una sola interrogazione per acquisto.`,
     },
     {
         id: 26, categoriaId: 6, ordine: 5, attiva: true,
@@ -177,7 +177,7 @@ export const FAQ_INIZIALI = [
     {
         id: 27, categoriaId: 7, ordine: 1, attiva: true,
         domanda: 'Quanto costa il certificato?',
-        risposta: `È gratuito se hai un contratto CRIA attivo. Se non hai storico su CRIA puoi chiederlo su autocandidatura, a ${fmtEuro(P.P7.prezzo)}.`,
+        risposta: `È gratuito se hai un contratto CRIA attivo. Se non hai storico su CRIA puoi chiederlo su autocandidatura, a ${fmtEuro(P.CERT.prezzo)}.`,
     },
     {
         id: 28, categoriaId: 7, ordine: 2, attiva: true,
@@ -197,7 +197,7 @@ export const FAQ_INIZIALI = [
     {
         id: 31, categoriaId: 7, ordine: 5, attiva: true,
         domanda: 'Non ho storico su CRIA: posso avere un certificato?',
-        risposta: `Sì, con l'autocandidatura (${fmtEuro(P.P7.prezzo)}): porti tu la documentazione e CRIA la istruisce. Servono almeno due prove forti e indipendenti che coprano almeno ${MESI_SEMAFORO} mesi: i movimenti bancari filtrati sui pagamenti del canone, la referenza del proprietario precedente confermata da CRIA con un link personale inviato al recapito del contratto, il contratto registrato con gli estremi di registrazione. Con meno di così il risultato è «Storico insufficiente».`,
+        risposta: `Sì, con l'autocandidatura (${fmtEuro(P.CERT.prezzo)}): porti tu la documentazione e CRIA la istruisce. Servono almeno due prove forti e indipendenti che coprano almeno ${MESI_SEMAFORO} mesi: i movimenti bancari filtrati sui pagamenti del canone, la referenza del proprietario precedente confermata da CRIA con un link personale inviato al recapito del contratto, il contratto registrato con gli estremi di registrazione. Con meno di così il risultato è «Storico insufficiente».`,
     },
     {
         id: 32, categoriaId: 7, ordine: 6, attiva: true,
@@ -209,7 +209,7 @@ export const FAQ_INIZIALI = [
     {
         id: 34, categoriaId: 7, ordine: 7, attiva: true, pagine: ['per-inquilini'],
         domanda: 'Quanto mi costa?',
-        risposta: `Vedere il tuo semaforo e chiedere i tuoi dati è gratuito. Il certificato è gratuito se hai un contratto CRIA attivo; se su CRIA non hai storico, passi dall'autocandidatura, che costa ${fmtEuro(P.P7.prezzo)}.`,
+        risposta: `Vedere il tuo semaforo e chiedere i tuoi dati è gratuito. Il certificato è gratuito se hai un contratto CRIA attivo; se su CRIA non hai storico, passi dall'autocandidatura, che costa ${fmtEuro(P.CERT.prezzo)}.`,
     },
     {
         id: 35, categoriaId: 7, ordine: 8, attiva: true, pagine: ['per-inquilini'],
@@ -219,7 +219,7 @@ export const FAQ_INIZIALI = [
     {
         id: 36, categoriaId: 7, ordine: 9, attiva: true, pagine: ['per-inquilini'],
         domanda: 'Mi candido per una casa: cosa vede il proprietario?',
-        risposta: `Se fa un'interrogazione su di te (${P.P3.nome}), vede solo il semaforo e una sintesi. Se ti chiede i documenti, li carichi tu da un link personale, con informativa e consenso: lui vede quali mancano, non i documenti. Dei movimenti bancari servono solo i pagamenti del canone degli ultimi ${MESI_SEMAFORO} mesi. Se poi firmate un contratto su CRIA, su quel contratto vede tutto.`,
+        risposta: `Se fa un'interrogazione su di te (${P.P4.nome}), vede solo il semaforo e una sintesi. Se ti chiede i documenti, li carichi tu da un link personale, con informativa e consenso: lui vede quali mancano, non i documenti. Dei movimenti bancari servono solo i pagamenti del canone degli ultimi ${MESI_SEMAFORO} mesi. Se poi firmate un contratto su CRIA, su quel contratto vede tutto.`,
     },
     {
         id: 37, categoriaId: 7, ordine: 10, attiva: true, pagine: ['per-inquilini'],
@@ -241,7 +241,7 @@ export const FAQ_INIZIALI = [
     {
         id: 40, categoriaId: 6, ordine: 6, attiva: true, pagine: ['verifica'],
         domanda: 'Quanto costa?',
-        risposta: `${fmtEuro(P.P3.prezzo)} a interrogazione. Se entro ${P.P3.scalabileEntroGiorni} giorni acquisti un prodotto CRIA con lo stesso account, li scaliamo dal primo prodotto: un'interrogazione per ogni acquisto.`,
+        risposta: `${fmtEuro(P.P4.prezzo)} a interrogazione. Se entro ${P.P4.scalabileEntroGiorni} giorni acquisti un prodotto CRIA con lo stesso account, li scaliamo dal primo prodotto: un'interrogazione per ogni acquisto.`,
     },
     {
         id: 41, categoriaId: 6, ordine: 7, attiva: true, pagine: ['verifica'],
@@ -251,7 +251,7 @@ export const FAQ_INIZIALI = [
     {
         id: 42, categoriaId: 6, ordine: 8, attiva: true, pagine: ['verifica'],
         domanda: 'Mi arriva un PDF o un report per email?',
-        risposta: `No. Entro ${P.P3.oreEsito} ore ti arriva un'email che ti dice solo di accedere: l'esito lo leggi in piattaforma.`,
+        risposta: `No. Entro ${P.P4.oreEsito} ore ti arriva un'email che ti dice solo di accedere: l'esito lo leggi in piattaforma.`,
     },
     {
         id: 43, categoriaId: 6, ordine: 9, attiva: true, pagine: ['verifica'],
