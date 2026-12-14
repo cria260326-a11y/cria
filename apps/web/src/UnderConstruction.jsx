@@ -8,14 +8,12 @@ const UnderConstruction = () => (
             @keyframes uc-dirt { 0% { transform: translate(0,0); opacity: 0; } 45% { opacity: 0; } 55% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
             @keyframes uc-spark { 0%,100% { transform: scale(0.2); opacity: 0; } 50% { transform: scale(1); opacity: 1; } }
             @keyframes uc-glow { 0%,100% { opacity: 0.25; } 50% { opacity: 0.8; } }
-            @keyframes uc-dots { 0% { content: ''; } 33% { content: '.'; } 66% { content: '..'; } 100% { content: '...'; } }
             .uc-pick { transform-origin: 190px 150px; animation: uc-swing 1.6s ease-in-out infinite; }
             .uc-body { animation: uc-body 1.6s ease-in-out infinite; }
             .uc-dirt { animation: uc-dirt 1.6s ease-out infinite; }
             .uc-spark { transform-box: fill-box; transform-origin: center; animation: uc-spark 1.8s ease-in-out infinite; }
             .uc-glow { animation: uc-glow 1.8s ease-in-out infinite; }
-            .uc-dots::after { content: ''; animation: uc-dots 1.6s steps(1) infinite; }
-            @media (prefers-reduced-motion: reduce) { .uc-pick, .uc-body, .uc-dirt, .uc-spark, .uc-glow, .uc-dots::after { animation: none; } }
+            @media (prefers-reduced-motion: reduce) { .uc-pick, .uc-body, .uc-dirt, .uc-spark, .uc-glow { animation: none; } }
         `}</style>
 
         <svg viewBox="0 0 400 260" width="100%" style={{ maxWidth: 520 }} role="img" aria-label="Un minatore scava e trova un diamante">
@@ -77,7 +75,7 @@ const UnderConstruction = () => (
         </svg>
 
         <h1 style={{ margin: 0, fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 400, fontSize: 'clamp(28px, 6vw, 44px)', letterSpacing: '.02em' }}>
-            Under construction<span className="uc-dots" />
+            Under construction
         </h1>
     </main>
 );
