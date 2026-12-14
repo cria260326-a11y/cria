@@ -186,8 +186,7 @@ const IndennizziPage = () => {
                             <li>Lo segnala dopo: la copertura decade, ma il mese entra lo stesso nel semaforo dell’inquilino.</li>
                             <li>Non segnala entro {ilGiornoDelMese(PARAMETRI.giornoChiusuraMese)}: il mese è non rilevato e non è coperto.</li>
                             <li>
-                                Franchigia: i primi mesi del contratto non sono coperti, {PRODOTTI.P1.franchigiaMesi} per {PRODOTTI.P1.nome} su contratto nuovo e per {PRODOTTI.P2.nome},
-                                {' '}{PRODOTTI.P1E.franchigiaMesi} su contratto esistente. {PRODOTTI.P5.nome} non ha garanzia.
+                                Franchigia: i primi mesi del contratto non sono coperti, {PRODOTTI.P1.franchigiaMesi} per {PRODOTTI.P1.nome} e per {PRODOTTI.P2.nome}. {PRODOTTI.P5.nome} non ha garanzia.
                             </li>
                             <li>Pagato l’indennizzo, il credito verso l’inquilino passa a CRIA, che lo recupera con la pratica di morosità.</li>
                         </ul>

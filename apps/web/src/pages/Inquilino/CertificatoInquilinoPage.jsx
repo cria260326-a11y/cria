@@ -37,7 +37,7 @@ import {
 
 const FONT_TITOLI = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400,50;0,9..144,600,50&display=swap';
 
-const P7 = PRODOTTI.P7;
+const P7 = PRODOTTI.CERT;
 
 const contrattoAttivo = (c) => (!c.inizio || c.inizio <= OGGI) && (!c.fine || c.fine >= OGGI);
 

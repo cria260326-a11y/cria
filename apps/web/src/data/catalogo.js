@@ -8,77 +8,92 @@
 // ═════════════════════════════════════════════════════════════════════════════
 
 export const PRODOTTI = {
+    P0: {
+        codice: 'P0',
+        nome: 'Istruttoria',
+        perChi: 'proprietario',
+        prezzo: null,           // da stabilire: si imposta dalla scheda prodotto
+        scalaDalProdotto: true,
+        sintesi: 'Si paga sempre. Accettata: si scala da quanto dovuto per il P1 o il P2. Respinta: diventa P3.',
+    },
     P1: {
         codice: 'P1',
-        nome: 'CRIA Gestione',
-        variante: 'nuovo contratto',
+        nome: 'Gestione finanziaria del proprietario',
         perChi: 'proprietario',
         percentuale: 8,
-        quotaAppAnnua: 47,
+        quotaAppAnnua: 0,
         garanzia: true,
         franchigiaMesi: 1,
         incassa: 'proprietario',
         sintesi: 'Incassi tu il canone e ogni mese segnali se è arrivato. Se l’inquilino non paga, interviene la garanzia.',
     },
-    P1E: {
-        codice: 'P1E',
-        nome: 'CRIA Gestione',
-        variante: 'contratto esistente',
-        perChi: 'proprietario',
-        percentuale: 7,
-        quotaAppAnnua: 47,
-        garanzia: true,
-        franchigiaMesi: 3,
-        incassa: 'proprietario',
-        sintesi: 'Per un contratto già in corso: incassi tu, segnali ogni mese, e la garanzia parte dopo una franchigia di 3 mesi.',
-    },
     P2: {
         codice: 'P2',
-        nome: 'CRIA Completo',
+        nome: 'Gestione finanziaria di CRIA',
         perChi: 'proprietario',
-        percentuale: 9,
+        percentuale: 10,
         quotaAppAnnua: 0,
         garanzia: true,
         franchigiaMesi: 1,
         incassa: 'cria',
         sintesi: 'Incassa CRIA dall’inquilino e ti bonifica il canone. Non devi segnalare nulla. Se l’inquilino non paga, interviene la garanzia.',
     },
-    P5: {
-        codice: 'P5',
-        nome: 'CRIA Segnalazione',
-        perChi: 'proprietario',
-        prezzoAnnuo: 47,
-        garanzia: false,
-        incassa: 'proprietario',
-        sintesi: 'Segnali i pagamenti e costruisci lo storico dell’inquilino. Senza garanzia.',
-    },
     P3: {
         codice: 'P3',
-        nome: 'CRIA Verifica',
+        nome: 'Segnalazione da istruttoria respinta',
+        perChi: 'proprietario',
+        garanzia: false,
+        incassa: 'proprietario',
+        mesiSuRifiuto: null,    // impostabile dalla scheda prodotto
+        sintesi: 'Mesi di sola segnalazione, pagati con l’istruttoria respinta. Segnali l’inquilino se non paga, senza garanzia.',
+    },
+    P4: {
+        codice: 'P4',
+        nome: 'Interrogazione del database',
         perChi: 'chi sta per affittare',
-        prezzo: 47,
+        prezzo: 47,             // provvisorio, come nel database
         oreEsito: 48,
         scalabileEntroGiorni: 30,
         sintesi: 'Un’interrogazione sul candidato: semaforo e sintesi, oppure «non abbiamo informazioni».',
     },
+    P5: {
+        codice: 'P5',
+        nome: 'Segnalazione diretta',
+        perChi: 'proprietario',
+        prezzoAnnuo: 47,        // provvisorio, come nel database
+        garanzia: false,
+        incassa: 'proprietario',
+        sintesi: 'Segnali i pagamenti e costruisci lo storico dell’inquilino. Senza garanzia, senza istruttoria.',
+    },
     P6: {
         codice: 'P6',
-        nome: 'CRIA Agenzie',
+        nome: 'Abbonamento agenzie',
         perChi: 'agenzia immobiliare',
         prezzoMensile: null,
         sintesi: 'Abbonamento per interrogare il database mentre selezioni i candidati dei tuoi annunci.',
     },
     P7: {
         codice: 'P7',
-        nome: 'Certificato su autocandidatura',
+        nome: 'Autocandidatura',
         perChi: 'inquilino senza storico CRIA',
-        prezzo: 47,
-        sintesi: 'Porti tu la documentazione, CRIA la istruisce e il certificato dichiara da dove viene il dato.',
+        prezzoMensile: null,
+        sintesi: 'Abbonamento: carichi ogni mese la ricevuta dell’affitto e il sistema la legge da solo.',
+    },
+    CERT: {
+        codice: 'CERT',
+        nome: 'Certificato di reputazione abitativa',
+        perChi: 'inquilino',
+        prezzo: 47,             // provvisorio, come nel database
+        sintesi: 'Lo chiede e lo paga l’inquilino. Attesta un periodo, vale 6 mesi e si rigenera con i dati aggiornati.',
     },
 };
 
 // I prodotti che un proprietario può mettere su un contratto.
-export const PRODOTTI_PROPRIETARIO = ['P1', 'P1E', 'P2', 'P5'];
+export const PRODOTTI_PROPRIETARIO = ['P1', 'P2', 'P5'];
+
+// Le schede del listino per i proprietari: l'istruttoria si paga sempre, quindi
+// sta in testa; non è un prodotto che si sceglie sul contratto.
+export const LISTINO_PROPRIETARI = ['P0', ...PRODOTTI_PROPRIETARIO];
 
 export const PARAMETRI = {
     giornoScadenzaCanone: 1,
@@ -116,17 +131,23 @@ export const prezzoProdotto = (codice) => {
     }
     if (p.prezzoAnnuo != null) return `${fmtEuro(p.prezzoAnnuo)}/anno`;
     if (p.prezzoMensile != null) return `${fmtEuro(p.prezzoMensile)} al mese`;
-    if (codice === 'P3') return `${fmtEuro(p.prezzo)} a interrogazione`;
-    if (codice === 'P6') return 'Abbonamento mensile · prezzo in definizione';
+    if (codice === 'P4') return `${fmtEuro(p.prezzo)} a interrogazione`;
+    if (codice === 'P6' || codice === 'P7') return 'Abbonamento mensile · prezzo in definizione';
+    if (p.prezzo == null && codice === 'P0') return 'Prezzo in definizione';
     if (p.prezzo != null) return fmtEuro(p.prezzo);
     return '';
 };
 
 export const COLORE_PRODOTTO = {
+    P0: 'bg-amber-100 text-amber-800',
     P1: 'bg-blue-100 text-blue-800',
-    P1E: 'bg-sky-100 text-sky-800',
     P2: 'bg-purple-100 text-purple-800',
+    P3: 'bg-orange-100 text-orange-800',
+    P4: 'bg-teal-100 text-teal-800',
     P5: 'bg-slate-100 text-slate-700',
+    P6: 'bg-indigo-100 text-indigo-800',
+    P7: 'bg-emerald-100 text-emerald-800',
+    CERT: 'bg-emerald-100 text-emerald-800',
 };
 
 // Il prezzo di un prodotto su un contratto, calcolato dal listino e dal canone

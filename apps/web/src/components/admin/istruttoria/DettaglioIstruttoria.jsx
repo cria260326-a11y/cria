@@ -62,7 +62,7 @@ const DatiAutocandidatura = ({ voce }) => {
     return (
         <div className="grid grid-cols-2 gap-4">
             <Voce etichetta="Inquilino">{voce.cliente}</Voce>
-            <Voce etichetta="Pagata il">{fmtData(a.pagamento?.pagataIl)} · {fmtEuro(a.pagamento?.importo || PRODOTTI.P7.prezzo)}</Voce>
+            <Voce etichetta="Pagata il">{fmtData(a.pagamento?.pagataIl)} · {fmtEuro(a.pagamento?.importo || PRODOTTI.CERT.prezzo)}</Voce>
             <Voce etichetta="Inviata a CRIA">{a.inviataIl ? fmtData(a.inviataIl) : 'Non ancora'}</Voce>
             <Voce etichetta="Ubicazione">{etichettaProvincia(voce.provincia) || '—'}</Voce>
         </div>

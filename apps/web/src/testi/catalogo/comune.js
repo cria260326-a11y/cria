@@ -45,9 +45,10 @@ export default {
         { chiave: 'comune.piede.legali.privacy', sezione: 'Piè di pagina · colonna Legali', etichetta: 'Link alla privacy', testo: 'Privacy' },
         { chiave: 'comune.piede.legali.termini', sezione: 'Piè di pagina · colonna Legali', etichetta: 'Link ai termini', testo: 'Termini' },
         { chiave: 'comune.piede.legali.cookie', sezione: 'Piè di pagina · colonna Legali', etichetta: 'Link ai cookie', testo: 'Cookie' },
+        { chiave: 'comune.piede.legali.preferenzeCookie', sezione: 'Piè di pagina · documenti legali', etichetta: 'Link · preferenze cookie', testo: 'Preferenze cookie' },
 
         { chiave: 'comune.piede.copyright', sezione: 'Piè di pagina · riga in fondo', etichetta: 'Copyright', testo: '© 2026 CRIA — Centrale Rischi Immobiliare Affitti · Tutti i diritti riservati' },
-        { chiave: 'comune.piede.partitaIva', sezione: 'Piè di pagina · riga in fondo', etichetta: 'Partita IVA, dopo il copyright (quella di oggi è un segnaposto)', testo: 'P.IVA 12345678901' },
+        { chiave: 'comune.piede.partitaIva', sezione: 'Piè di pagina · riga in fondo', etichetta: 'Società titolare, dopo il copyright (la partita IVA si aggiunge quando c’è quella definitiva)', testo: 'Mosaico Experiences SA' },
         { chiave: 'comune.piede.madeIn', sezione: 'Piè di pagina · riga in fondo', etichetta: 'A destra, prima parte', testo: 'Made in' },
         { chiave: 'comune.piede.italia', sezione: 'Piè di pagina · riga in fondo', etichetta: 'A destra, seconda parte', testo: 'Italia 🇮🇹' },
     ],

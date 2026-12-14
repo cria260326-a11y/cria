@@ -80,6 +80,8 @@ export default {
         { chiave: 'home.listino.sottotitolo', sezione: 'Il listino', etichetta: 'Sottotitolo', testo: 'Il prodotto sta sul contratto: con più immobili puoi sceglierne uno diverso per ciascuno. Il costo si calcola dal listino e dal canone che dichiari.', lungo: true },
         { chiave: 'home.listino.garanzia', sezione: 'Il listino · schede dei prodotti', etichetta: 'Riga della garanzia, se c’è ({mesi} è la franchigia, con la parola «mese» o «mesi»)', testo: 'Garanzia, franchigia {mesi}' },
         { chiave: 'home.listino.senzaGaranzia', sezione: 'Il listino · schede dei prodotti', etichetta: 'Riga della garanzia, se non c’è', testo: 'Nessuna garanzia' },
+        { chiave: 'home.listino.istruttoriaPaga', sezione: 'Il listino · schede dei prodotti', etichetta: 'Istruttoria · prima riga', testo: 'Si paga sempre, a ogni richiesta' },
+        { chiave: 'home.listino.istruttoriaScala', sezione: 'Il listino · schede dei prodotti', etichetta: 'Istruttoria · seconda riga', testo: 'Se accettata, si scala dal prodotto scelto' },
         { chiave: 'home.listino.incassaCria', sezione: 'Il listino · schede dei prodotti', etichetta: 'Riga dell’incasso, se incassa CRIA', testo: 'Incassa CRIA e ti bonifica il canone' },
         { chiave: 'home.listino.incassiTu', sezione: 'Il listino · schede dei prodotti', etichetta: 'Riga dell’incasso, se incassa il proprietario', testo: 'Incassi tu il canone' },
         { chiave: 'home.listino.pulsante', sezione: 'Il listino', etichetta: 'Pulsante', testo: 'Scopri i prodotti per proprietari' },

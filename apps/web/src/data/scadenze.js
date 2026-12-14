@@ -197,7 +197,7 @@ export const FASI = {
         chi: 'cria',
         funzione: 'istruttoria',
         conteggio: 'solari',
-        ore: PRODOTTI.P3.oreEsito,
+        ore: PRODOTTI.P4.oreEsito,
         fonteDurata: 'documento',
         decorrenza: 'Dalla richiesta pagata',
         conseguenza: 'È l’impegno preso con il cliente: la fase sale al responsabile',

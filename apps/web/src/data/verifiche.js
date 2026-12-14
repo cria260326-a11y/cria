@@ -16,7 +16,7 @@ import { OGGI } from '@/data/datiDemo';
 import { MESI_SEMAFORO } from '@/lib/semaforo';
 import { aggiungiGiorni, fmtData, giorniTra } from '@/lib/formato';
 
-const P3 = PRODOTTI.P3;
+const P3 = PRODOTTI.P4;
 
 export const NESSUNA_INFORMAZIONE = 'Non abbiamo informazioni in merito';
 

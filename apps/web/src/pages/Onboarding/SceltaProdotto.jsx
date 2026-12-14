@@ -68,7 +68,7 @@ const SceltaProdotto = () => {
                             <Search className="w-5 h-5 text-[#1A2D52] flex-shrink-0 mt-0.5" />
                             <p className="text-sm text-[#6B6B5E]">
                                 Non hai ancora scelto l’inquilino? Verificalo prima con <Link to="/verifica" className="text-[#1A2D52] font-medium underline underline-offset-4">CRIA Verifica</Link>:
-                                {' '}{fmtEuro(PRODOTTI.P3.prezzo)} che scaliamo dal prodotto, se lo acquisti entro {PRODOTTI.P3.scalabileEntroGiorni} giorni.
+                                {' '}{fmtEuro(PRODOTTI.P4.prezzo)} che scaliamo dal prodotto, se lo acquisti entro {PRODOTTI.P4.scalabileEntroGiorni} giorni.
                             </p>
                         </div>
                         <div className="flex items-start gap-3 p-4 rounded-xl bg-white border border-[#E5E5DE]">

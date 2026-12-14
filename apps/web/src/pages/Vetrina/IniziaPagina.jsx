@@ -18,7 +18,7 @@ const fontBody = `'Inter', -apple-system, BlinkMacSystemFont, sans-serif`;
 const fontMono = `'JetBrains Mono', 'SF Mono', monospace`;
 const fontSettingsSoft = "'SOFT' 50, 'opsz' 144";
 
-const { P3, P6, P7 } = PRODOTTI;
+const { P4: P3, P6, CERT: P7 } = PRODOTTI;
 
 // I testi sono in src/testi/catalogo/inizia.js: l'admin li cambia da Testi.
 // Le parti *in evidenza* dei titoli sono in corsivo colorato.
@@ -94,7 +94,7 @@ const QuattroPorte = () => {
             titolo: t('inizia.porta1.titolo'),
             sottotitolo: t('inizia.porta1.sottotitolo'),
             desc: t('inizia.porta1.testo'),
-            prezzi: [{ voce: nomeProdotto('P3'), prezzo: prezzoProdotto('P3') }],
+            prezzi: [{ voce: nomeProdotto('P4'), prezzo: prezzoProdotto('P4') }],
             bullets: [
                 t('inizia.porta1.punto1', { ore: P3.oreEsito }),
                 t('inizia.porta1.punto2', { prezzo: fmtEuro(P3.prezzo), giorni: P3.scalabileEntroGiorni }),
@@ -113,7 +113,7 @@ const QuattroPorte = () => {
             desc: t('inizia.porta2.testo'),
             prezzi: [
                 { voce: t('inizia.porta2.prezzo1.voce'), prezzo: t('inizia.porta2.prezzo1.prezzo') },
-                { voce: t('inizia.porta2.prezzo2.voce', { nomeProdotto: P7.nome }), prezzo: prezzoProdotto('P7') },
+                { voce: t('inizia.porta2.prezzo2.voce', { nomeProdotto: P7.nome }), prezzo: prezzoProdotto('CERT') },
             ],
             bullets: [
                 t('inizia.porta2.punto1', { mesi: PARAMETRI.mesiValiditaCertificato }),

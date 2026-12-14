@@ -33,14 +33,14 @@ export const CLIENTI_CON_REFERENTE = [
 // ─── Provvigioni ──────────────────────────────────────────────────────────────
 // Percentuale sul valore del primo anno, dal listino. Sono le aliquote che oggi
 // Impostazioni (O-31) tiene nella pagina; nel modello dati sono la colonna
-// provvigione_commerciale dei prodotti (§6.6). P1E, P5 e P7 non ne hanno una:
+// provvigione_commerciale dei prodotti (§6.6). P5, P7 e il certificato non ne hanno una:
 // finché qualcuno non la decide, su quelle vendite la provvigione non si calcola.
-export const ALIQUOTE_PROVVIGIONE = { P1: 17, P2: 16, P3: 20 };
+export const ALIQUOTE_PROVVIGIONE = { P1: 17, P2: 16, P4: 20 };
 
 // ─── Il piano (§1.1) ──────────────────────────────────────────────────────────
 // Quote di portafoglio del modello economico e la commissione media ponderata
 // che ne discende (0,2 × 8 + 0,3 × 7 + 0,4 × 9 + 0,1 × 0).
-export const COMPOSIZIONE_PIANO = { P1: 20, P1E: 30, P2: 40, P5: 10 };
+export const COMPOSIZIONE_PIANO = { P1: 50, P2: 40, P5: 10 };
 export const COMMISSIONE_MEDIA_PIANO = 7.3;
 
 // Il premio ceduto al riassicuratore vale il 42% della commissione (§9.2): il

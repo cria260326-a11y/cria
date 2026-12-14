@@ -26,7 +26,7 @@ const fontMono = `'JetBrains Mono', 'SF Mono', monospace`;
 const fontSettingsSoft = "'SOFT' 50, 'opsz' 144";
 
 // ancora questo valore: sta qui, in un posto solo.
-const P7 = PRODOTTI.P7;
+const P7 = PRODOTTI.CERT;
 const PREZZO_P7 = fmtEuro(P7.prezzo);
 
 const fmtData = (d) => d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });

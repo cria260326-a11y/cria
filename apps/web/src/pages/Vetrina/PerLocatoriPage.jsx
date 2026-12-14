@@ -10,7 +10,7 @@ import {
 import VetrinaHeader from '@/components/VetrinaHeader';
 import VetrinaFooter from '@/components/VetrinaFooter';
 import Ricco, { semplice } from '@/components/testi/Ricco';
-import { PRODOTTI, PRODOTTI_PROPRIETARIO, PARAMETRI, nomeProdotto, prezzoProdotto, fmtEuro } from '@/data/catalogo';
+import { PRODOTTI, PRODOTTI_PROPRIETARIO, LISTINO_PROPRIETARI, PARAMETRI, nomeProdotto, prezzoProdotto, fmtEuro } from '@/data/catalogo';
 import { SEMAFORO, ORDINE_SEMAFORO, MESI_SEMAFORO } from '@/lib/semaforo';
 import { useT } from '@/lib/testi';
 
@@ -27,7 +27,7 @@ const {
     giornoScadenzaCanone, giorniFinestraCopertura, giornoChiusuraMese,
     giorniContestazione, giorniRispostaContestazione, solleciti,
 } = PARAMETRI;
-const VERIFICA = PRODOTTI.P3;
+const VERIFICA = PRODOTTI.P4;
 
 const maiuscola = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const elenco = (voci) => (voci.length < 2 ? voci.join('') : `${voci.slice(0, -1).join(', ')} e ${voci[voci.length - 1]}`);
@@ -308,14 +308,15 @@ const DomandaDelMese = () => {
 
 // ─── I QUATTRO PRODOTTI ───────────────────────────────────────────────────────
 const STILE_PRODOTTO = {
+    P0: { colore: '#C97B5C' },
     P1: { colore: '#22C55E' },
-    P1E: { colore: '#C97B5C' },
     P2: { colore: '#E8B59C', scuro: true },
     P5: { colore: '#6B6B5E' },
 };
 
 // In cima alla scheda: la variante del listino, se c'è; se no chi incassa o la garanzia.
 const etichettaProdotto = (p, t) => {
+    if (p.codice === 'P0') return t('perProprietari.prodotti.etichettaIstruttoria');
     if (p.variante != null) return maiuscola(p.variante);
     if (p.incassa === 'cria') return t('perProprietari.prodotti.etichettaIncassaCria');
     return !p.garanzia ? t('perProprietari.prodotti.etichettaSenzaGaranzia') : '';
@@ -342,17 +343,21 @@ const Prodotti = () => {
                 <Intestazione
                     inView={inView}
                     eyebrow={t('perProprietari.prodotti.occhiello')}
-                    titolo={t(PRODOTTI_PROPRIETARIO.length === 4 ? 'perProprietari.prodotti.titolo' : 'perProprietari.prodotti.titoloGenerico')}
+                    titolo={t(LISTINO_PROPRIETARI.length === 4 ? 'perProprietari.prodotti.titolo' : 'perProprietari.prodotti.titoloGenerico')}
                     intro={t('perProprietari.prodotti.intro')}
                     className="mb-16"
                 />
 
                 <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6 mb-10">
-                    {PRODOTTI_PROPRIETARIO.map((codice, i) => {
+                    {LISTINO_PROPRIETARI.map((codice, i) => {
                         const p = PRODOTTI[codice];
                         const { colore, scuro } = STILE_PRODOTTO[codice] ?? { colore: '#1A2D52' };
                         const garanzia = p.franchigiaMesi === 1 ? 'perProprietari.prodotti.puntoGaranziaUnMese' : 'perProprietari.prodotti.puntoGaranzia';
-                        const punti = [
+                        const punti = codice === 'P0' ? [
+                            { ok: true, testo: t('perProprietari.prodotti.puntoIstruttoriaSempre') },
+                            { ok: true, testo: t('perProprietari.prodotti.puntoIstruttoriaScala') },
+                            { ok: true, testo: t('perProprietari.prodotti.puntoIstruttoriaRespinta') },
+                        ] : [
                             { ok: p.garanzia, testo: p.garanzia ? t(garanzia, { mesi: p.franchigiaMesi }) : t('perProprietari.prodotti.puntoSenzaGaranzia') },
                             { ok: true, testo: t(p.incassa === 'cria' ? 'perProprietari.prodotti.puntoIncassaCria' : 'perProprietari.prodotti.puntoIncassiTu') },
                             { ok: true, testo: t(p.incassa === 'cria' ? 'perProprietari.prodotti.puntoNienteDaSegnalare' : 'perProprietari.prodotti.puntoSegnaliOgniMese') },
@@ -710,7 +715,7 @@ const PrimaDiFirmare = () => {
     const passi = [
         { num: '01', titolo: t('perProprietari.verifica.passo1.titolo'), desc: t('perProprietari.verifica.passo1.testo') },
         { num: '02', titolo: t('perProprietari.verifica.passo2.titolo'), desc: t('perProprietari.verifica.passo2.testo') },
-        { num: '03', titolo: t('perProprietari.verifica.passo3.titolo', { prezzo: prezzoProdotto('P3') }), desc: t('perProprietari.verifica.passo3.testo') },
+        { num: '03', titolo: t('perProprietari.verifica.passo3.titolo', { prezzo: prezzoProdotto('P4') }), desc: t('perProprietari.verifica.passo3.testo') },
         { num: '04', titolo: t('perProprietari.verifica.passo4.titolo', { ore: VERIFICA.oreEsito }), desc: t('perProprietari.verifica.passo4.testo') },
     ];
 

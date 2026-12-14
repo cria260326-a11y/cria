@@ -91,11 +91,10 @@ const PARTENZA = [
         tipo: 'una_tantum', cliente: 'proprietario', prezzo: QUOTA_ORIGINALE, causale: 'Quota di iscrizione CRIA',
     },
     { codice: 'P1', tipo: 'percentuale_canone', cliente: 'proprietario', causale: 'CRIA Gestione' },
-    { codice: 'P1E', tipo: 'percentuale_canone', cliente: 'proprietario', causale: 'CRIA Gestione' },
     { codice: 'P2', tipo: 'percentuale_canone', cliente: 'proprietario', causale: null },
     { codice: 'P5', tipo: 'abbonamento_annuo', cliente: 'proprietario', causale: 'CRIA Segnalazione' },
-    { codice: 'P3', tipo: 'una_tantum', cliente: 'chiunque', causale: 'CRIA Verifica Inquilino' },
-    { codice: 'P7', tipo: 'una_tantum', cliente: 'inquilino', causale: 'Certificato su autocandidatura' },
+    { codice: 'P4', tipo: 'una_tantum', cliente: 'chiunque', causale: 'CRIA Verifica Inquilino' },
+    { codice: 'CERT', tipo: 'una_tantum', cliente: 'inquilino', causale: 'Certificato su autocandidatura' },
     { codice: 'P6', tipo: 'abbonamento_mensile', cliente: 'agenzia', causale: 'CRIA Agenzie' },
 ].map(({ causale, ...p }) => {
     const c = ORIGINALI[p.codice] || {};
@@ -211,7 +210,7 @@ export const prezzoInBreve = (p) => {
             return p.quotaAppAnnua ? `${perc(p.percentuale)} del canone + ${euro(p.quotaAppAnnua)}/anno` : `${perc(p.percentuale)} del canone, app inclusa`;
         case 'abbonamento_annuo': return `${euro(p.prezzoAnnuo)}/anno`;
         case 'abbonamento_mensile': return p.prezzoMensile == null ? 'Prezzo da decidere' : `${euro(p.prezzoMensile)} al mese`;
-        default: return p.codice === 'P3' ? `${euro(p.prezzo)} a interrogazione` : euro(p.prezzo);
+        default: return p.codice === 'P4' ? `${euro(p.prezzo)} a interrogazione` : euro(p.prezzo);
     }
 };
 

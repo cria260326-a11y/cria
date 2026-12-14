@@ -51,7 +51,7 @@ import {
 
 const FONT_TITOLI = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400,50;0,9..144,600,50&display=swap';
 
-const P7 = PRODOTTI.P7;
+const P7 = PRODOTTI.CERT;
 const FONTE_DOCUMENTI = FONTE_CERTIFICATO.verificato_su_documentazione;
 const FONTE_CRIA = FONTE_CERTIFICATO.rilevato_cria;
 const INSUFFICIENTE = SEMAFORO.storico_insufficiente.etichetta;

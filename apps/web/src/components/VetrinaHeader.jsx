@@ -38,8 +38,8 @@ const usePorte = () => {
         },
         {
             id: 'verifica',
-            titolo: PRODOTTI.P3.nome,
-            desc: t('comune.menu.porta3.testo', { prezzo: prezzoProdotto('P3'), ore: PRODOTTI.P3.oreEsito }),
+            titolo: PRODOTTI.P4.nome,
+            desc: t('comune.menu.porta3.testo', { prezzo: prezzoProdotto('P4'), ore: PRODOTTI.P4.oreEsito }),
             to: '/verifica',
             icon: Search,
             color: '#C97B5C',

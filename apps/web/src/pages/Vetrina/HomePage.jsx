@@ -10,7 +10,7 @@ import {
 
 import VetrinaHeader from '@/components/VetrinaHeader';
 import VetrinaFooter from '@/components/VetrinaFooter';
-import { PRODOTTI, PRODOTTI_PROPRIETARIO, PARAMETRI, nomeProdotto, prezzoProdotto, fmtEuro } from '@/data/catalogo';
+import { PRODOTTI, PRODOTTI_PROPRIETARIO, LISTINO_PROPRIETARI, PARAMETRI, nomeProdotto, prezzoProdotto, fmtEuro } from '@/data/catalogo';
 import { SEMAFORO, ORDINE_SEMAFORO, ESITI_MESE, esitoMese, analizzaMesi, MESI_SEMAFORO } from '@/lib/semaforo';
 import Ricco, { semplice } from '@/components/testi/Ricco';
 import { useT } from '@/lib/testi';
@@ -24,9 +24,9 @@ const fontSettingsSoft = "'SOFT' 50, 'opsz' 144";
 // I testi sono in src/testi/catalogo/home.js: l'admin li cambia da Testi.
 // Prezzi, percentuali, franchigie e giorni arrivano da catalogo.js e semaforo.js:
 // in questa pagina non si scrive a mano nessun numero del listino o delle regole.
-const P3 = PRODOTTI.P3;
+const P3 = PRODOTTI.P4;
 const P6 = PRODOTTI.P6;
-const P7 = PRODOTTI.P7;
+const P7 = PRODOTTI.CERT;
 
 const mesiTesto = (n) => `${n} ${n === 1 ? 'mese' : 'mesi'}`;
 const giorniTesto = (n) => `${n} ${n === 1 ? 'giorno' : 'giorni'}`;
@@ -544,8 +544,8 @@ const QuattroPorte = () => {
       chi: t('home.porte.porta1.chi'),
       domanda: t('home.porte.porta1.domanda'),
       desc: P3.sintesi,
-      prodotto: nomeProdotto('P3'),
-      prezzo: prezzoProdotto('P3'),
+      prodotto: nomeProdotto('P4'),
+      prezzo: prezzoProdotto('P4'),
       cta: t('home.porte.porta1.pulsante'),
       to: '/verifica',
     },
@@ -677,9 +677,10 @@ const Listino = () => {
         </motion.p>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {PRODOTTI_PROPRIETARIO.map((codice, i) => {
+          {LISTINO_PROPRIETARI.map((codice, i) => {
             const p = PRODOTTI[codice];
-            const IconaGaranzia = p.garanzia ? Shield : ShieldOff;
+            const isP0 = codice === 'P0';
+            const IconaGaranzia = p.garanzia || isP0 ? Shield : ShieldOff;
             return (
               <motion.div
                 key={codice}
@@ -702,12 +703,12 @@ const Listino = () => {
 
                 <ul className="space-y-2.5 mb-5">
                   <li className="flex items-start gap-2.5 text-sm" style={{ fontFamily: fontBody, color: 'rgba(255, 255, 255, 0.85)' }}>
-                    <IconaGaranzia className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: p.garanzia ? '#E8B59C' : 'rgba(255, 255, 255, 0.4)' }} />
-                    {p.garanzia ? t('home.listino.garanzia', { mesi: mesiTesto(p.franchigiaMesi) }) : t('home.listino.senzaGaranzia')}
+                    <IconaGaranzia className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: p.garanzia || isP0 ? '#E8B59C' : 'rgba(255, 255, 255, 0.4)' }} />
+                    {isP0 ? t('home.listino.istruttoriaPaga') : p.garanzia ? t('home.listino.garanzia', { mesi: mesiTesto(p.franchigiaMesi) }) : t('home.listino.senzaGaranzia')}
                   </li>
                   <li className="flex items-start gap-2.5 text-sm" style={{ fontFamily: fontBody, color: 'rgba(255, 255, 255, 0.85)' }}>
                     <Wallet className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: '#E8B59C' }} />
-                    {p.incassa === 'cria' ? t('home.listino.incassaCria') : t('home.listino.incassiTu')}
+                    {isP0 ? t('home.listino.istruttoriaScala') : p.incassa === 'cria' ? t('home.listino.incassaCria') : t('home.listino.incassiTu')}
                   </li>
                 </ul>
 
@@ -868,10 +869,10 @@ const PrimaDiFirmare = () => {
               {t('home.prima.verifica.occhiello')}
             </p>
             <h3 className="text-3xl lg:text-4xl mb-1 leading-tight" style={{ fontFamily: fontHeader, fontVariationSettings: fontSettingsSoft, color: '#1A2D52', fontWeight: 400 }}>
-              {nomeProdotto('P3')}
+              {nomeProdotto('P4')}
             </h3>
             <p className="text-lg italic mb-8" style={{ fontFamily: fontHeader, fontVariationSettings: fontSettingsSoft, color: '#C97B5C', fontWeight: 300 }}>
-              {prezzoProdotto('P3')}
+              {prezzoProdotto('P4')}
             </p>
 
             <div className="grid md:grid-cols-2 gap-8 mb-8">

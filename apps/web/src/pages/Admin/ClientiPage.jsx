@@ -100,7 +100,7 @@ const ClientiPage = () => {
             <Contatore etichetta="Utenti" nota={`su ${soggetti.length} soggetti conosciuti`} valore={soggetti.filter(s => !SENZA_ACCOUNT.includes(s.account.stato)).length} icona={Users} colore="bg-[#1A2D52]" />
             <Contatore etichetta="Proprietari" nota="con un immobile su CRIA" valore={conLegame('proprietario')} icona={Home} colore="bg-blue-500" />
             <Contatore etichetta="Inquilini" nota="in un contratto seguito da CRIA" valore={conLegame('inquilino')} icona={UserRound} colore="bg-emerald-600" />
-            <Contatore etichetta="Clienti Verifica" nota={`hanno comprato ${PRODOTTI.P3.nome}`} valore={conLegame('cliente_verifica')} icona={ShieldCheck} colore="bg-violet-500" />
+            <Contatore etichetta="Clienti Verifica" nota={`hanno comprato ${PRODOTTI.P4.nome}`} valore={conLegame('cliente_verifica')} icona={ShieldCheck} colore="bg-violet-500" />
             <Contatore etichetta="Senza account" nota="compresi gli invitati" valore={soggetti.filter(s => SENZA_ACCOUNT.includes(s.account.stato)).length} icona={UserX} colore="bg-gray-500" />
             <Contatore etichetta="Da rivedere" nota="doppioni e codici provvisori" valore={daRivedere.size} icona={GitMerge} colore="bg-amber-500" />
         </div>

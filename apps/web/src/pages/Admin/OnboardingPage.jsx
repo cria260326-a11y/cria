@@ -38,7 +38,7 @@ const Numeri = ({ dati }) => {
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
             <Numero etichetta="Da deliberare" valore={daDeliberare} tono={daDeliberare ? 'attenzione' : 'normale'} />
             <Numero etichetta="In arrivo" valore={inArrivo} nota="documenti o prove incompleti" />
-            <Numero etichetta={`${PRODOTTI.P3.nome} da esitare`} valore={verifiche} nota={`entro ${PRODOTTI.P3.oreEsito} ore`} tono={verifiche ? 'attenzione' : 'normale'} />
+            <Numero etichetta={`${PRODOTTI.P4.nome} da esitare`} valore={verifiche} nota={`entro ${PRODOTTI.P4.oreEsito} ore`} tono={verifiche ? 'attenzione' : 'normale'} />
             <Numero etichetta="Documenti da verificare" valore={documenti} />
             <Numero etichetta="Dissenso del mese" valore={mese.tasso == null ? '—' : `${mese.tasso}%`} nota={`${mese.dissensi} su ${mese.totale} delibere`} />
         </div>

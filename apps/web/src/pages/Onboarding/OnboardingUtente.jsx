@@ -92,7 +92,7 @@ const Avviso = ({ children }) => (
 // Alcuni prodotti dicono già se il contratto di locazione c'è: CRIA Gestione
 // ha le due varianti, CRIA Completo parte da un contratto nuovo. Per gli altri,
 // compresi quelli aggiunti dall'admin, lo si chiede.
-const CONTRATTO_DEL_PRODOTTO = { P1: 'no', P1E: 'si', P2: 'no' };
+const CONTRATTO_DEL_PRODOTTO = { P1: 'no', P2: 'no' };
 
 const OnboardingImmobile = ({ prodotto }) => {
     const navigate = useNavigate();
@@ -406,7 +406,7 @@ const OnboardingUtente = () => {
     const [params] = useSearchParams();
     const { inVenditaAiProprietari } = useProdotti();
     const prodotto = params.get('prodotto');
-    if (prodotto === 'P3') return <Navigate to="/verifica/nuova" replace />;
+    if (prodotto === 'P4') return <Navigate to="/verifica/nuova" replace />;
     if (!inVenditaAiProprietari.some(p => p.codice === prodotto)) return <Navigate to="/scegli-prodotto" replace />;
     return <OnboardingImmobile key={prodotto} prodotto={prodotto} />;
 };

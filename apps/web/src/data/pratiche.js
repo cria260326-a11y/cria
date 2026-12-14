@@ -59,7 +59,7 @@ export const PRATICHE = [
     {
         id: 'pr-bergamo8',
         personaId: 'verdi',
-        prodotto: 'P1E',
+        prodotto: 'P1',
         contratto: 'esistente',
         immobile: { indirizzo: 'Via Bergamo 8', cap: '20135', citta: 'Milano', provincia: 'MI', lat: 45.46128, lng: 9.21079, tipologia: 'Bilocale', mq: 62, catasto: 'Foglio 512 · Particella 33 · Sub 4' },
         titolarita: 'societa',
