@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { Toaster } from 'sonner';
+import ConsensoCookie from '@/components/ConsensoCookie';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { TestiProvider } from '@/lib/testi';
 import ScrollToTop from '@/components/ScrollToTop';
@@ -173,6 +174,7 @@ function App() {
          <TestiProvider>
          <AuthProvider>
             <Toaster position="top-right" richColors closeButton />
+            <ConsensoCookie />
 
             <Routes>
 

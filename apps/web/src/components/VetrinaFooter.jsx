@@ -51,6 +51,7 @@ const useColonne = () => {
                 { id: 'privacy', l: t('comune.piede.legali.privacy'), to: '/privacy' },
                 { id: 'termini', l: t('comune.piede.legali.termini'), to: '/termini' },
                 { id: 'cookie', l: t('comune.piede.legali.cookie'), to: '/cookie' },
+                { id: 'preferenze', l: t('comune.piede.legali.preferenzeCookie'), azione: 'preferenze-cookie' },
             ],
         },
     ];
@@ -120,13 +121,24 @@ const VetrinaFooter = () => {
                             <ul className="space-y-2">
                                 {col.link.map((l) => (
                                     <li key={l.id}>
-                                        <Link
-                                            to={l.to}
-                                            className="text-xs transition-colors hover:text-[#FFFFFF]"
-                                            style={{ fontFamily: fontBody, color: 'rgba(255, 255, 255, 0.6)' }}
-                                        >
-                                            {l.l}
-                                        </Link>
+                                        {l.azione ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => window.dispatchEvent(new Event('cria:preferenze-cookie'))}
+                                                className="text-xs transition-colors hover:text-[#FFFFFF]"
+                                                style={{ fontFamily: fontBody, color: 'rgba(255, 255, 255, 0.6)' }}
+                                            >
+                                                {l.l}
+                                            </button>
+                                        ) : (
+                                            <Link
+                                                to={l.to}
+                                                className="text-xs transition-colors hover:text-[#FFFFFF]"
+                                                style={{ fontFamily: fontBody, color: 'rgba(255, 255, 255, 0.6)' }}
+                                            >
+                                                {l.l}
+                                            </Link>
+                                        )}
                                     </li>
                                 ))}
                             </ul>
