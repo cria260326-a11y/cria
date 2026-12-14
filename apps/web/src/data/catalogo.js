@@ -91,6 +91,10 @@ export const PRODOTTI = {
 // I prodotti che un proprietario può mettere su un contratto.
 export const PRODOTTI_PROPRIETARIO = ['P1', 'P2', 'P5'];
 
+// Le schede del listino per i proprietari: l'istruttoria si paga sempre, quindi
+// sta in testa; non è un prodotto che si sceglie sul contratto.
+export const LISTINO_PROPRIETARI = ['P0', ...PRODOTTI_PROPRIETARIO];
+
 export const PARAMETRI = {
     giornoScadenzaCanone: 1,
     giorniFinestraCopertura: 5,      // segnalazione del mancato pagamento: copertura attiva

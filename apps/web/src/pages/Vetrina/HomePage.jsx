@@ -10,7 +10,7 @@ import {
 
 import VetrinaHeader from '@/components/VetrinaHeader';
 import VetrinaFooter from '@/components/VetrinaFooter';
-import { PRODOTTI, PRODOTTI_PROPRIETARIO, PARAMETRI, nomeProdotto, prezzoProdotto, fmtEuro } from '@/data/catalogo';
+import { PRODOTTI, PRODOTTI_PROPRIETARIO, LISTINO_PROPRIETARI, PARAMETRI, nomeProdotto, prezzoProdotto, fmtEuro } from '@/data/catalogo';
 import { SEMAFORO, ORDINE_SEMAFORO, ESITI_MESE, esitoMese, analizzaMesi, MESI_SEMAFORO } from '@/lib/semaforo';
 import Ricco, { semplice } from '@/components/testi/Ricco';
 import { useT } from '@/lib/testi';
@@ -677,9 +677,10 @@ const Listino = () => {
         </motion.p>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {PRODOTTI_PROPRIETARIO.map((codice, i) => {
+          {LISTINO_PROPRIETARI.map((codice, i) => {
             const p = PRODOTTI[codice];
-            const IconaGaranzia = p.garanzia ? Shield : ShieldOff;
+            const isP0 = codice === 'P0';
+            const IconaGaranzia = p.garanzia || isP0 ? Shield : ShieldOff;
             return (
               <motion.div
                 key={codice}
@@ -702,12 +703,12 @@ const Listino = () => {
 
                 <ul className="space-y-2.5 mb-5">
                   <li className="flex items-start gap-2.5 text-sm" style={{ fontFamily: fontBody, color: 'rgba(255, 255, 255, 0.85)' }}>
-                    <IconaGaranzia className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: p.garanzia ? '#E8B59C' : 'rgba(255, 255, 255, 0.4)' }} />
-                    {p.garanzia ? t('home.listino.garanzia', { mesi: mesiTesto(p.franchigiaMesi) }) : t('home.listino.senzaGaranzia')}
+                    <IconaGaranzia className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: p.garanzia || isP0 ? '#E8B59C' : 'rgba(255, 255, 255, 0.4)' }} />
+                    {isP0 ? t('home.listino.istruttoriaPaga') : p.garanzia ? t('home.listino.garanzia', { mesi: mesiTesto(p.franchigiaMesi) }) : t('home.listino.senzaGaranzia')}
                   </li>
                   <li className="flex items-start gap-2.5 text-sm" style={{ fontFamily: fontBody, color: 'rgba(255, 255, 255, 0.85)' }}>
                     <Wallet className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: '#E8B59C' }} />
-                    {p.incassa === 'cria' ? t('home.listino.incassaCria') : t('home.listino.incassiTu')}
+                    {isP0 ? t('home.listino.istruttoriaScala') : p.incassa === 'cria' ? t('home.listino.incassaCria') : t('home.listino.incassiTu')}
                   </li>
                 </ul>
 
