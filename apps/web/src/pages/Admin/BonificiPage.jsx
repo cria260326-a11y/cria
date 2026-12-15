@@ -50,6 +50,7 @@ const schedaIniziale = (funzione, bonifici) => {
 
 const dettaglio = (b) => {
     if (b.tipo === 'canone') return `Incassato ${ilGiorno(b.natoIl)}: ${euro(b.canone)} meno la commissione del ${b.percentuale}% (${euro(b.commissione)}).`;
+    if (b.tipo === 'rimborso') return `Pagata l’istruttoria e scalata dal prezzo del prodotto scelto: il resto si rimborsa al proprietario.`;
     if (b.tipo === 'indennizzo') return `Disposto e autorizzato in Indennizzi: il credito verso l’inquilino è passato a CRIA.`;
     return `Richiesta di prelievo del ${fmtData(b.natoIl)}, verificata in Provvigioni.`;
 };

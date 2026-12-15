@@ -10,6 +10,7 @@ import FasiPratica from '@/components/aree/FasiPratica';
 import NotaMockup from '@/components/NotaMockup';
 import { useAuth } from '@/contexts/AuthContext.jsx';
 import { usePratiche, aggiornaPratica } from '@/lib/praticheDemo';
+import { conversioneP3 } from '@/lib/prodottiDemo';
 import { FASI_PRATICA } from '@/data/pratiche';
 import { OGGI } from '@/data/datiDemo';
 import { PRODOTTI, nomeProdotto, fmtEuro, calcolaPrezzo, COLORE_PRODOTTO } from '@/data/catalogo';
@@ -26,6 +27,13 @@ import { STATO_DOCUMENTO } from '@/lib/etichette';
 const BASE = '/dashboard/locatore/pratiche';
 const etichettaFase = (stato) => (stato === 'respinta' ? 'Non approvata' : FASI_PRATICA.find(f => f.id === stato)?.etichetta || stato);
 const mancanti = (p) => (p.candidato?.documenti || []).filter(d => d.stato !== 'caricato');
+
+// Un'istruttoria respinta non si perde: diventa una segnalazione (P3), senza altro da pagare.
+const testoP3 = (p) => {
+    const c = conversioneP3(p);
+    const durata = c.mesi == null ? 'per un periodo che ti comunichiamo a breve' : `per ${c.mesi} ${c.mesi === 1 ? 'mese' : 'mesi'}`;
+    return `Quello che hai pagato per l’istruttoria diventa ora una segnalazione (P3): CRIA registra il comportamento dell’inquilino ${durata}, senza altri costi.`;
+};
 
 const prossimoPasso = (p) => {
     switch (p.stato) {
@@ -109,7 +117,7 @@ const DettaglioPratica = ({ p }) => {
         pagamento: `Verifica conclusa il ${fmtData(p.istruttoria?.conclusaIl)}: ${p.istruttoria?.nota || 'approvata.'} Il prezzo è pronto: quando paghi, si congela.`,
         firma: `Pagamento ricevuto il ${fmtData(p.pagamento?.pagataIl)}. Manca la firma del contratto di servizio, che fai qui in piattaforma con un codice via SMS.`,
         attiva: `Firmato il ${fmtData(p.firma?.firmataIl || OGGI)}. La pratica è attiva: da qui in avanti l’immobile lo segui dalla panoramica.`,
-        respinta: `Verifica conclusa il ${fmtData(p.istruttoria?.conclusaIl)}: ${p.istruttoria?.nota || 'il candidato non è stato approvato.'} Per lo stesso immobile puoi proporre un altro candidato.`,
+        respinta: `Verifica conclusa il ${fmtData(p.istruttoria?.conclusaIl)}: ${p.istruttoria?.nota || 'il candidato non è stato approvato.'} Per lo stesso immobile puoi proporre un altro candidato. ${testoP3(p)}`,
     }[p.stato];
 
     return (

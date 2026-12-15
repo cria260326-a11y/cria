@@ -57,7 +57,8 @@ const CheckoutPage = () => {
     }
 
     const prod = PRODOTTI[p.prodotto];
-    const prezzo = calcolaPrezzo(p.prodotto, p.canone);
+    const quotaPagata = p.quotaImporto ?? PRODOTTI.P0.prezzo;
+    const prezzo = calcolaPrezzo(p.prodotto, p.canone, { quotaPagata });
     const incassaCria = prod.incassa === 'cria';
     const daPagare = prezzo.daPagare;
 
@@ -73,7 +74,14 @@ const CheckoutPage = () => {
         setErrore('');
         setInvio(true);
         setTimeout(() => {
-            aggiornaPratica(p.id, { stato: 'firma', pagamento: { pagataIl: OGGI, prezzoCongelato: true, importo: daPagare, metodo: metodo || 'trattenuta' } });
+            aggiornaPratica(p.id, {
+                stato: 'firma',
+                pagamento: {
+                    pagataIl: OGGI, prezzoCongelato: true, importo: daPagare, metodo: metodo || 'trattenuta',
+                    scaloIstruttoria: prezzo.scalo || null,
+                    rimborso: prezzo.rimborso > 0 ? { importo: prezzo.rimborso, iban: incassaCria ? iban.replace(/\s/g, '').toUpperCase() : null, il: OGGI } : null,
+                },
+            });
             navigate(`/firma/${p.id}`);
         }, 900);
     };
@@ -106,6 +114,12 @@ const CheckoutPage = () => {
                             </div>
                             <p className="text-xs text-white/70 text-right max-w-[16rem]">Prezzo del listino al {fmtData(OGGI)}. Con il pagamento si congela sulla pratica: se il listino cambia, il tuo contratto no.</p>
                         </div>
+                        {prezzo.scalo > 0 && (
+                            <p className="text-sm text-[#6B6B5E]">Dell’istruttoria che hai già pagato ({fmtEuro(quotaPagata, 2)}) ne scaliamo {fmtEuro(prezzo.scalo, 2)} da questo prezzo.</p>
+                        )}
+                        {prezzo.rimborso > 0 && (
+                            <p className="text-sm text-[#6B6B5E]">Il resto dell’istruttoria, {fmtEuro(prezzo.rimborso, 2)}, ti viene rimborsato con un bonifico.</p>
+                        )}
                         {incassaCria && (
                             <p className="text-sm text-[#6B6B5E]">Con {nomeProdotto(p.prodotto)} la commissione del {prod.percentuale}% la trattiene CRIA dal canone che incassa: adesso non paghi niente.</p>
                         )}

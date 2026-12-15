@@ -704,7 +704,7 @@ export const delibera = ({ voce, esito, dissenso, motivo = '', da }) => {
             deliberaPratica(p, esito === 'respinta' ? 'respinta' : 'approvata', record.nota);
         } else {
             aggiornaPratica(p.id, esito === 'respinta'
-                ? { stato: 'respinta', istruttoria: { conclusaIl: OGGI, esito, nota: record.nota } }
+                ? { stato: 'respinta', istruttoria: { conclusaIl: OGGI, esito, nota: record.nota }, segnalazione: { prodotto: 'P3', mesi: PRODOTTI.P3?.mesiSuRifiuto ?? null, dal: OGGI } }
                 : { stato: 'pagamento', istruttoria: { conclusaIl: OGGI, esito, franchigiaMesi: franchigiaPer(p.prodotto, esito), nota: record.nota } });
         }
     } else if (voce.tipo === 'autocandidatura') {
