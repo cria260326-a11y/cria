@@ -53,6 +53,26 @@ export const INCASSO = [
 export const etichettaTipo = (id) => (id === 'incluso' ? 'Incluso nell’istruttoria' : TIPI_PRODOTTO.find(t => t.id === id)?.etichetta || id);
 export const perChi = (id) => CLIENTI.find(c => c.id === id)?.perChi || id;
 
+// Le regole del contratto: valori che decide la direzione. Vuoto vuol dire «da decidere».
+export const SCELTE_SCALO = [
+    { id: 'si', etichetta: 'Sì, si scala', descrizione: 'Il costo dell’istruttoria si toglie dal primo pagamento' },
+    { id: 'no', etichetta: 'No', descrizione: 'Il prodotto si paga per intero, oltre all’istruttoria' },
+];
+export const SCELTE_FIRMA = [
+    { id: 'cartacea', etichetta: 'Cartacea', descrizione: 'A penna, ritiro dell’originale e copia scansionata' },
+    { id: 'digitale', etichetta: 'Digitale', descrizione: 'Firma elettronica sul portale' },
+];
+// Quali regole valgono per un prodotto: dipende da cosa è (percentuale sul canone, garanzia, chi incassa).
+export const regoleDel = ({ cliente, tipo, incassa, garanzia }) => {
+    const delCanone = cliente === 'proprietario' && tipo === 'percentuale_canone';
+    return {
+        scalo: delCanone,
+        firma: delCanone,
+        finestra: delCanone && incassa !== 'cria' && Boolean(garanzia),
+        indennizzo: cliente === 'proprietario' && Boolean(garanzia),
+    };
+};
+
 // Il prezzo, a seconda del tipo. `facoltativo`: si può lasciare vuoto.
 export const CAMPI_PREZZO = {
     percentuale_canone: [
@@ -111,6 +131,10 @@ const PARTENZA = [
         prezzoMensile: c.prezzoMensile ?? null,
         prezzo: c.prezzo ?? null,
         mesiSuRifiuto: c.mesiSuRifiuto ?? null,
+        scaloIstruttoria: c.scaloIstruttoria ?? null,
+        finestraSegnalazione: c.finestraSegnalazione ?? null,
+        firmaContratto: p.tipo === 'percentuale_canone' ? (c.firmaContratto ?? 'cartacea') : null,
+        indennizzoMesiMax: c.indennizzoMesiMax ?? null,
         garanzia: Boolean(c.garanzia),
         franchigiaMesi: c.franchigiaMesi ?? null,
         incassa: c.incassa || null,
@@ -280,6 +304,14 @@ const testo = (grezzo, { massimo, obbligatorio }) => {
     return { valore: t };
 };
 
+// Un numero intero fra min e max; vuoto è ammesso (da decidere).
+const interoFra = (grezzo, min, max, messaggio) => {
+    const t = String(grezzo ?? '').trim();
+    if (!t) return { valore: null };
+    if (!/^\d{1,3}$/.test(t) || Number(t) < min || Number(t) > max) return { errore: messaggio };
+    return { valore: Number(t) };
+};
+
 /**
  * Dal modulo della pagina al prodotto da salvare.
  * @returns {{ prodotto: object, errori: Record<string, string> }}
@@ -317,6 +349,12 @@ export const leggiModulo = (m) => {
     if (delProprietario && m.tipo === 'percentuale_canone' && !m.incassa) errori.incassa = 'Scegli chi incassa il canone';
     if (delProprietario && !m.garanzia) errori.garanzia = 'Scegli se c’è la garanzia';
 
+    const regole = regoleDel({ cliente: m.cliente, tipo: m.tipo, incassa: prodotto.incassa, garanzia: prodotto.garanzia });
+    prodotto.scaloIstruttoria = regole.scalo && ['si', 'no'].includes(m.scaloIstruttoria) ? m.scaloIstruttoria : null;
+    prodotto.firmaContratto = regole.firma && ['cartacea', 'digitale'].includes(m.firmaContratto) ? m.firmaContratto : null;
+    prodotto.finestraSegnalazione = regole.finestra ? prendi('finestraSegnalazione', interoFra(m.finestraSegnalazione, 1, 31, 'Un numero di giorni, da 1 a 31')) : null;
+    prodotto.indennizzoMesiMax = regole.indennizzo ? prendi('indennizzoMesiMax', interoFra(m.indennizzoMesiMax, 1, 60, 'Un numero di mesi, da 1 a 60')) : null;
+
     const ibanCompatto = String(m.iban || '').replace(/\s/g, '').toUpperCase();
     let iban = null;
     if (ibanCompatto) {
@@ -346,6 +384,8 @@ export const moduloDa = (p) => ({
     prezzoMensile: inCampo(p.prezzoMensile), prezzo: inCampo(p.prezzo), mesiSuRifiuto: inCampo(p.mesiSuRifiuto),
     garanzia: p.cliente === 'proprietario' ? (p.garanzia ? 'si' : 'no') : '', incassa: p.incassa || '',
     franchigiaMesi: inCampo(p.franchigiaMesi),
+    scaloIstruttoria: p.scaloIstruttoria || '', firmaContratto: p.firmaContratto || '',
+    finestraSegnalazione: inCampo(p.finestraSegnalazione), indennizzoMesiMax: inCampo(p.indennizzoMesiMax),
     intestatario: p.bonifico?.intestatario || '', iban: p.bonifico?.iban || '', banca: p.bonifico?.banca || '',
     bic: p.bonifico?.bic || '', causale: p.bonifico?.causale || '', istruzioni: p.bonifico?.istruzioni || '',
 });
@@ -381,7 +421,7 @@ export const creaProdotto = (prodotto, operatoreId) => {
     return codice;
 };
 
-const CAMPI_MODIFICABILI = ['nome', 'variante', 'sintesi', 'percentuale', 'quotaAppAnnua', 'prezzoAnnuo', 'prezzoMensile', 'prezzo', 'mesiSuRifiuto', 'bonifico'];
+const CAMPI_MODIFICABILI = ['nome', 'variante', 'sintesi', 'percentuale', 'quotaAppAnnua', 'prezzoAnnuo', 'prezzoMensile', 'prezzo', 'mesiSuRifiuto', 'scaloIstruttoria', 'finestraSegnalazione', 'firmaContratto', 'indennizzoMesiMax', 'bonifico'];
 
 // Due valori uguali anche se le chiavi di un oggetto sono in un altro ordine.
 const inChiaro = (v) => JSON.stringify(v && typeof v === 'object'
@@ -390,7 +430,7 @@ const inChiaro = (v) => JSON.stringify(v && typeof v === 'object'
 
 export const ETICHETTE_CAMPI = {
     nome: 'il nome', variante: 'la variante', sintesi: 'la descrizione', percentuale: 'la commissione', quotaAppAnnua: 'la quota dell’app',
-    prezzoAnnuo: 'il prezzo', prezzoMensile: 'il prezzo', prezzo: 'il prezzo', mesiSuRifiuto: 'i mesi di segnalazione', bonifico: 'gli estremi del bonifico',
+    prezzoAnnuo: 'il prezzo', prezzoMensile: 'il prezzo', prezzo: 'il prezzo', mesiSuRifiuto: 'i mesi di segnalazione', scaloIstruttoria: 'lo scalo dell’istruttoria', finestraSegnalazione: 'la finestra di segnalazione', firmaContratto: 'la firma del contratto', indennizzoMesiMax: 'i mesi di indennizzo', bonifico: 'gli estremi del bonifico',
 };
 
 /** @returns {string[] | null} i campi cambiati; null se non si può */

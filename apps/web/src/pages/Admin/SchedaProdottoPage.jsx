@@ -19,7 +19,7 @@ import { nomeProdotto } from '@/data/catalogo';
 import {
     useProdotti, leggiModulo, moduloDa, creaProdotto, salvaProdotto, cambiaAttivo, prezzoInBreve, nomeCompleto,
     etichettaTipo, perChi, annullaProgrammato, oggiProdotti, bonificoPronto, causaleCliente, formattaIbanGruppi, modelloDelCiclo,
-    TIPI_PRODOTTO, CLIENTI, INCASSO, CAMPI_PREZZO, ETICHETTE_CAMPI, MODULO_NUOVO, PERCORSO_PRODOTTI,
+    TIPI_PRODOTTO, CLIENTI, INCASSO, SCELTE_SCALO, SCELTE_FIRMA, regoleDel, CAMPI_PREZZO, ETICHETTE_CAMPI, MODULO_NUOVO, PERCORSO_PRODOTTI,
 } from '@/lib/prodottiDemo';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -110,6 +110,8 @@ const ModuloProdotto = ({ esistente, registro }) => {
     const { prodotto: anteprima } = leggiModulo(m);
     const delProprietario = m.cliente === 'proprietario';
     const quota = Boolean(esistente?.quota);
+    const regole = regoleDel({ cliente: anteprima.cliente, tipo: m.tipo, incassa: anteprima.incassa, garanzia: anteprima.garanzia });
+    const haRegole = regole.scalo || regole.firma || regole.finestra || regole.indennizzo;
     const incluso = Boolean(esistente?.incluso);
     const aCria = m.incassa === 'cria' && m.tipo === 'percentuale_canone';
     const bonificoAnteprima = { ...anteprima.bonifico, iban: anteprima.bonifico.iban || (m.iban.trim() ? formattaIbanGruppi(m.iban) : null) };
@@ -272,6 +274,43 @@ const ModuloProdotto = ({ esistente, registro }) => {
                                         )}
                                         <TempiDelCiclo modello={esistente.iniziale ? null : modelloDelCiclo(esistente)} />
                                     </>
+                                )}
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {haRegole && !quota && !incluso && (
+                        <Card>
+                            <CardHeader className="pb-3">
+                                <CardTitle className="text-base">Regole del contratto</CardTitle>
+                                <p className="text-xs text-muted-foreground">Le decide la direzione. Un campo vuoto vuol dire «da decidere»: le pratiche lo trattano come non ancora impostato.</p>
+                            </CardHeader>
+                            <CardContent className="space-y-5">
+                                {regole.scalo && (
+                                    <Campo id="scaloIstruttoria" etichetta="Scalo dell’istruttoria" nota="Se la pratica è accettata, il costo dell’istruttoria (P0) si toglie da questo prodotto? Si può togliere la scelta cliccando di nuovo.">
+                                        <Scelta id="scaloIstruttoria" opzioni={SCELTE_SCALO} valore={m.scaloIstruttoria} onScegli={v => cambia('scaloIstruttoria', m.scaloIstruttoria === v ? '' : v)} />
+                                    </Campo>
+                                )}
+                                {regole.firma && (
+                                    <Campo id="firmaContratto" etichetta="Firma del contratto" nota="Come firmano proprietario e inquilino. Oggi è cartacea.">
+                                        <Scelta id="firmaContratto" opzioni={SCELTE_FIRMA} valore={m.firmaContratto} onScegli={v => cambia('firmaContratto', m.firmaContratto === v ? '' : v)} />
+                                    </Campo>
+                                )}
+                                {regole.finestra && (
+                                    <Campo id="finestraSegnalazione" etichetta="Finestra di segnalazione" errore={errori.finestraSegnalazione} nota="Giorni a disposizione del proprietario per segnalare il canone del mese. Oltre, il mese risulta «non rilevato».">
+                                        <div className="flex items-center gap-2">
+                                            <Input {...campo('finestraSegnalazione')} inputMode="numeric" className="max-w-[6rem]" />
+                                            <span className="text-sm text-muted-foreground">giorni</span>
+                                        </div>
+                                    </Campo>
+                                )}
+                                {regole.indennizzo && (
+                                    <Campo id="indennizzoMesiMax" etichetta="Indennizzo: mesi coperti" errore={errori.indennizzoMesiMax} nota="Quanti mesi di canone non pagato CRIA indennizza al massimo, dopo la franchigia.">
+                                        <div className="flex items-center gap-2">
+                                            <Input {...campo('indennizzoMesiMax')} inputMode="numeric" className="max-w-[6rem]" />
+                                            <span className="text-sm text-muted-foreground">mesi</span>
+                                        </div>
+                                    </Campo>
                                 )}
                             </CardContent>
                         </Card>
