@@ -99,7 +99,7 @@ export const FAQ_INIZIALI = [
     {
         id: 13, categoriaId: 3, ordine: 4, attiva: true,
         domanda: 'Cosa succede se segnalo in ritardo o non segnalo?',
-        risposta: `Se segnali il mancato pagamento entro ${G.giorniFinestraCopertura} giorni di calendario dalla scadenza, la copertura è attiva e la pratica di morosità parte subito. Se lo segnali dopo, per l'inquilino il mese conta comunque come non pagato, perché è la verità, ma la copertura di quel mese decade. Se entro il giorno ${G.giornoChiusuraMese} non arriva nessuna segnalazione, il mese diventa non rilevato: non conta nel semaforo e non è coperto. La copertura riprende dal primo mese segnalato correttamente.`,
+        risposta: `Se segnali il mancato pagamento entro ${G.giorniFinestraCopertura} giorni di calendario dalla scadenza, la copertura è attiva e la pratica di morosità parte subito. Se lo segnali dopo, per l'inquilino il mese conta comunque come non pagato, perché è la verità, ma la copertura di quel mese decade. Se entro il giorno ${G.giornoChiusuraMese} non arriva nessuna segnalazione, il giorno dopo CRIA ti chiede conferma; se non segnali nulla il mese vale come pagato e non è coperto. La copertura riprende dal primo mese segnalato correttamente.`,
     },
     {
         id: 14, categoriaId: 3, ordine: 5, attiva: true,
@@ -120,8 +120,8 @@ export const FAQ_INIZIALI = [
     },
     {
         id: 17, categoriaId: 4, ordine: 3, attiva: true,
-        domanda: 'Cos\'è un mese «non rilevato»?',
-        risposta: `È un mese che nessuno ha segnalato entro il giorno ${G.giornoChiusuraMese}. Non si sa cosa sia successo, quindi pesa zero: né a favore né contro l'inquilino.`,
+        domanda: 'Cosa succede se non segnalo nulla?',
+        risposta: `Se entro il giorno ${G.giornoChiusuraMese} nessuno segnala il mese, CRIA chiede conferma al proprietario. Se non segnala nulla, il mese vale come pagato per l'inquilino e non è coperto dalla garanzia.`,
     },
     {
         id: 18, categoriaId: 4, ordine: 4, attiva: true,
@@ -229,7 +229,7 @@ export const FAQ_INIZIALI = [
     {
         id: 38, categoriaId: 7, ordine: 11, attiva: true, pagine: ['per-inquilini'],
         domanda: 'Il proprietario non segnala i pagamenti. Mi penalizza?',
-        risposta: `No. Se al giorno ${G.giornoChiusuraMese} nessuno ha segnalato il mese, diventa non rilevato e nel semaforo pesa zero. Se invece il proprietario segnala in ritardo un canone non pagato, quel mese conta come non pagato.`,
+        risposta: `No. Se al giorno ${G.giornoChiusuraMese} nessuno ha segnalato il mese, CRIA chiede conferma al proprietario e, senza segnalazione, il mese vale come pagato. Se invece il proprietario segnala in ritardo un canone non pagato, quel mese conta come non pagato.`,
     },
     {
         id: 39, categoriaId: 7, ordine: 12, attiva: true, pagine: ['per-inquilini'],

@@ -122,11 +122,11 @@ const FirmaPage = () => {
                         <Sezione n={4} titolo="Il canone ogni mese">
                             {prod.incassa === 'cria'
                                 ? 'CRIA incassa il canone dall’inquilino e lo bonifica al proprietario, al netto della commissione. Il proprietario non deve segnalare nulla.'
-                                : `Il proprietario incassa il canone e ogni mese segnala se è arrivato. Il mancato pagamento va segnalato entro il giorno ${finestra}; se entro l’${PARAMETRI.giornoChiusuraMese} non arriva nessuna segnalazione, il mese è non rilevato. Prima della scadenza CRIA manda tre promemoria.`}
+                                : `Il proprietario incassa il canone e ogni mese segnala se è arrivato. Il mancato pagamento va segnalato entro il giorno ${finestra}; se entro l’${PARAMETRI.giornoChiusuraMese} non arriva nessuna segnalazione, il mese vale come pagato, dopo una richiesta di conferma. Prima della scadenza CRIA manda tre promemoria.`}
                         </Sezione>
                         <Sezione n={5} titolo="La garanzia">
                             {prod.garanzia
-                                ? `Copre i mesi segnalati entro il giorno ${finestra}, dopo una franchigia di ${prod.franchigiaMesi} ${prod.franchigiaMesi === 1 ? 'mese' : 'mesi'}. Un mese segnalato dopo quel giorno conta comunque come non pagato, ma non è coperto; un mese non rilevato non è coperto.`
+                                ? `Copre i mesi segnalati entro il giorno ${finestra}, dopo una franchigia di ${prod.franchigiaMesi} ${prod.franchigiaMesi === 1 ? 'mese' : 'mesi'}. Un mese segnalato dopo quel giorno conta comunque come non pagato, ma non è coperto; un mese non segnalato non è coperto.`
                                 : 'Questo prodotto non ha garanzia: la segnalazione serve allo storico dell’inquilino, e se il canone non arriva il recupero parte comunque.'}
                         </Sezione>
                         <Sezione n={6} titolo="Le contestazioni">L’inquilino può contestare una segnalazione di mancato pagamento entro {PARAMETRI.giorniContestazione} giorni, con una prova. Decide CRIA entro {PARAMETRI.giorniRispostaContestazione} giorni, sulle prove di entrambi.</Sezione>

@@ -145,7 +145,7 @@ export const MatriceCanoni = ({ contratti, mesi, movimenti }) => {
                     <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ backgroundColor: ESITI_MESE.grave.colore }} /> dopo il 10, o non pagato</span>
                     <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-blue-500" /> contestato</span>
                     <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-orange-500" /> contestabile</span>
-                    <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-gray-400" /> non rilevato</span>
+                    <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-gray-400" /> non segnalato (vale come pagato)</span>
                     <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm border border-dashed border-blue-300" /> {nomeMese(MESE_PROSSIMO)}: atteso</span>
                 </div>
             </CardContent>

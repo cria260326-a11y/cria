@@ -52,14 +52,14 @@ const statoDelGiorno = (c, mese, g) => {
     const m = soloMese(mese).toLowerCase();
     if (g > CHIUSURA) {
         return {
-            chiuso: true, etichetta: 'Mese chiuso: non rilevato', classe: GRIGIO,
+            chiuso: true, etichetta: 'Mese chiuso: vale come pagato', classe: GRIGIO,
             nota: conGaranzia(c)
-                ? `Nessuna risposta entro ${ilGiorno(CHIUSURA)}: il mese non conta nel semaforo e la copertura decade.`
-                : `Nessuna risposta entro ${ilGiorno(CHIUSURA)}: il mese non conta nel semaforo.`,
+                ? `Nessuna risposta entro ${ilGiorno(CHIUSURA)}: il mese vale come pagato e la copertura decade.`
+                : `Nessuna risposta entro ${ilGiorno(CHIUSURA)}: il mese vale come pagato.`,
         };
     }
     if (!conGaranzia(c)) {
-        return { etichetta: 'Senza garanzia', classe: ARDESIA, nota: `Conta solo per il semaforo. Rispondi entro ${ilGiorno(CHIUSURA)} ${m}, poi il mese è non rilevato.` };
+        return { etichetta: 'Senza garanzia', classe: ARDESIA, nota: `Conta solo per il semaforo. Rispondi entro ${ilGiorno(CHIUSURA)} ${m}, poi CRIA ti chiede conferma e, senza segnalazione, il mese vale come pagato.` };
     }
     if (inFranchigia(c, mese)) {
         return { etichetta: COPERTURA.in_franchigia.etichetta, classe: COPERTURA.in_franchigia.classe, nota: 'La garanzia non copre ancora questo mese: la risposta conta per il semaforo.' };
@@ -155,7 +155,7 @@ const CanoneArrivato = ({ contratti = [] }) => {
                             <Info className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />
                             <p className="text-xs text-muted-foreground">
                                 Il canone scade il {SCADENZA === 1 ? '1°' : SCADENZA} di ogni mese. Se non arriva, segnalalo entro {ilGiorno(ULTIMO_UTILE)} per tenere la copertura;
-                                dopo conta lo stesso come non pagato, ma la copertura del mese decade. Senza risposta entro {ilGiorno(CHIUSURA)} il mese è non rilevato: non conta nel semaforo e la copertura decade.
+                                dopo conta lo stesso come non pagato, ma la copertura del mese decade. Senza risposta entro {ilGiorno(CHIUSURA)} CRIA ti chiede conferma; se non segnali nulla il mese vale come pagato e la copertura decade.
                                 Promemoria: {PARAMETRI.solleciti.join(', ')}.
                                 {conP5 && ' Con CRIA Segnalazione non c’è garanzia: la risposta conta solo per il semaforo.'}
                             </p>

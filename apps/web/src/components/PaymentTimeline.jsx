@@ -18,7 +18,7 @@ const ICONA_ESITO = {
 const dettaglioMese = (m) => {
   const e = esitoMese(m);
   if (m.stato === 'pagato') return `Pagato il ${fmtData(m.pagatoIl)}`;
-  if (e === 'non_rilevato') return 'Nessuna segnalazione entro l’11: non rilevato, pesa zero';
+  if (e === 'non_rilevato') return 'Il proprietario non ha segnalato nulla entro l’11: vale come pagato';
   if (e === 'insoluto') return 'Segnalato non pagato';
   if (m.stato === 'contestato') return 'Segnalato non pagato · contestazione in corso';
   return `Segnalato non pagato · contestabile fino al ${fmtData(m.scadenzaContestazione)}`;

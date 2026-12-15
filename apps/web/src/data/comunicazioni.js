@@ -200,7 +200,7 @@ export const cicliSolleciti = (versioniParametri) => CONTRATTI
             else if (risposta) esito = testoRispostaCiclo(m);
             else if (chiusura < OGGI) {
                 esito = {
-                    testo: `Nessuna risposta entro ${ilData(chiusura)}: ${dalData(giorno(par.chiusura + 1))} il mese è non rilevato${par.garanzia ? ', senza copertura' : ''}`,
+                    testo: `Nessuna risposta entro ${ilData(chiusura)}: ${dalData(giorno(par.chiusura + 1))} il mese resta in verifica e CRIA ti chiede conferma; senza segnalazione vale come pagato${par.garanzia ? ', senza copertura' : ''}`,
                     esito: 'senza_risposta',
                 };
             } else esito = { testo: `In attesa di risposta fino ${alData(chiusura)}`, esito: 'in_corso' };
@@ -242,8 +242,8 @@ const emailDeiSolleciti = (cicli) => cicli.flatMap(ciclo => ciclo.solleciti
         const ultimo = ilData(giornoDelMese(ciclo.mese, par.ultimoGiornoUtile));
         const chiusura = ilData(giornoDelMese(ciclo.mese, par.chiusura));
         const regola = par.garanzia
-            ? `Se non è arrivato, segnalalo entro ${ultimo} per tenere la copertura. Senza risposta entro ${chiusura} il mese è non rilevato.`
-            : `Rispondi entro ${chiusura}: dopo, il mese è non rilevato e non conta nel semaforo.`;
+            ? `Se non è arrivato, segnalalo entro ${ultimo} per tenere la copertura. Senza risposta entro ${chiusura} CRIA ti chiede conferma; se non segnali nulla il mese vale come pagato.`
+            : `Rispondi entro ${chiusura}: dopo, CRIA ti chiede conferma e, senza segnalazione, il mese vale come pagato.`;
         const oggi = s.n === 3 ? 'Oggi è l’ultimo giorno utile. ' : '';
         return email(`em-sol-${ciclo.id}-${s.n}`, 'sollecito_segnalazione', ciclo.proprietario, {
             il: `${s.il} ${s.ora}`,

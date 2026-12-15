@@ -23,7 +23,7 @@ export default {
         { chiave: 'perInquilini.esempi.etichetta', sezione: 'In alto · il semaforo d’esempio', etichetta: 'Etichetta «Esempio» (su tutti i riquadri d’esempio della pagina)', testo: 'Esempio' },
         { chiave: 'perInquilini.schedaSemaforo.media', sezione: 'In alto · il semaforo d’esempio', etichetta: 'Riga sotto il colore', testo: 'Giorno medio di pagamento: {media} · ultimi {mesi} mesi' },
         { chiave: 'perInquilini.schedaSemaforo.meseAMese', sezione: 'In alto · il semaforo d’esempio', etichetta: 'Titolo della striscia dei mesi', testo: 'Mese per mese' },
-        { chiave: 'perInquilini.schedaSemaforo.nota', sezione: 'In alto · il semaforo d’esempio', etichetta: 'Nota in fondo al riquadro', testo: 'Calcolato su di te, su tutti i tuoi contratti. Mesi non rilevati: {mesiNonRilevati}, pesano zero.' },
+        { chiave: 'perInquilini.schedaSemaforo.nota', sezione: 'In alto · il semaforo d’esempio', etichetta: 'Nota in fondo al riquadro', testo: 'Calcolato su di te, su tutti i tuoi contratti. Mesi non segnalati dal proprietario: {mesiNonRilevati}, valgono come pagati.' },
         { chiave: 'perInquilini.schedaSemaforo.ultimoCanone', sezione: 'In alto · il semaforo d’esempio', etichetta: 'Riquadro blu · occhiello', testo: 'Canone di {mese}' },
         { chiave: 'perInquilini.schedaSemaforo.ultimoEsito', sezione: 'In alto · il semaforo d’esempio', etichetta: 'Riquadro blu · testo', testo: 'Pagato · {esito}' },
 
@@ -31,7 +31,7 @@ export default {
         { chiave: 'perInquilini.costruzione.titolo', sezione: 'Come si costruisce', etichetta: 'Titolo', testo: 'Conta una cosa sola: *il giorno in cui paghi.*' },
         { chiave: 'perInquilini.costruzione.intro', sezione: 'Come si costruisce', etichetta: 'Testo sotto il titolo', testo: "Il semaforo è la media del giorno del mese in cui hai pagato il canone negli ultimi {mesi} mesi. Si calcola su di te, su tutti i tuoi contratti d'affitto, non su un contratto solo.", lungo: true },
         { chiave: 'perInquilini.costruzione.regola1.titolo', sezione: 'Come si costruisce', etichetta: 'Regola 1 · titolo', testo: 'Mese {nonRilevato}' },
-        { chiave: 'perInquilini.costruzione.regola1.testo', sezione: 'Come si costruisce', etichetta: 'Regola 1 · testo', testo: 'Se nessuno ha segnalato quel mese, pesa zero: non conta né a favore né contro di te.' },
+        { chiave: 'perInquilini.costruzione.regola1.testo', sezione: 'Come si costruisce', etichetta: 'Regola 1 · testo', testo: 'Se il proprietario non segnala nulla, dopo una richiesta di conferma quel mese vale come pagato.' },
         { chiave: 'perInquilini.costruzione.regola2.titolo', sezione: 'Come si costruisce', etichetta: 'Regola 2 · titolo', testo: 'Mese contestato' },
         { chiave: 'perInquilini.costruzione.regola2.testo', sezione: 'Come si costruisce', etichetta: 'Regola 2 · testo', testo: 'Finché la contestazione è aperta, quel mese resta fuori dal calcolo.' },
         { chiave: 'perInquilini.costruzione.regola3.titolo', sezione: 'Come si costruisce', etichetta: 'Regola 3 · titolo', testo: 'Nessuno lo cambia a mano' },
@@ -51,7 +51,7 @@ export default {
         { chiave: 'perInquilini.mese.passo3.titolo', sezione: 'Ogni mese', etichetta: 'Passo 3 · titolo', testo: 'Se il canone non è arrivato' },
         { chiave: 'perInquilini.mese.passo3.testo', sezione: 'Ogni mese', etichetta: 'Passo 3 · testo', testo: 'Si apre una pratica di morosità: si cerca con te un piano di rientro, e se serve interviene un avvocato. Se il proprietario segnala il mancato pagamento in ritardo, il mese conta comunque come non pagato, perché è quello che è successo.', lungo: true },
         { chiave: 'perInquilini.mese.passo4.titolo', sezione: 'Ogni mese', etichetta: 'Passo 4 · titolo', testo: 'Se al giorno {giorno} nessuno ha segnalato' },
-        { chiave: 'perInquilini.mese.passo4.testo', sezione: 'Ogni mese', etichetta: 'Passo 4 · testo', testo: 'Il mese diventa {nonRilevato}: nel tuo semaforo pesa zero, né a favore né contro.' },
+        { chiave: 'perInquilini.mese.passo4.testo', sezione: 'Ogni mese', etichetta: 'Passo 4 · testo', testo: 'Il mese resta un giorno in verifica; se il proprietario non segnala nulla, nel tuo semaforo vale come pagato.' },
         { chiave: 'perInquilini.mese.notaIncassaCria', sezione: 'Ogni mese', etichetta: 'Riquadro in fondo', testo: '**Con {nomeProdotto}** il canone lo paghi a CRIA, che lo gira al proprietario: il mese si registra senza che nessuno debba segnalare nulla.', lungo: true },
 
         { chiave: 'perInquilini.contestazione.occhiello', sezione: 'La contestazione', etichetta: 'Occhiello', testo: 'Se una segnalazione è sbagliata' },

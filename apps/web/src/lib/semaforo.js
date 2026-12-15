@@ -4,7 +4,7 @@
 //   media del giorno di pagamento sugli ultimi 12 mesi
 //   verde ≤ 5 · giallo da 6 a 10 · rosso oltre 10
 //   un mese insoluto → rosso (proposta §9.1, ancora da confermare)
-//   un mese non rilevato pesa zero, né a favore né contro
+//   un mese non segnalato dal proprietario vale come pagato, ma non sposta la media
 //   un mese contestato o ancora contestabile resta fuori finché non si chiude
 //   con meno di 3 mesi rilevati non si dà un colore: storico insufficiente
 // ═════════════════════════════════════════════════════════════════════════════
@@ -51,7 +51,7 @@ export const ESITI_MESE = {
     ritardo: { etichetta: 'Dal 6 al 10', colore: '#EAB308', pesa: true },
     grave: { etichetta: 'Dopo il 10', colore: '#EF4444', pesa: true },
     insoluto: { etichetta: 'Non pagato', colore: '#EF4444', pesa: true },
-    non_rilevato: { etichetta: 'Non rilevato', colore: '#9CA3AF', pesa: false },
+    non_rilevato: { etichetta: 'Pagato (non segnalato)', colore: '#86EFAC', pesa: true },
     in_sospeso: { etichetta: 'In verifica', colore: '#3B82F6', pesa: false },
 };
 
@@ -69,12 +69,15 @@ export const analizzaMesi = (mesi) => {
     const esiti = ultimi.map(esitoMese);
     const pagati = ultimi.filter(m => m.stato === 'pagato');
     const insoluti = esiti.filter(e => e === 'insoluto').length;
-    const rilevati = pagati.length + insoluti;
+    // Il mese che il proprietario non ha segnalato come non pagato vale come pagato: conta, ma non sposta la media dei giorni.
+    const confermati = esiti.filter(e => e === 'non_rilevato').length;
+    const rilevati = pagati.length + insoluti + confermati;
     const media = pagati.length ? pagati.reduce((s, m) => s + m.giorno, 0) / pagati.length : null;
 
     let semaforo;
     if (insoluti > 0) semaforo = 'rosso';
     else if (rilevati < 3) semaforo = 'storico_insufficiente';
+    else if (media == null) semaforo = 'verde';
     else if (media <= 5) semaforo = 'verde';
     else if (media <= 10) semaforo = 'giallo';
     else semaforo = 'rosso';

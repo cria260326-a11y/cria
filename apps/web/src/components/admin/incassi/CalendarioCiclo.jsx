@@ -26,14 +26,14 @@ export const PASSI_DEL_MESE = [
     })),
     { giorno: CICLO.ultimoUtile + 1, titolo: 'Finestra chiusa', testo: 'Un mancato pagamento segnalato da qui conta per il semaforo, ma la copertura del mese decade' },
     { giorno: CICLO.chiusura, titolo: 'Chiusura del mese', testo: 'Ultimo giorno per rispondere' },
-    { giorno: CICLO.nonRilevato.giorno, titolo: `Alle ${CICLO.nonRilevato.ora}: non rilevato`, testo: 'Il sistema lo scrive per chi non ha risposto: pesa zero sul semaforo e la copertura decade' },
+    { giorno: CICLO.nonRilevato.giorno, titolo: `Alle ${CICLO.nonRilevato.ora}: mese in verifica`, testo: 'Per chi non ha risposto il mese resta in verifica un giorno e parte la richiesta di conferma al proprietario; senza segnalazione dal giorno dopo vale come pagato e la copertura decade' },
 ];
 
 export const ESITI_DEL_MESE = [
     { chi: `Segnala il mancato pagamento entro ${ilGiorno(CICLO.ultimoUtile)}`, esito: 'Non pagato', copertura: 'Attiva: la pratica di morosità parte subito' },
     { chi: `Lo segnala dopo ${ilGiorno(CICLO.ultimoUtile)}`, esito: 'Non pagato', copertura: 'Decaduta, ma il mese conta per il semaforo' },
     { chi: `Segnala che è arrivato, fino ${alGiorno(CICLO.chiusura)}`, esito: 'Pagato', copertura: '—' },
-    { chi: `Non risponde entro ${ilGiorno(CICLO.chiusura)}`, esito: 'Non rilevato', copertura: 'Decaduta, e il mese resta fuori dal semaforo' },
+    { chi: `Non risponde entro ${ilGiorno(CICLO.chiusura)}`, esito: 'Vale come pagato', copertura: 'Decaduta' },
 ];
 
 const CalendarioCiclo = ({ conEsiti = true }) => {

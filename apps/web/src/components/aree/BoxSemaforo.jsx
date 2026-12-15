@@ -32,7 +32,7 @@ const BoxSemaforo = ({ analisi, titolo = 'Semaforo', nota }) => {
                     </dl>
                 </div>
                 <p className="text-xs text-muted-foreground mt-4 pt-3 border-t border-black/5">
-                    {nota || 'Media del giorno di pagamento sugli ultimi 12 mesi: verde entro il 5, giallo dal 6 al 10, rosso oltre il 10 o con un mese non pagato. I mesi non rilevati e quelli in verifica non contano.'}
+                    {nota || 'Media del giorno di pagamento sugli ultimi 12 mesi: verde entro il 5, giallo dal 6 al 10, rosso oltre il 10 o con un mese non pagato. I mesi non segnalati dal proprietario valgono come pagati; quelli in verifica non contano.'}
                 </p>
             </CardContent>
         </Card>

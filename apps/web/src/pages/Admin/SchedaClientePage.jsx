@@ -142,7 +142,7 @@ const ComeInquilino = ({ s }) => {
                             ))}
                         </ul>
                         <p className="text-xs text-muted-foreground">
-                            È della persona, su tutti i suoi contratti da inquilino, negli ultimi 12 mesi. I semafori dei singoli contratti sono il dettaglio. I mesi non rilevati e quelli in verifica non contano.
+                            È della persona, su tutti i suoi contratti da inquilino, negli ultimi 12 mesi. I semafori dei singoli contratti sono il dettaglio. I mesi non segnalati valgono come pagati; quelli in verifica non contano.
                         </p>
                     </>
                 )}

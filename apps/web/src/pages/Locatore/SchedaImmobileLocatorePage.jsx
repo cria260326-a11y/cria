@@ -67,7 +67,7 @@ const SchedaImmobileLocatorePage = () => {
                         <BoxSemaforo
                             analisi={c.analisi}
                             titolo={`Semaforo di ${c.conduttore.nome} su questo contratto`}
-                            nota="Sul tuo contratto vedi tutto, mese per mese. Il comportamento dell’inquilino su altri contratti non è visibile. Media del giorno di pagamento sugli ultimi 12 mesi; i mesi non rilevati e quelli in verifica non contano."
+                            nota="Sul tuo contratto vedi tutto, mese per mese. Il comportamento dell’inquilino su altri contratti non è visibile. Media del giorno di pagamento sugli ultimi 12 mesi; i mesi che non segnali valgono come pagati; quelli in verifica non contano."
                         />
 
                         <Card>

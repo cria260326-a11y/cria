@@ -120,7 +120,7 @@ const SegnalazioniInquilinoPage = () => {
                 <div className="flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-xl">
                     <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                     <p className="text-sm text-blue-900">
-                        Se il proprietario segnala un mancato pagamento che non è vero, puoi contestarlo entro {PARAMETRI.giorniContestazione} giorni dalla segnalazione, allegando la prova. Decide CRIA. Se il proprietario non segnala nulla entro l’{PARAMETRI.giornoChiusuraMese}, il mese è non rilevato e non conta nel tuo semaforo.
+                        Se il proprietario segnala un mancato pagamento che non è vero, puoi contestarlo entro {PARAMETRI.giorniContestazione} giorni dalla segnalazione, allegando la prova. Decide CRIA. Se il proprietario non segnala nulla entro l’{PARAMETRI.giornoChiusuraMese}, il mese vale come pagato nel tuo semaforo.
                     </p>
                 </div>
 
