@@ -240,7 +240,7 @@ export const FASI = {
         etichetta: 'Ritiro del contratto firmato in originale',
         calendario: 'attivazione',
         chi: 'cria',
-        funzione: 'assistenza',
+        funzione: 'archivio',
         conteggio: 'solari',
         durata: 15,
         fonteDurata: 'ipotesi',

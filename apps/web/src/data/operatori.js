@@ -60,6 +60,12 @@ export const FUNZIONI = {
         livello: 'operatore',
         cosaFa: 'Istruisce le contestazioni degli inquilini e risponde alle richieste',
     },
+    archivio: {
+        etichetta: 'Addetto contratti e archivio',
+        reparto: 'legale',
+        livello: 'operatore',
+        cosaFa: 'Ritira i contratti firmati in originale, li archivia e chiude la scadenza del ritiro',
+    },
     gestore_pratica: {
         etichetta: 'Credit manager',
         reparto: 'legale',
@@ -128,6 +134,7 @@ export const OPERATORI = [
     { id: 'ettore', nome: 'Ettore', cognome: 'Marini', email: 'ettore.marini@cri-affitti.it', funzione: 'istruttoria', responsabile: 'luca', lingue: ['italiano', 'spagnolo'] },
     { id: 'irene', nome: 'Irene', cognome: 'Caputo', email: 'irene.caputo@cri-affitti.it', funzione: 'incassi', responsabile: 'silvia' },
     { id: 'nicola', nome: 'Nicola', cognome: 'Pace', email: 'nicola.pace@cri-affitti.it', funzione: 'assistenza', responsabile: 'luca' },
+    { id: 'paola', nome: 'Paola', cognome: 'Gallo', email: 'paola.gallo@cri-affitti.it', funzione: 'archivio', responsabile: 'laura' },
     { id: 'giorgio', nome: 'Giorgio', cognome: 'Fontana', email: 'giorgio.fontana@cri-affitti.it', funzione: 'gestore_pratica', responsabile: 'laura' },
     { id: 'beatrice', nome: 'Beatrice', cognome: 'Mancini', email: 'beatrice.mancini@cri-affitti.it', funzione: 'indennizzi', responsabile: 'silvia' },
     { id: 'alberto', nome: 'Alberto', cognome: 'Longo', email: 'alberto.longo@cri-affitti.it', funzione: 'tesoreria', responsabile: 'silvia' },

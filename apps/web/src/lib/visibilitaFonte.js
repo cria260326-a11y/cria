@@ -28,7 +28,7 @@ export const LIVELLI = {
 };
 
 export const ORDINE_FUNZIONI = [
-    'responsabile_operativo', 'istruttoria', 'gestore_pratica', 'resp_legale', 'indennizzi', 'assistenza',
+    'responsabile_operativo', 'istruttoria', 'gestore_pratica', 'resp_legale', 'indennizzi', 'assistenza', 'archivio',
     'incassi', 'tesoreria', 'resp_amministrativo', 'resp_prodotto', 'direzione', 'marketing', 'dpo', 'it',
 ];
 
@@ -37,7 +37,7 @@ const CHIAVE_DEMO = 'criaVisibilitaDemo';
 const PARTENZA = {
     responsabile_operativo: ['tutto_modifica', 'tutto_lettura'], istruttoria: ['assegnati', 'assegnati'],
     gestore_pratica: ['assegnati', 'assegnati'], resp_legale: ['assegnati', 'assegnati'],
-    indennizzi: ['assegnati', 'nessuno'], assistenza: ['assegnati', 'nessuno'],
+    indennizzi: ['assegnati', 'nessuno'], assistenza: ['assegnati', 'nessuno'], archivio: ['assegnati', 'assegnati'],
     incassi: ['tutto_lettura', 'nessuno'], tesoreria: ['tutto_lettura', 'nessuno'],
     resp_amministrativo: ['tutto_lettura', 'nessuno'], resp_prodotto: ['aggregati', 'nessuno'],
     direzione: ['aggregati', 'nessuno'], marketing: ['aggregati', 'nessuno'],
