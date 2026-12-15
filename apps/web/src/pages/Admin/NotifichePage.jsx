@@ -85,7 +85,7 @@ const NotifichePage = () => {
                     <Contatore icona={Send} colore="bg-[#1A2D52]" valore={invii.length} etichetta="Messaggi partiti" nota="Tre canali per sollecito" />
                     <Contatore icona={CheckCheck} colore="bg-green-600" valore={invii.filter(i => esitoDi(i) === 'ok').length} etichetta="Consegnati" nota="Letti e aperti compresi" />
                     <Contatore icona={PhoneOff} colore="bg-red-500" valore={invii.filter(i => esitoDi(i) === 'ko').length} etichetta="Non consegnati" />
-                    <Contatore icona={CircleSlash} colore="bg-slate-500" valore={delMese.filter(c => c.esito.esito === 'senza_risposta').length} etichetta="Mesi senza risposta" nota="Diventano non rilevati" />
+                    <Contatore icona={CircleSlash} colore="bg-slate-500" valore={delMese.filter(c => c.esito.esito === 'senza_risposta').length} etichetta="Mesi senza risposta" nota="Dopo la conferma valgono come pagati" />
                 </div>
 
                 <FornitoreSms />

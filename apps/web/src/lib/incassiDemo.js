@@ -416,7 +416,7 @@ export const posizioneNellaFinestra = (c, m) => {
 // Nel giorno g, se il proprietario non ha ancora risposto.
 export const coperturaNelGiorno = (c, mese, g) => {
     if (incassaCria(c)) return { stato: 'cria', etichetta: 'Incassa CRIA', classe: 'bg-purple-100 text-purple-800', nota: 'Non si chiede nulla al proprietario' };
-    if (g > CICLO.chiusura) return { stato: 'non_rilevato', etichetta: 'Non rilevato', classe: 'bg-gray-100 text-gray-700', nota: `Il ${CICLO.nonRilevato.giorno} alle ${CICLO.nonRilevato.ora} il sistema scrive non rilevato: fuori dal semaforo${conGaranzia(c) ? ', copertura decaduta' : ''}` };
+    if (g > CICLO.chiusura) return { stato: 'non_rilevato', etichetta: 'Non segnalato', classe: 'bg-gray-100 text-gray-700', nota: `Il ${CICLO.nonRilevato.giorno} il mese va in verifica e parte la richiesta al proprietario; senza segnalazione vale come pagato${conGaranzia(c) ? ', copertura decaduta' : ''}` };
     if (!conGaranzia(c)) return { stato: 'senza_garanzia', etichetta: 'Senza garanzia', classe: 'bg-slate-100 text-slate-700', nota: 'Conta solo per il semaforo' };
     const fine = (() => { let f = c.attivoDal; for (let i = 0; i < PRODOTTI[c.prodotto].franchigiaMesi; i += 1) f = meseSuccessivo(f); return f; })();
     if (mese < fine) return { stato: 'in_franchigia', etichetta: 'In franchigia', classe: 'bg-slate-100 text-slate-700', nota: 'La garanzia non copre ancora il mese' };
@@ -547,7 +547,7 @@ export const riepilogoCicloMensile = (dati) => {
         {
             chiave: 'non_rilevate', funzione: 'incassi', etichetta: `Mesi non rilevati a ${nomeDelMese}`,
             valore: nonRilevate.length, urgenti: 0,
-            nota: 'Nessuna risposta entro l’11: fuori dal semaforo, copertura decaduta',
+            nota: 'Nessuna risposta entro l’11: richiesta di conferma al proprietario, poi vale come pagato',
             percorso: '/dashboard/admin/segnalazioni',
         },
         {

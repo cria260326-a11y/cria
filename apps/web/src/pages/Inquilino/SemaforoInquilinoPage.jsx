@@ -47,7 +47,7 @@ const SemaforoInquilinoPage = () => {
                                     </li>
                                 ))}
                             </ul>
-                            <p>Un mese che il proprietario non ha segnalato è <span className="text-foreground">non rilevato</span>: non conta, né a favore né contro. Un mese contestato resta fuori finché CRIA non decide.</p>
+                            <p>Un mese che il proprietario non ha segnalato vale <span className="text-foreground">come pagato</span>, dopo una richiesta di conferma. Un mese contestato resta fuori finché CRIA non decide.</p>
                             <p>Con meno di 3 mesi rilevati il colore non si dà: il semaforo è <span className="text-foreground">{SEMAFORO.storico_insufficiente.etichetta.toLowerCase()}</span>.</p>
                         </CardContent>
                     </Card>

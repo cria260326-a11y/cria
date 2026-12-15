@@ -184,7 +184,7 @@ const IndennizziPage = () => {
                         <ul className="text-sm text-muted-foreground space-y-1.5 list-disc pl-5">
                             <li>Il proprietario segnala il mancato pagamento entro {PARAMETRI.giorniFinestraCopertura} giorni dalla scadenza, cioè entro {ilGiornoDelMese(FINE_FINESTRA)}: copertura attiva.</li>
                             <li>Lo segnala dopo: la copertura decade, ma il mese entra lo stesso nel semaforo dell’inquilino.</li>
-                            <li>Non segnala entro {ilGiornoDelMese(PARAMETRI.giornoChiusuraMese)}: il mese è non rilevato e non è coperto.</li>
+                            <li>Non segnala entro {ilGiornoDelMese(PARAMETRI.giornoChiusuraMese)}: il giorno dopo CRIA ti chiede conferma; senza segnalazione il mese vale come pagato e non è coperto.</li>
                             <li>
                                 Franchigia: i primi mesi del contratto non sono coperti, {PRODOTTI.P1.franchigiaMesi} per {PRODOTTI.P1.nome} e per {PRODOTTI.P2.nome}. {PRODOTTI.P5.nome} non ha garanzia.
                             </li>

@@ -204,11 +204,11 @@ const fasiDelleSegnalazioni = (versioniParametri) => {
                 termineBase: giorno(par.chiusura),
                 tappa: coperto ? { etichetta: 'Copertura se segnala entro', data: giorno(par.ultimoGiornoUtile) } : null,
                 conseguenza: coperto
-                    ? `Dopo ${ilData(giorno(par.ultimoGiornoUtile))} la copertura del mese decade; senza risposta entro ${ilData(giorno(par.chiusura))} il mese è non rilevato: fuori dal semaforo e senza copertura`
-                    : `Senza risposta entro ${ilData(giorno(par.chiusura))} il mese è non rilevato e non conta nel semaforo`,
+                    ? `Dopo ${ilData(giorno(par.ultimoGiornoUtile))} la copertura del mese decade; senza risposta entro ${ilData(giorno(par.chiusura))} il mese va in verifica e, senza segnalazione, vale come pagato (senza copertura)`
+                    : `Senza risposta entro ${ilData(giorno(par.chiusura))} il mese va in verifica e, senza segnalazione, vale come pagato`,
                 chiusaIl: risposta?.il || null,
                 esito: risposta ? testoRisposta(m) : null,
-                seScade: `Nessuna risposta: ${dalData(giorno(par.chiusura + 1))} il mese è non rilevato${par.garanzia ? ', fuori dal semaforo e senza copertura' : ' e non conta nel semaforo'}`,
+                seScade: `Nessuna risposta: ${dalData(giorno(par.chiusura + 1))} il mese va in verifica; senza segnalazione vale come pagato${par.garanzia ? ', senza copertura' : ''}`,
             };
         });
     });

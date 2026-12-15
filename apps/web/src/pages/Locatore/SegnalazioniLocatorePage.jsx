@@ -100,7 +100,7 @@ const SegnalazioniLocatorePage = () => {
                             </div>
                             <div className="p-3 rounded-lg border border-gray-200 bg-gray-50">
                                 <p className="font-medium text-gray-900">Non segnali nulla entro l’{PARAMETRI.giornoChiusuraMese}</p>
-                                <p className="text-gray-700 text-xs mt-1">Il mese diventa non rilevato: non conta nel semaforo e la copertura decade.</p>
+                                <p className="text-gray-700 text-xs mt-1">CRIA ti chiede conferma; senza segnalazione il mese vale come pagato e la copertura decade.</p>
                             </div>
                         </div>
                         <p className="text-xs text-muted-foreground">

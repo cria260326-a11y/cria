@@ -155,7 +155,7 @@ const ImpostazioniPage = () => {
                         <div className="space-y-1.5">
                             <p className="text-sm font-medium text-foreground">Giorno mese non rilevato</p>
                             <p className="text-lg font-semibold text-foreground">Il giorno {PARAMETRI.giornoChiusuraMese} del mese</p>
-                            <p className="text-xs text-muted-foreground">Se il proprietario non segnala entro questo giorno, il mese diventa non rilevato: non conta nel semaforo e la copertura del mese decade</p>
+                            <p className="text-xs text-muted-foreground">Se il proprietario non segnala entro questo giorno, il mese va in verifica un giorno e, senza segnalazione, vale come pagato; la copertura del mese decade</p>
                         </div>
                         <div className="space-y-1.5">
                             <p className="text-sm font-medium text-foreground">Finestra contestazione</p>

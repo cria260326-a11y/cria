@@ -47,7 +47,7 @@ const SegnalazioniPage = () => {
                 <Numero etichetta="Pagati" valore={conto.pagati} tono="buono" />
                 <Numero etichetta="Non pagati, segnalati in tempo" valore={conto.entro} nota="copertura attiva" />
                 <Numero etichetta="Non pagati, segnalati in ritardo" valore={conto.dopo} nota="copertura decaduta" tono={conto.dopo ? 'attenzione' : 'normale'} />
-                <Numero etichetta="Non rilevati" valore={conto.nonRilevati} nota="fuori dal semaforo" tono={conto.nonRilevati ? 'allarme' : 'normale'} />
+                <Numero etichetta="Non rilevati" valore={conto.nonRilevati} nota="valgono come pagati" tono={conto.nonRilevati ? 'allarme' : 'normale'} />
                 <Numero etichetta="Incassa CRIA" valore={conto.cria} nota="nessuna domanda al proprietario" />
             </div>
 
