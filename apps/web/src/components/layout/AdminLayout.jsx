@@ -2,7 +2,7 @@ import React from 'react';
 import {
     LayoutDashboard, CalendarClock, Users, GitMerge, Home, ClipboardList, Bell, Scale, CreditCard,
     ArrowLeftRight, ShieldAlert, HandCoins, Umbrella, Banknote, Percent, Calculator, Mail, Smartphone,
-    MessageSquare, HelpCircle, Package, ShoppingCart, UserCog, Settings, Type, Gauge, ListChecks,
+    MessageSquare, HelpCircle, Package, ShoppingCart, UserCog, Settings, Type, Gauge, ListChecks, ShieldCheck,
 } from 'lucide-react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { FUNZIONI, REPARTI } from '@/data/operatori';
@@ -88,6 +88,7 @@ const NAV_GROUPS = [
         items: [
             { label: 'Collaboratori', path: '/dashboard/admin/collaboratori', icon: UserCog },
             { label: 'Impostazioni', path: '/dashboard/admin/impostazioni', icon: Settings },
+            { label: 'Visibilità e accessi', path: '/dashboard/admin/visibilita', icon: ShieldCheck, soloFunzioni: ['admin', 'dpo'] },
         ],
     },
 ];
@@ -101,7 +102,7 @@ const FunzioneInTestata = ({ operatore }) => (
 
 // Le voci che non sono di chi guarda non compaiono nel menu.
 const menuPer = (operatore) => NAV_GROUPS
-    .map(g => ({ ...g, items: g.items.filter(v => !v.soloAdmin || operatore?.funzione === 'admin') }))
+    .map(g => ({ ...g, items: g.items.filter(v => (!v.soloAdmin || operatore?.funzione === 'admin') && (!v.soloFunzioni || v.soloFunzioni.includes(operatore?.funzione))) }))
     .filter(g => g.items.length > 0);
 
 const AdminLayout = ({ children, titolo }) => {
