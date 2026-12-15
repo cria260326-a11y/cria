@@ -126,6 +126,21 @@ export const registraContattoDb = async (morositaId, { canale, esito, nota, il }
     return { ok: true };
 };
 
+// Come si assegna il credit manager alle pratiche: sta in `impostazioni`, la cambia il Responsabile Clienti.
+export const EVENTO_ASSEGNAZIONE = 'cria-assegnazione-cm';
+export const leggiAssegnazioneDb = async () => {
+    const { data, error } = await supabase.from('impostazioni').select('valore').eq('chiave', 'assegnazione_credit_manager').maybeSingle();
+    if (error || !data) return null;
+    return { modo: data.valore?.modo || 'meno_pratiche', gestore: data.valore?.gestore || null };
+};
+
+export const impostaAssegnazioneDb = async (modo, gestore) => {
+    const { error } = await supabase.rpc('imposta_assegnazione_credit_manager', { il_modo: modo, il_gestore: gestore || null });
+    if (error) return { ok: false, messaggio: 'L’impostazione non è stata salvata: riprova.' };
+    window.dispatchEvent(new Event(EVENTO_ASSEGNAZIONE));
+    return { ok: true };
+};
+
 // Le richieste al credit manager stanno nella pratica (dati.richieste): la scrittura rilegge tutto.
 export const chiediCreditManagerDb = async (morositaId, testo) => {
     const { error } = await supabase.rpc('chiedi_credit_manager', { la_morosita: morositaId, il_testo: testo });
