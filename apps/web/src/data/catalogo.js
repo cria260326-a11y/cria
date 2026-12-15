@@ -150,7 +150,12 @@ export const COLORE_PRODOTTO = {
 // pagamento il risultato si congela sulla pratica. I prodotti aggiunti
 // dall'admin possono avere anche un prezzo al mese (si paga l'anno, come gli
 // altri) o una tantum: quello si paga una volta sola e non è «l'anno».
-export const calcolaPrezzo = (codice, canone) => {
+/**
+ * `quotaPagata`: quanto ha già pagato il proprietario per l'istruttoria (P0).
+ * Se la scheda del prodotto prevede lo scalo, si toglie da quello che c'è da
+ * pagare; quello che non entra si rimborsa.
+ */
+export const calcolaPrezzo = (codice, canone, { quotaPagata = 0 } = {}) => {
     const p = PRODOTTI[codice];
     const voci = [];
     if (p.percentuale != null) {
@@ -170,10 +175,20 @@ export const calcolaPrezzo = (codice, canone) => {
     if (p.cliente === 'proprietario' && p.prezzo != null) {
         voci.push({ etichetta: nomeProdotto(codice), nota: 'Si paga una volta sola', annuo: p.prezzo, trattenuta: false, unaVolta: true });
     }
+    let scalo = 0;
+    let rimborso = 0;
+    if (p.scaloIstruttoria === 'si' && quotaPagata > 0) {
+        const dovuto = voci.filter(v => !v.trattenuta).reduce((t, v) => t + v.annuo, 0);
+        scalo = Math.round(Math.min(quotaPagata, dovuto) * 100) / 100;
+        rimborso = Math.round((quotaPagata - scalo) * 100) / 100;
+        if (scalo > 0) voci.push({ etichetta: 'Istruttoria già pagata', nota: 'Si toglie da questo prezzo', annuo: -scalo, trattenuta: false, scalo: true });
+    }
     const annuo = voci.reduce((t, v) => t + v.annuo, 0);
     const daPagare = voci.filter(v => !v.trattenuta).reduce((t, v) => t + v.annuo, 0);
     return {
         voci,
+        scalo,
+        rimborso,
         annuo: Math.round(annuo * 100) / 100,
         daPagare: Math.round(daPagare * 100) / 100,
         // Con una voce una tantum il totale non è «annuo».

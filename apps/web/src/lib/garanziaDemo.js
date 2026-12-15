@@ -17,6 +17,8 @@ import { creaStoreDemo, nuovoIdDemo } from '@/lib/storeDemo';
 import { aggiungiGiorniSolari, calcolaTermine, giorniSolariTra, mancanoAlTermine } from '@/lib/calendario';
 import { fmtData, meseSuccessivo, nomeMese } from '@/lib/formato';
 import { contrattiAttuali, trovaContrattoAttuale } from '@/lib/contrattiFonte';
+import { praticheAttuali, useTutteLePratiche } from '@/lib/praticheDemo';
+import { trovaPersonaDemo } from '@/data/personeDemo';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // GARANZIA E TESORERIA NEI MOCKUP — morosità (O-14, O-15), piani di rientro
@@ -406,8 +408,26 @@ const componiIndennizzi = (s, perPratica) => [...indennizziDiPartenza(), ...s.in
         };
     });
 
+// ─── Rimborsi dell'istruttoria ────────────────────────────────────────────────
+// Se la scheda del prodotto scala l'istruttoria e il prezzo è più basso di
+// quanto già pagato, il resto torna al proprietario: arriva qui già «da disporre».
+const rimborsiDaPratiche = (pratiche) => (pratiche || [])
+    .filter(p => p.pagamento?.rimborso?.importo > 0)
+    .map(p => {
+        const persona = trovaPersonaDemo(p.personaId);
+        const natoIl = p.pagamento.pagataIl || OGGI;
+        return {
+            id: `bon-rimborso-${p.id}`, tipo: 'rimborso', praticaOnboardingId: p.id,
+            beneficiarioId: p.personaId, beneficiario: persona ? `${persona.nome} ${persona.cognome}` : 'Proprietario',
+            importo: p.pagamento.rimborso.importo, iban: p.pagamento.rimborso.iban || null,
+            causale: `Resto dell’istruttoria · ${p.immobile?.indirizzo || ""}`.trim(),
+            natoIl,
+            termineFinale: calcolaTermine({ decorrenza: natoIl, giorni: TERMINI.canone_girato.giorni, calendario: TERMINI.canone_girato.calendario }),
+        };
+    });
+
 // ─── Bonifici in uscita ───────────────────────────────────────────────────────
-const componiBonifici = (s, indennizzi) => {
+const componiBonifici = (s, indennizzi, rimborsi = []) => {
     const daIndennizzi = indennizzi.filter(i => i.autorizzatoIl).map(i => ({
         id: i.bonificoId, tipo: 'indennizzo', indennizzoId: i.id, praticaId: i.praticaId,
         contrattoId: i.contrattoId, mese: i.mese,
@@ -421,7 +441,7 @@ const componiBonifici = (s, indennizzi) => {
     const canoni = CANONI_GIRATI.map(b => ({
         ...b, termineFinale: calcolaTermine({ decorrenza: b.natoIl, giorni: TERMINI.canone_girato.giorni, calendario: TERMINI.canone_girato.calendario }),
     }));
-    return [...canoni, ...PROVVIGIONI_DA_PAGARE, ...daIndennizzi]
+    return [...canoni, ...PROVVIGIONI_DA_PAGARE, ...daIndennizzi, ...rimborsi]
         .map(b => ({ ...b, ...(s.bonifici[b.id] || {}) }))
         .map(b => {
             const stato = b.eseguitoIl ? 'eseguito' : b.autorizzatoIl ? 'autorizzato' : b.dispostoIl ? 'disposto' : 'da_disporre';
@@ -524,7 +544,7 @@ const componiPeriodi = (s, pratiche, indennizzi, recuperi, fasi) => {
 };
 
 // ─── Tutto insieme ────────────────────────────────────────────────────────────
-const componi = (grezzo) => {
+const componi = (grezzo, rimborsi = []) => {
     const s = { ...vuoto(), ...grezzo };
     const senzaIndennizzo = [...praticheDiPartenza(), ...s.pratiche.nuove].map(p => componiPratica(p, s));
     const perPratica = Object.fromEntries(senzaIndennizzo.map(p => [p.id, p]));
@@ -532,7 +552,7 @@ const componi = (grezzo) => {
     const pratiche = senzaIndennizzo
         .map(p => ({ ...p, indennizzo: indennizzi.find(i => i.praticaId === p.id) || null }))
         .sort((a, b) => b.apertaIl.localeCompare(a.apertaIl));
-    const bonifici = componiBonifici(s, indennizzi);
+    const bonifici = componiBonifici(s, indennizzi, rimborsi);
     const recuperi = pratiche.flatMap(p => p.recuperi);
     const fasi = [...pratiche.flatMap(p => p.fasi), ...indennizzi.flatMap(i => i.fasi)];
     return {
@@ -548,17 +568,18 @@ const componi = (grezzo) => {
 export const useGaranzia = () => {
     const s = store.useStore();
     const dalDatabase = useGaranziaDalDatabase();
+    const pratichePerRimborsi = useTutteLePratiche();
     // «dalDatabase» non si legge qui dentro: rifà il conto quando i dati veri
     // arrivano, perché componi li prende da sé.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    return useMemo(() => componi(s), [s, dalDatabase]);
+    return useMemo(() => componi(s, rimborsiDaPratiche(pratichePerRimborsi)), [s, dalDatabase, pratichePerRimborsi]);
 };
 
 // Per il motore delle scadenze (O-18): le fasi della garanzia con decorrenza, termine e stato.
 export const useFasiGaranzia = () => useGaranzia().fasi;
 
 // Lo stesso, fuori da React: per le funzioni pure del motore delle scadenze.
-export const garanziaAttuale = () => componi(store.leggi());
+export const garanziaAttuale = () => componi(store.leggi(), rimborsiDaPratiche(praticheAttuali()));
 
 // Per l'area dell'avvocato (lotto 7): le pratiche che la responsabile legale gli ha affidato.
 export const usePraticheAvvocato = (personaId) => {

@@ -177,6 +177,7 @@ const OnboardingImmobile = ({ prodotto }) => {
                 durata: d.durata,
                 apertaIl: OGGI,
                 quotaPagataIl: OGGI,
+                quotaImporto: PRODOTTI.P0.prezzo,
                 stato: 'documenti',
                 documentiProprietario: [
                     { tipo: 'visura', etichetta: 'Visura catastale', stato: 'in_attesa' },

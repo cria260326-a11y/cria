@@ -1,4 +1,4 @@
-import { Banknote, HandCoins, Percent } from 'lucide-react';
+import { Banknote, HandCoins, Percent, Undo2 } from 'lucide-react';
 import { OGGI } from '@/data/datiDemo';
 import { trovaPersonaDemo } from '@/data/personeDemo';
 import { nomeOperatore } from '@/data/operatori';
@@ -63,6 +63,7 @@ export const TIPO_BONIFICO = {
     canone: { etichetta: 'Canone girato', plurale: 'Canoni girati', icona: Banknote },
     indennizzo: { etichetta: 'Indennizzo', plurale: 'Indennizzi', icona: HandCoins },
     provvigione: { etichetta: 'Provvigione', plurale: 'Provvigioni', icona: Percent },
+    rimborso: { etichetta: 'Rimborso istruttoria', plurale: 'Rimborsi istruttoria', icona: Undo2 },
 };
 
 export const STATO_FASE = {

@@ -51,6 +51,13 @@ export const INCASSO = [
 ];
 
 export const etichettaTipo = (id) => (id === 'incluso' ? 'Incluso nell’istruttoria' : TIPI_PRODOTTO.find(t => t.id === id)?.etichetta || id);
+/** Cosa succede a un'istruttoria respinta: diventa una segnalazione (P3), per i mesi decisi nella scheda. */
+export const conversioneP3 = (pratica) => {
+    const salvata = pratica?.segnalazione;
+    if (salvata) return salvata;
+    const mesi = PRODOTTI.P3?.mesiSuRifiuto ?? null;
+    return { prodotto: 'P3', mesi, dal: pratica?.istruttoria?.conclusaIl || null };
+};
 export const perChi = (id) => CLIENTI.find(c => c.id === id)?.perChi || id;
 
 // Le regole del contratto: valori che decide la direzione. Vuoto vuol dire «da decidere».
@@ -211,6 +218,7 @@ const applicaAlCatalogo = (elenco) => {
         if (p.variante) voce.variante = p.variante;
         else delete voce.variante;
         CAMPI_PREZZO[p.tipo].forEach(c => { voce[c.chiave] = p[c.chiave] ?? null; });
+        ['mesiSuRifiuto', 'scaloIstruttoria', 'finestraSegnalazione', 'firmaContratto', 'indennizzoMesiMax'].forEach(k => { voce[k] = p[k] ?? null; });
         voce.attivo = p.attivo;
         voce.bonifico = p.bonifico;
     });
