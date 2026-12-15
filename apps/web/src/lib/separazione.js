@@ -73,6 +73,11 @@ export const AZIONI = {
         funzioni: ['responsabile_operativo', 'resp_amministrativo', 'resp_legale', 'resp_prodotto'],
         diversoDa: [],
     },
+    imposta_firma: {
+        etichetta: 'Decidere come si firma il contratto di servizio',
+        funzioni: ['resp_legale'],
+        diversoDa: [],
+    },
     modifica_listino: {
         etichetta: 'Aggiungere e cambiare i prodotti e i parametri del ciclo',
         funzioni: ['resp_prodotto'],

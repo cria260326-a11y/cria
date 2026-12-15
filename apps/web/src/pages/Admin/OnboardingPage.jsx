@@ -13,6 +13,7 @@ import {
 } from '@/lib/istruttoriaDemo';
 import { ripristinaAutocandidatureDemo } from '@/lib/autocandidatureDemo';
 import { ripristinaVerificheDemo } from '@/lib/verificheDemo';
+import OriginaliDaRitirare from '@/components/admin/istruttoria/OriginaliDaRitirare';
 import { AvvisoAccesso, Numero } from '@/components/admin/istruttoria/Elementi';
 import CodaIstruttoria, { VISTE } from '@/components/admin/istruttoria/CodaIstruttoria';
 import DettaglioIstruttoria from '@/components/admin/istruttoria/DettaglioIstruttoria';
@@ -144,6 +145,7 @@ const OnboardingPage = () => {
             <Helmet><title>Istruttoria - CRIA</title></Helmet>
             {intestazione}
             <Numeri dati={dati} />
+            <OriginaliDaRitirare />
 
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
                 <div className="xl:col-span-2 min-w-0">
