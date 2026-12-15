@@ -1,0 +1,22 @@
+name: applica-cat
+on:
+  push:
+    branches: [catalogo-3a]
+permissions:
+  contents: write
+jobs:
+  applica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Applica testi
+        run: |
+          if [ -f .github/patch/aggiorna.sh ]; then
+            bash .github/patch/aggiorna.sh
+            git rm -q -r .github/patch
+            git config user.name "cria-bot"
+            git config user.email "cria-bot@users.noreply.github.com"
+            git add -A
+            git commit -m "Catalogo: P7 e P0 al posto di CERT e quota, via la Consulenza"
+            git push
+          fi
