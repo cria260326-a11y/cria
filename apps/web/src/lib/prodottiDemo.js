@@ -117,7 +117,15 @@ const PARTENZA = [
 });
 
 // ─── Store ────────────────────────────────────────────────────────────────────
-const vuoto = () => ({ nuovi: [], modifiche: {}, registro: [] });
+const vuoto = () => ({ nuovi: [], modifiche: {}, programmati: {}, registro: [] });
+
+// Il giorno di oggi: nei mockup è quello fisso della demo.
+export const oggiProdotti = () => (MODO_DEMO ? OGGI : new Date().toISOString().slice(0, 10));
+
+// I prezzi con una data d'inizio. Quelli già scaduti si applicano sopra le modifiche;
+// quelli futuri aspettano e si vedono nella scheda.
+const CAMPI_PREZZI = ['percentuale', 'quotaAppAnnua', 'prezzoAnnuo', 'prezzoMensile', 'prezzo'];
+const perData = (elenco) => [...(elenco || [])].sort((a, b) => a.dal.localeCompare(b.dal));
 
 const store = MODO_DEMO ? creaStoreDemo('criaProdottiDemo', vuoto) : creaDocumentoSito('prodotti', vuoto);
 
@@ -125,9 +133,13 @@ export const ripristinaProdottiDemo = () => store.ripristina();
 
 const unisci = (s) => {
     const modifiche = s.modifiche || {};
+    const adesso = oggiProdotti();
     const conModifiche = (p) => {
         const m = modifiche[p.codice];
-        return m ? { ...p, ...m, bonifico: { ...p.bonifico, ...(m.bonifico || {}) } } : p;
+        let r = m ? { ...p, ...m, bonifico: { ...p.bonifico, ...(m.bonifico || {}) } } : p;
+        const prog = perData(s.programmati?.[p.codice]);
+        prog.filter(x => x.dal <= adesso).forEach(x => { r = { ...r, ...x.campi }; });
+        return { ...r, programmati: prog.filter(x => x.dal > adesso) };
     };
     return [
         ...PARTENZA.map(p => ({ ...conModifiche(p), iniziale: true })),
@@ -376,22 +388,52 @@ export const ETICHETTE_CAMPI = {
 };
 
 /** @returns {string[] | null} i campi cambiati; null se non si può */
-export const salvaProdotto = (codice, prodotto, operatoreId) => {
+export const salvaProdotto = (codice, prodotto, operatoreId, dal = null) => {
     if (!puoModificare(operatoreId)) return null;
     const s = store.leggi();
     const prima = unisci(s).find(p => p.codice === codice);
     if (!prima) return null;
     const cambiati = CAMPI_MODIFICABILI.filter(k => inChiaro(prima[k]) !== inChiaro(prodotto[k]));
     if (!cambiati.length) return [];
+    const adesso = oggiProdotti();
+
+    // I prezzi già in vigore diventano modifiche normali, così un cambio nuovo li sostituisce.
+    const tutti = perData(s.programmati?.[codice]);
+    const scaduti = tutti.filter(x => x.dal <= adesso);
+    const futuri = tutti.filter(x => x.dal > adesso);
+    const base = scaduti.reduce((m, x) => ({ ...m, ...x.campi }), s.modifiche?.[codice] || {});
+
+    const futuro = Boolean(dal) && dal > adesso;
+    const delPrezzo = cambiati.filter(k => CAMPI_PREZZI.includes(k));
+    const subito = futuro ? cambiati.filter(k => !CAMPI_PREZZI.includes(k)) : cambiati;
+    const programma = futuro ? delPrezzo : [];
+
     store.scrivi({
         ...s,
-        modifiche: {
-            ...(s.modifiche || {}),
-            [codice]: { ...(s.modifiche?.[codice] || {}), ...Object.fromEntries(cambiati.map(k => [k, prodotto[k]])) },
+        modifiche: { ...(s.modifiche || {}), [codice]: { ...base, ...Object.fromEntries(subito.map(k => [k, prodotto[k]])) } },
+        programmati: {
+            ...(s.programmati || {}),
+            [codice]: programma.length
+                ? [...futuri.filter(x => x.dal !== dal), { dal, campi: Object.fromEntries(programma.map(k => [k, prodotto[k]])), da: operatoreId }]
+                : futuri,
         },
-        registro: conNota(s, { da: operatoreId, codice, azione: 'modificato', campi: cambiati }),
+        registro: conNota(s, {
+            da: operatoreId, codice, azione: programma.length ? 'programmato' : 'modificato', campi: cambiati, ...(programma.length ? { dal } : {}),
+        }),
     });
     return cambiati;
+};
+
+/** Toglie un prezzo programmato che non è ancora partito. */
+export const annullaProgrammato = (codice, dal, operatoreId) => {
+    if (!puoModificare(operatoreId)) return false;
+    const s = store.leggi();
+    store.scrivi({
+        ...s,
+        programmati: { ...(s.programmati || {}), [codice]: (s.programmati?.[codice] || []).filter(x => x.dal !== dal) },
+        registro: conNota(s, { da: operatoreId, codice, azione: 'annullato', dal }),
+    });
+    return true;
 };
 
 // Un prodotto non si cancella: si smette di venderlo. Chi l'ha già comprato lo tiene.
