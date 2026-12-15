@@ -571,6 +571,15 @@ export const riepilogoCicloMensile = (dati) => {
             percorso: '/dashboard/admin/pagamenti',
         },
         {
+            // I solleciti partono da soli ai giorni del ciclo; qui si conta quanti sono già andati
+            // sui canoni non arrivati. Dall'11 la pratica è rossa: sono i casi da portare al credit manager.
+            chiave: 'solleciti_partiti', funzione: 'incassi', etichetta: 'Solleciti partiti da soli',
+            valore: nonArrivati.length * CICLO.solleciti.filter(s => s.giorno <= GIORNO_OGGI).length,
+            urgenti: GIORNO_OGGI > CICLO.chiusura ? nonArrivati.length : 0,
+            nota: `Giallo dal ${SCADENZA + 1}, rosso dall’${CICLO.chiusura + 1}: in rosso li gestisci col cliente e chiedi al credit manager`,
+            percorso: '/dashboard/admin/pagamenti',
+        },
+        {
             chiave: 'movimenti_non_abbinati', funzione: 'incassi', etichetta: 'Movimenti non abbinati',
             valore: coda.length, urgenti: fermi.length,
             nota: `In coda da ${REGOLE_CICLO.giorniLavorativiAbbinamento} giorni lavorativi o più: urgenti`,

@@ -13,6 +13,7 @@ import NotaGaranzia from '@/components/admin/garanzia/NotaGaranzia';
 import NoteInterne from '@/components/admin/garanzia/NoteInterne';
 import PassaggioLegale from '@/components/admin/garanzia/PassaggioLegale';
 import PianoRientro from '@/components/admin/garanzia/PianoRientro';
+import RichiestaCreditManager from '@/components/admin/garanzia/RichiestaCreditManager';
 import TerminiPratica from '@/components/admin/garanzia/TerminiPratica';
 import Traccia from '@/components/admin/garanzia/Traccia';
 import { STATO_INDENNIZZO, STATO_PRATICA, mesiPratica, nomeAvvocato, prossimoPasso } from '@/components/admin/garanzia/stati';
@@ -72,7 +73,7 @@ const ChiSeNeOccupa = ({ p }) => {
                         {dalGiorno(p.assegnataIl)} · {p.assegnazione === 'automatica' ? 'assegnazione automatica' : 'assegnata dal responsabile'}
                     </span>
                 </Voce>
-                <Voce etichetta="Approva i piani e decide il passaggio al legale">{nomeOperatore('laura')}</Voce>
+                <Voce etichetta="Legale, se il rientro non è rispettato">{nomeOperatore('laura')}</Voce>
                 {p.stato === 'al_legale' && (
                     <Voce etichetta="Avvocato esterno">
                         {nomeAvvocato(p.legale.avvocatoId)}
@@ -249,6 +250,7 @@ const SchedaMorositaAdminPage = () => {
                                 </CardContent>
                             </Card>
                         )}
+                        <RichiestaCreditManager pratica={p} />
                         <PianoRientro pratica={p} />
                         <CronologiaPratica pratica={p} />
                     </div>

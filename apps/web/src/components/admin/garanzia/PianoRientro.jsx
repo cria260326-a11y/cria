@@ -52,7 +52,9 @@ const passiDelPiano = (pi) => [
     { etichetta: 'Proposto', chi: pi.propostoDa, il: pi.propostoIl },
     pi.respintoIl
         ? { etichetta: 'Respinto', chi: pi.respintoDa, il: pi.respintoIl }
-        : { etichetta: 'Approvato', chi: pi.approvatoDa, il: pi.approvatoIl, attesa: 'dalla responsabile legale' },
+        : (pi.conMandato || (pi.approvatoDa && pi.approvatoDa === pi.propostoDa))
+            ? { etichetta: 'Concesso con mandato del credit manager', chi: pi.approvatoDa, il: pi.approvatoIl }
+            : { etichetta: 'Approvato', chi: pi.approvatoDa, il: pi.approvatoIl, attesa: 'dalla responsabile legale' },
     ...(pi.respintoIl ? [] : [{ etichetta: 'Accettato', testoChi: 'dall’inquilino', il: pi.accettatoIl, attesa: 'dall’inquilino, nella sua area' }]),
 ];
 
@@ -110,7 +112,7 @@ const PianoRientro = ({ pratica }) => {
 
     const proponi = (e) => {
         e.preventDefault();
-        if (esito(proponiPiano(pratica, operatoreId, { nRate, primaScadenza: prima, nota }), 'Piano proposto: ora lo decide la responsabile legale')) {
+        if (esito(proponiPiano(pratica, operatoreId, { nRate, primaScadenza: prima, nota }), 'Dilazione concessa: ora tocca all’inquilino accettarla')) {
             setForma(false);
             setNota('');
         }
@@ -120,7 +122,7 @@ const PianoRientro = ({ pratica }) => {
         <Card>
             <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base"><CalendarClock className="w-5 h-5" /> Piano di rientro</CardTitle>
-                <p className="text-xs text-muted-foreground">Il gestore propone, la responsabile legale approva: mai la stessa persona. Le rate si pagano a CRIA.</p>
+                <p className="text-xs text-muted-foreground">La dilazione la concede il credit manager col suo mandato, senza seconda firma. Le rate si pagano a CRIA; se una salta entra il legale.</p>
             </CardHeader>
             <CardContent className="space-y-5">
                 {proposto && (
@@ -164,13 +166,13 @@ const PianoRientro = ({ pratica }) => {
 
                 {attivo ? <PianoAttivo pi={attivo} /> : !proposto && (
                     <p className="text-sm text-muted-foreground">
-                        {pratica.stato === 'chiusa' ? 'Nessun piano: la pratica si è chiusa prima.' : 'Nessun piano per ora. Si propone quando l’inquilino chiede di rateizzare.'}
+                        {pratica.stato === 'chiusa' ? 'Nessun piano: la pratica si è chiusa prima.' : 'Nessuna dilazione per ora. La concede il credit manager quando l’inquilino chiede di rateizzare.'}
                     </p>
                 )}
 
                 {puoProporre && !forma && (
                     <AzioneSeparata azione="proponi_piano" record={{}} variant="outline" className="gap-2" onEsegui={() => setForma(true)}>
-                        <Plus className="w-4 h-4" /> {attivo ? 'Proponi un nuovo piano' : 'Proponi un piano'}
+                        <Plus className="w-4 h-4" /> {attivo ? 'Concedi una nuova dilazione' : 'Concedi una dilazione'}
                     </AzioneSeparata>
                 )}
 
@@ -195,10 +197,10 @@ const PianoRientro = ({ pratica }) => {
                         {anteprima.length > 0 && <ElencoRate rate={anteprima} />}
                         <div className="space-y-1.5">
                             <Label htmlFor="piano-nota">Perché questo piano</Label>
-                            <Textarea id="piano-nota" rows={2} value={nota} onChange={e => setNota(e.target.value)} placeholder="Cosa regge la rata: la responsabile legale lo legge prima di decidere." />
+                            <Textarea id="piano-nota" rows={2} value={nota} onChange={e => setNota(e.target.value)} placeholder="Cosa regge la rata: resta scritto nella pratica." />
                         </div>
                         <div className="flex flex-wrap gap-2">
-                            <Button type="submit" size="sm" className="bg-[#1A2D52] hover:bg-[#0F1B33]">Manda alla responsabile legale</Button>
+                            <Button type="submit" size="sm" className="bg-[#1A2D52] hover:bg-[#0F1B33]">Concedi la dilazione</Button>
                             <Button type="button" size="sm" variant="ghost" onClick={() => setForma(false)}>Annulla</Button>
                         </div>
                     </form>

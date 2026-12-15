@@ -126,6 +126,21 @@ export const registraContattoDb = async (morositaId, { canale, esito, nota, il }
     return { ok: true };
 };
 
+// Le richieste al credit manager stanno nella pratica (dati.richieste): la scrittura rilegge tutto.
+export const chiediCreditManagerDb = async (morositaId, testo) => {
+    const { error } = await supabase.rpc('chiedi_credit_manager', { la_morosita: morositaId, il_testo: testo });
+    if (error) return { ok: false, messaggio: 'La richiesta non è stata salvata: riprova.' };
+    await caricaGaranzia();
+    return { ok: true };
+};
+
+export const rispondiCreditManagerDb = async (morositaId, richiestaId, testo) => {
+    const { error } = await supabase.rpc('rispondi_credit_manager', { la_morosita: morositaId, la_richiesta: richiestaId, il_testo: testo });
+    if (error) return { ok: false, messaggio: 'La risposta non è stata salvata: riprova.' };
+    await caricaGaranzia();
+    return { ok: true };
+};
+
 // Il rimborso dell'istruttoria sta nella pratica: le tre firme si scrivono lì.
 export const passoRimborsoDb = async (praticaId, passo, { riferimento = null, motivo = null } = {}) => {
     const { error } = await supabase.rpc('passo_rimborso', {

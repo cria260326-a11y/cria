@@ -16,7 +16,7 @@ const neutro = 'bg-gray-100 text-gray-700';
 export const STATO_PRATICA = {
     aperta: { etichetta: 'Aperta', classe: 'bg-red-100 text-red-800' },
     piano_proposto: { etichetta: 'Piano da approvare', classe: 'bg-blue-100 text-blue-800' },
-    piano_approvato: { etichetta: 'Piano approvato', classe: 'bg-blue-100 text-blue-800' },
+    piano_approvato: { etichetta: 'Dilazione concessa', classe: 'bg-amber-100 text-amber-800' },
     piano_in_corso: { etichetta: 'Piano di rientro in corso', classe: 'bg-amber-100 text-amber-800' },
     al_legale: { etichetta: 'Al legale', classe: 'bg-purple-100 text-purple-800' },
     chiusa: { etichetta: 'Chiusa', classe: neutro },
@@ -29,7 +29,7 @@ export const ESITO_PRATICA = {
 
 export const STATO_PIANO = {
     proposto: { etichetta: 'In attesa di decisione', classe: 'bg-blue-100 text-blue-800' },
-    approvato: { etichetta: 'Approvato, in attesa dell’inquilino', classe: 'bg-blue-100 text-blue-800' },
+    approvato: { etichetta: 'Concesso, in attesa dell’inquilino', classe: 'bg-blue-100 text-blue-800' },
     in_corso: { etichetta: 'In corso', classe: 'bg-amber-100 text-amber-800' },
     completato: { etichetta: 'Completato', classe: 'bg-green-100 text-green-800' },
     respinto: { etichetta: 'Respinto', classe: 'bg-red-100 text-red-800' },

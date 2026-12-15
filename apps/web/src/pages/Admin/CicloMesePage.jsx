@@ -34,7 +34,7 @@ const FASI = [
     {
         id: 'ritardo', numero: 2, titolo: 'Ritardo', quando: 'Giorni 6–10 giallo · dall’11 rosso', chi: 'Sistema', icona: AlertTriangle, tono: 'amber',
         spiega: 'Partono da soli i solleciti. Qui restano solo le eccezioni e le contestazioni.',
-        voci: ['non_rilevate', 'contestazioni_aperte', 'rettifiche_seconda_firma'],
+        voci: ['solleciti_partiti', 'richieste_credit_manager', 'non_rilevate', 'contestazioni_aperte', 'rettifiche_seconda_firma'],
         vai: [
             { etichetta: 'Contestazioni', percorso: '/dashboard/admin/contestazioni', icona: Scale },
             { etichetta: 'Segnalazioni', percorso: '/dashboard/admin/segnalazioni', icona: Bell },
@@ -50,9 +50,9 @@ const FASI = [
         ],
     },
     {
-        id: 'accordo', numero: 4, titolo: 'Accordo di rientro', quando: 'Entro 10 giorni', chi: 'Credit manager · Responsabile legale', icona: Handshake, tono: 'blue',
-        spiega: 'Il credit manager propone il piano, il legale lo approva. Resta in sua visione.',
-        voci: ['piani_da_approvare'],
+        id: 'accordo', numero: 4, titolo: 'Accordo di rientro', quando: 'Entro 10 giorni', chi: 'Credit manager', icona: Handshake, tono: 'blue',
+        spiega: 'Il credit manager concede la dilazione con il suo mandato: la pratica passa in giallo. Il legale entra solo se salta una rata.',
+        voci: ['piani_in_corso'],
         vai: [{ etichetta: 'Morosità', percorso: '/dashboard/admin/morosita', icona: ShieldAlert }],
     },
     {

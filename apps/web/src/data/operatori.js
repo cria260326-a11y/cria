@@ -94,7 +94,7 @@ export const FUNZIONI = {
         etichetta: 'Responsabile legale',
         reparto: 'legale',
         livello: 'responsabile',
-        cosaFa: 'Approva i piani di rientro proposti dai gestori e decide il passaggio al legale',
+        cosaFa: 'Decide il passaggio al legale quando una dilazione non viene rispettata',
     },
     resp_prodotto: {
         etichetta: 'Responsabile Prodotti',
