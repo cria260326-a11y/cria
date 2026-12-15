@@ -18,7 +18,7 @@ import { fmtData } from '@/lib/formato';
 import { nomeProdotto } from '@/data/catalogo';
 import {
     useProdotti, leggiModulo, moduloDa, creaProdotto, salvaProdotto, cambiaAttivo, prezzoInBreve, nomeCompleto,
-    etichettaTipo, perChi, bonificoPronto, causaleCliente, formattaIbanGruppi, modelloDelCiclo,
+    etichettaTipo, perChi, annullaProgrammato, oggiProdotti, bonificoPronto, causaleCliente, formattaIbanGruppi, modelloDelCiclo,
     TIPI_PRODOTTO, CLIENTI, INCASSO, CAMPI_PREZZO, ETICHETTE_CAMPI, MODULO_NUOVO, PERCORSO_PRODOTTI,
 } from '@/lib/prodottiDemo';
 
@@ -99,6 +99,7 @@ const ModuloProdotto = ({ esistente, registro }) => {
     const [m, setM] = useState(() => (esistente ? moduloDa(esistente) : MODULO_NUOVO));
     const [errori, setErrori] = useState({});
     const [spegni, setSpegni] = useState(false);
+    const [dal, setDal] = useState('');
 
     const cambia = (chiave, valore) => {
         setM(prev => ({ ...prev, [chiave]: valore }));
@@ -130,10 +131,15 @@ const ModuloProdotto = ({ esistente, registro }) => {
             navigate(PERCORSO_PRODOTTI);
             return;
         }
-        const cambiati = salvaProdotto(esistente.codice, prodotto, operatoreId);
+        const cambiati = salvaProdotto(esistente.codice, prodotto, operatoreId, dal || null);
         if (cambiati == null) return;
         if (!cambiati.length) {
             toast('Non hai cambiato niente');
+            return;
+        }
+        if (dal && dal > oggiProdotti() && cambiati.some(c => ['percentuale', 'quotaAppAnnua', 'prezzoAnnuo', 'prezzoMensile', 'prezzo'].includes(c))) {
+            toast.success(`Prezzo programmato dal ${fmtData(dal)}`);
+            navigate(PERCORSO_PRODOTTI);
             return;
         }
         toast.success(`Salvato: ${cambiati.map(c => ETICHETTE_CAMPI[c]).filter((e, i, a) => a.indexOf(e) === i).join(', ')}`);
@@ -206,7 +212,23 @@ const ModuloProdotto = ({ esistente, registro }) => {
                                         </Campo>
                                     ))}
                                 </div>
-                                <p className="text-xs text-muted-foreground">Un prezzo cambiato vale per chi paga da adesso: chi ha già pagato tiene il suo.</p>
+                                {!nuovo && (
+                                    <Campo id="dal" etichetta="Vale dal" nota="Vuoto: il nuovo prezzo vale da subito. Con una data futura parte quel giorno. Chi ha già pagato tiene il suo.">
+                                        <Input id="dal" type="date" min={oggiProdotti()} value={dal} onChange={e => setDal(e.target.value)} className="max-w-[11rem]" />
+                                    </Campo>
+                                )}
+                                {nuovo && <p className="text-xs text-muted-foreground">Un prezzo cambiato vale per chi paga da adesso: chi ha già pagato tiene il suo.</p>}
+                                {!nuovo && (esistente.programmati || []).length > 0 && (
+                                    <div className="rounded-lg border border-border p-3 space-y-2">
+                                        <p className="text-sm font-medium text-foreground">Prezzi programmati</p>
+                                        {esistente.programmati.map(x => (
+                                            <div key={x.dal} className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+                                                <span><span className="text-foreground">dal {fmtData(x.dal)}</span> · {prezzoInBreve({ ...esistente, ...x.campi })}</span>
+                                                <Button type="button" variant="outline" size="sm" onClick={() => { if (annullaProgrammato(esistente.codice, x.dal, operatoreId)) toast.success('Prezzo programmato annullato'); }}>Annulla</Button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
                             </CardContent>
                         </Card>
                     )}
@@ -349,7 +371,7 @@ const ModuloProdotto = ({ esistente, registro }) => {
                                     <span className="text-foreground">{fmtData(r.il)}</span> · {nomeOperatore(r.da)}{' '}
                                     {r.azione === 'modificato'
                                         ? `ha cambiato ${(r.campi || []).map(c => ETICHETTE_CAMPI[c]).filter((e, j, a) => a.indexOf(e) === j).join(', ')}`
-                                        : { creato: 'ha creato il prodotto', disattivato: 'l’ha tolto dalla vendita', riattivato: 'l’ha rimesso in vendita' }[r.azione]}
+                                        : { creato: 'ha creato il prodotto', programmato: `ha programmato dal ${fmtData(r.dal)}: ${(r.campi || []).map(c => ETICHETTE_CAMPI[c]).filter((e, j, a) => a.indexOf(e) === j).join(', ')}`, annullato: `ha annullato il prezzo programmato dal ${fmtData(r.dal)}`, disattivato: 'l’ha tolto dalla vendita', riattivato: 'l’ha rimesso in vendita' }[r.azione]}
                                 </p>
                             ))}
                         </CardContent>
