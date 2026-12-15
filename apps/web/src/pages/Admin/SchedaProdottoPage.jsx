@@ -110,6 +110,7 @@ const ModuloProdotto = ({ esistente, registro }) => {
     const { prodotto: anteprima } = leggiModulo(m);
     const delProprietario = m.cliente === 'proprietario';
     const quota = Boolean(esistente?.quota);
+    const incluso = Boolean(esistente?.incluso);
     const aCria = m.incassa === 'cria' && m.tipo === 'percentuale_canone';
     const bonificoAnteprima = { ...anteprima.bonifico, iban: anteprima.bonifico.iban || (m.iban.trim() ? formattaIbanGruppi(m.iban) : null) };
     const prezzoCompleto = Boolean(m.tipo) && CAMPI_PREZZO[m.tipo].every(c => c.facoltativo || anteprima[c.chiave] != null);
@@ -178,8 +179,8 @@ const ModuloProdotto = ({ esistente, registro }) => {
                                     </Campo>
                                 </>
                             ) : (
-                                <Fisso etichetta={quota ? 'Quota di iscrizione' : `${etichettaTipo(m.tipo)} · per ${perChi(m.cliente)}`}>
-                                    {quota ? 'Si paga all’avvio di ogni pratica del proprietario.' : 'Il tipo e il cliente si scelgono quando il prodotto nasce.'}
+                                <Fisso etichetta={quota ? 'Istruttoria' : `${etichettaTipo(m.tipo)} · per ${perChi(m.cliente)}`}>
+                                    {quota ? 'Si paga all’avvio di ogni pratica del proprietario.' : incluso ? 'Non si vende da solo: nasce da un’istruttoria respinta.' : 'Il tipo e il cliente si scelgono quando il prodotto nasce.'}
                                 </Fisso>
                             )}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -200,7 +201,7 @@ const ModuloProdotto = ({ esistente, registro }) => {
 
                     {m.tipo && (
                         <Card>
-                            <CardHeader className="pb-3"><CardTitle className="text-base">Prezzo</CardTitle></CardHeader>
+                            <CardHeader className="pb-3"><CardTitle className="text-base">{incluso ? 'Impostazioni' : 'Prezzo'}</CardTitle></CardHeader>
                             <CardContent className="space-y-4">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     {CAMPI_PREZZO[m.tipo].map(c => (
@@ -212,7 +213,7 @@ const ModuloProdotto = ({ esistente, registro }) => {
                                         </Campo>
                                     ))}
                                 </div>
-                                {!nuovo && (
+                                {!nuovo && !incluso && (
                                     <Campo id="dal" etichetta="Vale dal" nota="Vuoto: il nuovo prezzo vale da subito. Con una data futura parte quel giorno. Chi ha già pagato tiene il suo.">
                                         <Input id="dal" type="date" min={oggiProdotti()} value={dal} onChange={e => setDal(e.target.value)} className="max-w-[11rem]" />
                                     </Campo>
@@ -233,7 +234,7 @@ const ModuloProdotto = ({ esistente, registro }) => {
                         </Card>
                     )}
 
-                    {delProprietario && !quota && m.tipo && (
+                    {delProprietario && !quota && !incluso && m.tipo && (
                         <Card>
                             <CardHeader className="pb-3"><CardTitle className="text-base">Garanzia e canone</CardTitle></CardHeader>
                             <CardContent className="space-y-5">
@@ -276,7 +277,7 @@ const ModuloProdotto = ({ esistente, registro }) => {
                         </Card>
                     )}
 
-                    <Card>
+                    {!incluso && (<Card>
                         <CardHeader className="pb-3">
                             <CardTitle className="text-base">{aCria ? 'Dove l’inquilino paga il canone' : 'Dove il cliente fa il bonifico'}</CardTitle>
                             <p className="text-xs text-muted-foreground">
@@ -312,7 +313,7 @@ const ModuloProdotto = ({ esistente, registro }) => {
                                 <Textarea {...campo('istruzioni')} rows={2} maxLength={300} />
                             </Campo>
                         </CardContent>
-                    </Card>
+                    </Card>)}
                 </fieldset>
 
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -322,7 +323,7 @@ const ModuloProdotto = ({ esistente, registro }) => {
                         </AzioneSeparata>
                         <Button asChild variant="outline"><Link to={PERCORSO_PRODOTTI}>Annulla</Link></Button>
                     </div>
-                    {esistente && !quota && permesso.consentito && (
+                    {esistente && !quota && !incluso && permesso.consentito && (
                         esistente.attivo ? (
                             spegni ? (
                                 <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-2 text-sm">
@@ -349,7 +350,7 @@ const ModuloProdotto = ({ esistente, registro }) => {
                             {prezzoCompleto && <p className="text-lg font-bold text-foreground">{prezzoInBreve({ ...anteprima, codice: esistente?.codice })}</p>}
                             {anteprima.sintesi && <p className="text-sm text-muted-foreground mt-1">{anteprima.sintesi}</p>}
                         </div>
-                        {bonificoPronto({ bonifico: bonificoAnteprima }) ? (
+                        {incluso ? null : bonificoPronto({ bonifico: bonificoAnteprima }) ? (
                             <EstremiBonifico
                                 bonifico={bonificoAnteprima}
                                 importo={esempioImporto(anteprima)}
