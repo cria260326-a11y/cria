@@ -6,6 +6,7 @@ import {
     garanziaDalDatabase, useGaranziaDalDatabase, disponiIndennizzoDb, autorizzaIndennizzoDb,
     eseguiIndennizzoDb, passoRimborsoDb, proponiPianoDb, approvaPianoDb, registraContattoDb, scriviNotaDb,
 } from '@/lib/garanziaFonte';
+import { chiediCreditManagerDb, rispondiCreditManagerDb } from '@/lib/garanziaFonte';
 import { PARAMETRI, PRODOTTI, nomeProdotto } from '@/data/catalogo';
 import { FUNZIONI, nomeOperatore, trovaOperatore } from '@/data/operatori';
 import {
@@ -43,6 +44,7 @@ const vuoto = () => ({
     contatti: [],
     note: [],
     legale: {},            // { [praticaId]: [richieste, l'ultima è quella corrente] }
+    richieste: [],         // domande dell'operatore al credit manager, con la risposta libera
     rendiconti: {},        // { [trimestre]: { inviatoIl, inviatoDa } }
 });
 
@@ -108,6 +110,8 @@ export const AZIONI_GARANZIA = {
         diversoDa: ['propostoDa'], incompatibilita: 'Chi propone un piano di rientro non lo giudica',
     },
     chiedi_legale: { etichetta: 'Chiedere il passaggio al legale', funzioni: ['gestore_pratica'] },
+    chiedi_credit_manager: { etichetta: 'Chiedere un’indicazione al credit manager', funzioni: ['incassi', 'assistenza', 'responsabile_operativo'] },
+    rispondi_credit_manager: { etichetta: 'Rispondere a una richiesta dell’operatore', funzioni: ['gestore_pratica'] },
     decidi_legale: { etichetta: 'Decidere il passaggio al legale', funzioni: ['resp_legale'] },
     disponi_bonifico: { etichetta: 'Disporre un bonifico in uscita', funzioni: ['tesoreria'], separata: 'disponi_pagamento' },
     disponi_indennizzo: { etichetta: 'Istruire e disporre un indennizzo', funzioni: ['indennizzi'], separata: 'disponi_pagamento' },
@@ -147,7 +151,7 @@ export const etichettaAzione = (azione) => AZIONI_GARANZIA[azione]?.etichetta ||
 // Il ruolo dice che tipo di dati si vedono, l'assegnazione su quali pratiche.
 // La direzione vede solo aggregati, il DPO il registro e non i dati.
 const VEDONO = {
-    morosita: ['gestore_pratica', 'resp_legale', 'responsabile_operativo', 'indennizzi', 'resp_amministrativo', 'assistenza'],
+    morosita: ['gestore_pratica', 'resp_legale', 'responsabile_operativo', 'indennizzi', 'resp_amministrativo', 'assistenza', 'incassi'],
     indennizzi: ['indennizzi', 'resp_amministrativo', 'tesoreria', 'responsabile_operativo', 'gestore_pratica', 'resp_legale'],
     bonifici: ['tesoreria', 'resp_amministrativo', 'indennizzi', 'responsabile_operativo'],
 };
@@ -562,6 +566,7 @@ const componi = (grezzo, rimborsi = []) => {
     const fasi = [...pratiche.flatMap(p => p.fasi), ...indennizzi.flatMap(i => i.fasi)];
     return {
         pratiche, indennizzi, bonifici, recuperi, fasi,
+        richieste: [...s.richieste, ...pratiche.flatMap(p => (p.richieste || []).map(r => ({ ...r, praticaId: p.id })))],
         periodi: componiPeriodi(s, pratiche, indennizzi, recuperi, fasi),
         senzaPratica: mesiSenzaPratica(pratiche),
         senzaIndennizzo: mesiSenzaIndennizzo(pratiche, indennizzi),
@@ -603,7 +608,8 @@ const riepilogo = (g) => {
     const daContattare = aperte.filter(p => !p.primoContatto);
     const conUrgenze = aperte.filter(p => p.fasi.some(f => f.urgente && f.funzione === 'gestore_pratica')
         || p.pianoAttivo?.rate.some(r => r.stato === 'scaduta' || r.stato === 'saltata'));
-    const piani = g.pratiche.filter(p => p.pianoProposto);
+    const inDilazione = g.pratiche.filter(p => p.stato !== 'chiusa' && ['approvato', 'in_corso'].includes(p.pianoAttivo?.stato));
+    const richiesteAperte = (g.richieste || []).filter(r => !r.risposta);
     const legale = g.pratiche.filter(p => p.legale && !p.legale.decisione);
     const indDaDisporre = g.indennizzi.filter(i => i.stato === 'da_disporre');
     const bonDaDisporre = g.bonifici.filter(b => b.stato === 'da_disporre');
@@ -623,10 +629,16 @@ const riepilogo = (g) => {
             urgentiPerOperatore: contaPer(conUrgenze, 'gestoreId'),
         },
         {
-            chiave: 'piani_da_approvare', funzione: 'resp_legale', etichetta: 'Piani di rientro da approvare',
-            valore: piani.length, urgenti: urgenteFase(piani, 'decisione_piano'),
-            nota: 'Chi propone non approva',
-            percorso: percorsoDi(piani, MOROSITA_URL, p => p.id),
+            chiave: 'richieste_credit_manager', funzione: 'gestore_pratica', etichetta: 'Richieste dell’operatore al credit manager',
+            valore: richiesteAperte.length, urgenti: 0,
+            nota: 'Risponde con un’indicazione libera, pratica per pratica',
+            percorso: percorsoDi(richiesteAperte.map(r => g.pratiche.find(p => p.id === r.praticaId)).filter(Boolean), MOROSITA_URL, p => p.id),
+        },
+        {
+            chiave: 'piani_in_corso', funzione: 'gestore_pratica', etichetta: 'Dilazioni in corso',
+            valore: inDilazione.length, urgenti: inDilazione.filter(p => p.pianoAttivo.rate.some(r => r.stato === 'scaduta' || r.stato === 'saltata')).length,
+            nota: 'Concesse dal credit manager col suo mandato; se salta una rata entra il legale',
+            percorso: percorsoDi(inDilazione, MOROSITA_URL, p => p.id),
         },
         {
             chiave: 'legale_da_decidere', funzione: 'resp_legale', etichetta: 'Passaggi al legale da decidere',
@@ -758,13 +770,46 @@ export const proponiPiano = (p, operatoreId, { nRate, primaScadenza, nota }) => 
     const residuo = p.importo - p.recuperato;
     if (residuo <= 0) return rifiuto('Non c’è niente da rientrare.');
     if (!primaScadenza || primaScadenza <= OGGI) return rifiuto('La prima rata deve scadere dopo oggi.');
+    // La dilazione la concede il credit manager col suo mandato: nessuna seconda firma.
+    // Resta scritto che è un mandato, così il tracciato la distingue dalle altre approvazioni.
     aggiungi('piani', {
         id: nuovoIdDemo('piano'), praticaId: p.id, propostoDa: operatoreId, propostoIl: OGGI,
+        approvatoDa: operatoreId, approvatoIl: OGGI, conMandato: true,
         nota: nota?.trim() || '', rate: calcolaRate(residuo, nRate, primaScadenza),
     });
     if (nelDatabase(p.morositaDb)) {
         anchePerDavvero(proponiPianoDb(p.morositaDb, { nRate, primaScadenza, nota: nota?.trim() || '', importo: residuo }));
     }
+    return FATTO;
+};
+
+export const chiediCreditManager = (p, operatoreId, testo) => {
+    const no = controlla('chiedi_credit_manager', operatoreId, {});
+    if (no) return no;
+    if (!aperta(p) || p.stato === 'al_legale') return rifiuto('Questa pratica non è più del credit manager.');
+    if ((store.leggi()?.richieste || []).some(r => r.praticaId === p.id && !r.risposta)) return rifiuto('C’è già una richiesta in attesa di risposta.');
+    if (!testo.trim()) return rifiuto('Scrivi cosa chiedi: cosa ha detto il cliente e cosa ti serve sapere.');
+    if (nelDatabase(p.morositaDb)) {
+        anchePerDavvero(chiediCreditManagerDb(p.morositaDb, testo.trim()));
+        return FATTO;
+    }
+    aggiungi('richieste', { id: nuovoIdDemo('rq'), praticaId: p.id, da: operatoreId, il: OGGI, domanda: testo.trim(), risposta: null });
+    return FATTO;
+};
+
+export const rispondiCreditManager = (p, richiesta, operatoreId, testo) => {
+    const no = controlla('rispondi_credit_manager', operatoreId, {});
+    if (no) return no;
+    if (richiesta.risposta) return rifiuto('Ha già una risposta.');
+    if (!testo.trim()) return rifiuto('La risposta è vuota.');
+    if (nelDatabase(p.morositaDb)) {
+        anchePerDavvero(rispondiCreditManagerDb(p.morositaDb, richiesta.id, testo.trim()));
+        return FATTO;
+    }
+    store.aggiorna(s => {
+        const t = { ...vuoto(), ...s };
+        return { ...t, richieste: t.richieste.map(r => (r.id === richiesta.id ? { ...r, risposta: testo.trim(), rispostaDa: operatoreId, rispostaIl: OGGI } : r)) };
+    });
     return FATTO;
 };
 

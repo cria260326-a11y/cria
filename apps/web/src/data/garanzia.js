@@ -29,7 +29,7 @@ export const QUOTA_RIASSICURAZIONE = PARAMETRI.quotaRiassicurazione / 100;
 export const TERMINI = {
     primo_contatto: { etichetta: 'Primo contatto con l’inquilino', giorni: 2, calendario: 'lavorativi', decorrenza: 'dall’apertura della pratica', funzione: 'gestore_pratica' },
     proposta_piano: { etichetta: 'Proposta del piano di rientro', giorni: 10, calendario: 'lavorativi', decorrenza: 'da quando l’inquilino lo chiede', funzione: 'gestore_pratica' },
-    decisione_piano: { etichetta: 'Decisione sul piano proposto', giorni: 3, calendario: 'lavorativi', decorrenza: 'dalla proposta', funzione: 'resp_legale' },
+    decisione_piano: { etichetta: 'Decisione sul piano proposto', giorni: 3, calendario: 'lavorativi', decorrenza: 'dalla proposta', funzione: 'gestore_pratica' },
     decisione_legale: { etichetta: 'Decisione sul passaggio al legale', giorni: 5, calendario: 'lavorativi', decorrenza: 'dalla richiesta', funzione: 'resp_legale' },
     disposizione_indennizzo: { etichetta: 'Istruttoria e disposizione dell’indennizzo', giorni: 10, calendario: 'lavorativi', decorrenza: 'dall’apertura della pratica', funzione: 'indennizzi' },
     autorizzazione: { etichetta: 'Autorizzazione del pagamento', giorni: 2, calendario: 'lavorativi', decorrenza: 'dalla disposizione', funzione: 'resp_amministrativo' },
