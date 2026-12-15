@@ -152,7 +152,7 @@ export const AUTOCANDIDATURE = [
         id: 'auto-elena',
         personaId: 'elena',
         apertaIl: '2026-09-05',
-        pagamento: { pagataIl: '2026-09-05', importo: PRODOTTI.CERT.prezzo, metodo: 'carta' },
+        pagamento: { pagataIl: '2026-09-05', importo: PRODOTTI.P7.prezzoMensile ?? null, metodo: 'carta' },
         stato: 'prove',
         prove: [
             {

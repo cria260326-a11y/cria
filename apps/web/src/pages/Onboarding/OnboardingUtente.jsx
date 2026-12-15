@@ -367,7 +367,7 @@ const OnboardingImmobile = ({ prodotto }) => {
                                         onScegli={(m) => { setMetodo(m); setErroreMetodo(''); }}
                                         disabled={invio}
                                         prodotto={quota}
-                                        importo={PARAMETRI.quotaIscrizione}
+                                        importo={PRODOTTI.P0.prezzo}
                                         causale={causaleCliente(quota, d.indirizzo.trim())}
                                         notaBonifico="La pratica parte quando il bonifico arriva"
                                     />
@@ -375,12 +375,12 @@ const OnboardingImmobile = ({ prodotto }) => {
                                 </div>
                                 <div className="rounded-xl bg-[#1A2D52] text-white p-5 flex items-center justify-between gap-4 flex-wrap">
                                     <div>
-                                        <p className="text-sm text-white/70">Adesso paghi solo la quota di iscrizione</p>
-                                        <p className="text-2xl" style={TITOLO_STILE}>{fmtEuro(PARAMETRI.quotaIscrizione)}</p>
+                                        <p className="text-sm text-white/70">Adesso paghi solo l’istruttoria (P0)</p>
+                                        <p className="text-2xl" style={TITOLO_STILE}>{fmtEuro(PRODOTTI.P0.prezzo)}</p>
                                         <p className="text-xs text-white/60">Fattura intestata a {nomeVisualizzato(persona)}</p>
                                     </div>
                                     <Button onClick={invia} disabled={invio} className="h-11 bg-white text-[#1A2D52] hover:bg-[#F5F5F0]">
-                                        {invio ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Pagamento in corso…</> : 'Paga la quota e invia a CRIA'}
+                                        {invio ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Pagamento in corso…</> : 'Paga l’istruttoria e invia a CRIA'}
                                     </Button>
                                 </div>
                             </div>

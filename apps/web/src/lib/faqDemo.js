@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { OGGI } from '@/data/datiDemo';
 import { FAQ_INIZIALI, CATEGORIE_INIZIALI } from '@/data/faqData';
-import { PRODOTTI, PARAMETRI, fmtEuro, prezzoProdotto } from '@/data/catalogo';
+import { PRODOTTI, PARAMETRI, fmtEuro, prezzoProdotto, prezzoP7InFrase } from '@/data/catalogo';
 import { trovaOperatore } from '@/data/operatori';
 import { creaStoreDemo, nuovoIdDemo } from '@/lib/storeDemo';
 import { creaDocumentoSito } from '@/lib/documentoSito';
@@ -41,12 +41,12 @@ export const PAGINE_FAQ = [
 // Un numero del listino scritto a mano non cambia quando cambia il listino. In
 // una risposta si scrive {prezzo_P3} e la pagina mette il prezzo in vigore.
 export const SEGNAPOSTO = [
-    { chiave: 'quota_iscrizione', etichetta: 'Quota di iscrizione', valore: () => fmtEuro(PARAMETRI.quotaIscrizione) },
+    { chiave: 'prezzo_P0', etichetta: `Prezzo ${PRODOTTI.P0.nome}`, valore: () => prezzoProdotto('P0') },
     { chiave: 'prezzo_P1', etichetta: `Prezzo ${PRODOTTI.P1.nome}, nuovo contratto`, valore: () => prezzoProdotto('P1') },
     { chiave: 'prezzo_P2', etichetta: `Prezzo ${PRODOTTI.P2.nome}`, valore: () => prezzoProdotto('P2') },
     { chiave: 'prezzo_P5', etichetta: `Prezzo ${PRODOTTI.P5.nome}`, valore: () => prezzoProdotto('P5') },
     { chiave: 'prezzo_P3', etichetta: `Prezzo ${PRODOTTI.P4.nome}`, valore: () => prezzoProdotto('P4') },
-    { chiave: 'prezzo_P7', etichetta: `Prezzo ${PRODOTTI.CERT.nome}`, valore: () => prezzoProdotto('CERT') },
+    { chiave: 'prezzo_P7', etichetta: `Prezzo ${PRODOTTI.P7.nome}`, valore: () => prezzoP7InFrase() },
     { chiave: 'giorni_finestra', etichetta: 'Giorni della finestra di copertura', valore: () => String(PARAMETRI.giorniFinestraCopertura) },
     { chiave: 'giorno_chiusura', etichetta: 'Giorno di chiusura del mese', valore: () => String(PARAMETRI.giornoChiusuraMese) },
     { chiave: 'giorni_contestazione', etichetta: 'Giorni per contestare', valore: () => String(PARAMETRI.giorniContestazione) },

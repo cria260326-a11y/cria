@@ -42,7 +42,6 @@ import { fmtData, nomeMese } from '@/lib/formato';
 // i documenti con chi li ha consegnati e per quanto restano (§14.5), e la
 // storia dell'anagrafica con chi ha fatto cosa e quando. Un utente creato da
 // CRIA dice da dove viene; un'anagrafica archiviata rimanda a chi la sostituisce.
-// La consulenza P4 della vecchia scheda non c'è: aspetta la decisione sul P4.
 // ═════════════════════════════════════════════════════════════════════════════
 
 const etichettaFase = (stato) => FASI_PRATICA.find(f => f.id === stato)?.etichetta || stato;

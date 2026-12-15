@@ -71,7 +71,7 @@ export const modelloDelCiclo = ({ incassa, garanzia }) => (incassa === 'cria' ? 
 
 // La quota di iscrizione non si sceglie come un prodotto, ma si paga come un
 // prodotto: prezzo e bonifico stanno nello stesso posto.
-export const CODICE_ISCRIZIONE = 'ISCRIZIONE';
+export const CODICE_ISCRIZIONE = 'P0';
 
 // Il conto di CRIA. IBAN e banca veri non sono nei documenti: si inseriscono qui.
 const CONTO_CRIA = { intestatario: 'CRIA Srl', iban: null, banca: null, bic: null, causale: null, istruzioni: '' };
@@ -80,21 +80,21 @@ const CONTO_CRIA = { intestatario: 'CRIA Srl', iban: null, banca: null, bic: nul
 // Una copia di data/catalogo.js presa prima di ogni modifica: serve a tornare
 // indietro quando una modifica sparisce (Ripristina, o un altro admin).
 const ORIGINALI = JSON.parse(JSON.stringify(PRODOTTI));
-const QUOTA_ORIGINALE = PARAMETRI.quotaIscrizione;
+const QUOTA_ORIGINALE = ORIGINALI.P0.prezzo;
 
 // Le causali sono quelle del documento di stato. Con CRIA Completo il canone ha
 // come causale il codice del contratto: lì la causale del prodotto non serve.
 const PARTENZA = [
     {
-        codice: CODICE_ISCRIZIONE, quota: true, nome: 'Quota di iscrizione',
-        sintesi: 'Si paga all’avvio di ogni pratica del proprietario, prima della verifica di CRIA. Il prezzo del prodotto si paga dopo.',
+        codice: CODICE_ISCRIZIONE, quota: true, nome: 'Istruttoria',
+        sintesi: ORIGINALI.P0.sintesi,
         tipo: 'una_tantum', cliente: 'proprietario', prezzo: QUOTA_ORIGINALE, causale: 'Quota di iscrizione CRIA',
     },
     { codice: 'P1', tipo: 'percentuale_canone', cliente: 'proprietario', causale: 'CRIA Gestione' },
     { codice: 'P2', tipo: 'percentuale_canone', cliente: 'proprietario', causale: null },
     { codice: 'P5', tipo: 'abbonamento_annuo', cliente: 'proprietario', causale: 'CRIA Segnalazione' },
     { codice: 'P4', tipo: 'una_tantum', cliente: 'chiunque', causale: 'CRIA Verifica Inquilino' },
-    { codice: 'CERT', tipo: 'una_tantum', cliente: 'inquilino', causale: 'Certificato su autocandidatura' },
+    { codice: 'P7', tipo: 'abbonamento_mensile', cliente: 'inquilino', causale: 'CRIA Autocandidatura' },
     { codice: 'P6', tipo: 'abbonamento_mensile', cliente: 'agenzia', causale: 'CRIA Agenzie' },
 ].map(({ causale, ...p }) => {
     const c = ORIGINALI[p.codice] || {};
@@ -147,11 +147,11 @@ const applicaAlCatalogo = (elenco) => {
         Object.keys(PRODOTTI[k]).forEach(campo => { delete PRODOTTI[k][campo]; });
         Object.assign(PRODOTTI[k], JSON.parse(JSON.stringify(v)));
     });
-    PARAMETRI.quotaIscrizione = QUOTA_ORIGINALE;
+    PRODOTTI.P0.prezzo = QUOTA_ORIGINALE;
 
     elenco.forEach(p => {
         if (p.quota) {
-            PARAMETRI.quotaIscrizione = p.prezzo;
+            PRODOTTI.P0.prezzo = p.prezzo;
             return;
         }
         if (!PRODOTTI[p.codice]) {
@@ -344,7 +344,7 @@ const puoModificare = (operatoreId) => verificaAzione('modifica_listino', { oper
 
 const conNota = (s, voce) => [{ il: OGGI, ...voce }, ...(s.registro || [])].slice(0, 200);
 
-// I codici nuovi partono da P8: il P4 è la consulenza, che aspetta una decisione.
+// I codici nuovi partono da P8.
 const prossimoCodice = (tutti) => {
     let n = 8;
     while (tutti.some(p => p.codice === `P${n}`)) n += 1;

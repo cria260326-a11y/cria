@@ -10,7 +10,7 @@
 // non può dire un numero diverso dal listino.
 // ═════════════════════════════════════════════════════════════════════════════
 
-import { PRODOTTI, PARAMETRI, nomeProdotto, prezzoProdotto, fmtEuro } from '@/data/catalogo';
+import { PRODOTTI, PARAMETRI, nomeProdotto, prezzoProdotto, fmtEuro, prezzoP7InFrase } from '@/data/catalogo';
 import { SEMAFORO, MESI_SEMAFORO } from '@/lib/semaforo';
 
 const mesi = (n) => `${n} ${n === 1 ? 'mese' : 'mesi'}`;
@@ -40,7 +40,7 @@ export const FAQ_INIZIALI = [
     {
         id: 2, categoriaId: 1, ordine: 2, attiva: true,
         domanda: 'Quali sono i prodotti e quanto costano?',
-        risposta: `Per il proprietario, sul contratto: ${nomeProdotto('P1')} (${prezzoProdotto('P1')}), ${nomeProdotto('P2')} (${prezzoProdotto('P2')}) e ${nomeProdotto('P5')} (${prezzoProdotto('P5')}). Per chi valuta un candidato: ${nomeProdotto('P4')}, ${prezzoProdotto('P4')}. Per l'inquilino: il certificato è gratuito con un contratto CRIA attivo, oppure costa ${fmtEuro(P.CERT.prezzo)} su autocandidatura. Per le agenzie: ${nomeProdotto('P6')}, abbonamento mensile con prezzo in definizione.`,
+        risposta: `Per il proprietario, sul contratto: ${nomeProdotto('P1')} (${prezzoProdotto('P1')}), ${nomeProdotto('P2')} (${prezzoProdotto('P2')}) e ${nomeProdotto('P5')} (${prezzoProdotto('P5')}). Per chi valuta un candidato: ${nomeProdotto('P4')}, ${prezzoProdotto('P4')}. Per l'inquilino: il certificato è gratuito con un contratto CRIA attivo, oppure costa ${prezzoP7InFrase()} su autocandidatura. Per le agenzie: ${nomeProdotto('P6')}, abbonamento mensile con prezzo in definizione.`,
     },
     {
         id: 3, categoriaId: 1, ordine: 3, attiva: true,
@@ -177,7 +177,7 @@ export const FAQ_INIZIALI = [
     {
         id: 27, categoriaId: 7, ordine: 1, attiva: true,
         domanda: 'Quanto costa il certificato?',
-        risposta: `È gratuito se hai un contratto CRIA attivo. Se non hai storico su CRIA puoi chiederlo su autocandidatura, a ${fmtEuro(P.CERT.prezzo)}.`,
+        risposta: `È gratuito se hai un contratto CRIA attivo. Se non hai storico su CRIA puoi chiederlo su autocandidatura, a ${prezzoP7InFrase()}.`,
     },
     {
         id: 28, categoriaId: 7, ordine: 2, attiva: true,
@@ -197,7 +197,7 @@ export const FAQ_INIZIALI = [
     {
         id: 31, categoriaId: 7, ordine: 5, attiva: true,
         domanda: 'Non ho storico su CRIA: posso avere un certificato?',
-        risposta: `Sì, con l'autocandidatura (${fmtEuro(P.CERT.prezzo)}): porti tu la documentazione e CRIA la istruisce. Servono almeno due prove forti e indipendenti che coprano almeno ${MESI_SEMAFORO} mesi: i movimenti bancari filtrati sui pagamenti del canone, la referenza del proprietario precedente confermata da CRIA con un link personale inviato al recapito del contratto, il contratto registrato con gli estremi di registrazione. Con meno di così il risultato è «Storico insufficiente».`,
+        risposta: `Sì, con l'autocandidatura (${prezzoP7InFrase()}): porti tu la documentazione e CRIA la istruisce. Servono almeno due prove forti e indipendenti che coprano almeno ${MESI_SEMAFORO} mesi: i movimenti bancari filtrati sui pagamenti del canone, la referenza del proprietario precedente confermata da CRIA con un link personale inviato al recapito del contratto, il contratto registrato con gli estremi di registrazione. Con meno di così il risultato è «Storico insufficiente».`,
     },
     {
         id: 32, categoriaId: 7, ordine: 6, attiva: true,
@@ -209,7 +209,7 @@ export const FAQ_INIZIALI = [
     {
         id: 34, categoriaId: 7, ordine: 7, attiva: true, pagine: ['per-inquilini'],
         domanda: 'Quanto mi costa?',
-        risposta: `Vedere il tuo semaforo e chiedere i tuoi dati è gratuito. Il certificato è gratuito se hai un contratto CRIA attivo; se su CRIA non hai storico, passi dall'autocandidatura, che costa ${fmtEuro(P.CERT.prezzo)}.`,
+        risposta: `Vedere il tuo semaforo e chiedere i tuoi dati è gratuito. Il certificato è gratuito se hai un contratto CRIA attivo; se su CRIA non hai storico, passi dall'autocandidatura, che costa ${prezzoP7InFrase()}.`,
     },
     {
         id: 35, categoriaId: 7, ordine: 8, attiva: true, pagine: ['per-inquilini'],

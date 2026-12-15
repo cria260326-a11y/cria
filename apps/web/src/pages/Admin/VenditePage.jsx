@@ -149,24 +149,21 @@ const VenditePage = () => {
                             <RigaUnaTantum
                                 testa={(
                                     <div>
-                                        <p className="text-sm font-medium text-foreground">Quota di iscrizione</p>
-                                        <p className="text-xs text-muted-foreground">{fmtEuro(PARAMETRI.quotaIscrizione)} a pratica, all’avvio</p>
+                                        <p className="text-sm font-medium text-foreground">Istruttoria (P0)</p>
+                                        <p className="text-xs text-muted-foreground">{fmtEuro(PRODOTTI.P0.prezzo)} a pratica, all’avvio</p>
                                     </div>
                                 )}
                                 {...dati.unaTantum.quota}
                                 nota="Si paga prima della verifica di CRIA" />
                             <RigaUnaTantum testa={<TestaProdotto codice="P4" />} {...dati.unaTantum.P4}
                                 nota={`Diventa un credito per ${PRODOTTI.P4.scalabileEntroGiorni} giorni`} />
-                            <RigaUnaTantum testa={<TestaProdotto codice="CERT" />} {...dati.unaTantum.CERT}
+                            <RigaUnaTantum testa={<TestaProdotto codice="P7" />} {...dati.unaTantum.P7}
                                 nota={`Più ${dati.certificatiGratuiti} certificati gratuiti a chi ha un contratto CRIA: non sono vendite`} />
                             <div className="py-3 flex items-start gap-3">
                                 <TestaProdotto codice="P6" />
                                 <p className="ml-auto text-xs text-muted-foreground text-right max-w-[16rem]">Nessuna vendita finché non si decidono gli scaglioni</p>
                             </div>
                         </div>
-                        <p className="mt-3 text-xs text-muted-foreground">
-                            La Consulenza (P4) non è nel listino: aspetta la decisione del titolare, e qui non ha prezzi né vendite.
-                        </p>
                     </Riquadro>
 
                     <Riquadro className="xl:col-span-2" icona={Layers} titolo="Composizione del portafoglio"
@@ -225,7 +222,7 @@ const VenditePage = () => {
                         <p className="max-w-3xl">
                             La provvigione è una quota del valore del primo anno, con le aliquote di Impostazioni:{' '}
                             {Object.entries(ALIQUOTE_PROVVIGIONE).map(([c, a]) => `${a}% ${c}`).join(', ')}.
-                            P5, P7 e il certificato un’aliquota non ce l’hanno ancora.
+                            P5 e P7 un’aliquota non ce l’hanno ancora.
                         </p>
                         <Link to="/dashboard/admin/provvigioni" className="inline-flex items-center gap-1 font-medium text-foreground hover:underline">
                             Pagamenti in Provvigioni <ArrowRight className="w-3.5 h-3.5" />

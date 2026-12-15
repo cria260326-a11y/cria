@@ -9,7 +9,7 @@ import {
 
 import VetrinaHeader from '@/components/VetrinaHeader';
 import VetrinaFooter from '@/components/VetrinaFooter';
-import { PRODOTTI, PRODOTTI_PROPRIETARIO, PARAMETRI, nomeProdotto, prezzoProdotto, fmtEuro } from '@/data/catalogo';
+import { PRODOTTI, PRODOTTI_PROPRIETARIO, PARAMETRI, nomeProdotto, prezzoProdotto, fmtEuro, prezzoP7InFrase } from '@/data/catalogo';
 import Ricco, { semplice } from '@/components/testi/Ricco';
 import { useT } from '@/lib/testi';
 
@@ -18,7 +18,7 @@ const fontBody = `'Inter', -apple-system, BlinkMacSystemFont, sans-serif`;
 const fontMono = `'JetBrains Mono', 'SF Mono', monospace`;
 const fontSettingsSoft = "'SOFT' 50, 'opsz' 144";
 
-const { P4: P3, P6, CERT: P7 } = PRODOTTI;
+const { P4: P3, P6, P7 } = PRODOTTI;
 
 // I testi sono in src/testi/catalogo/inizia.js: l'admin li cambia da Testi.
 // Le parti *in evidenza* dei titoli sono in corsivo colorato.
@@ -113,7 +113,7 @@ const QuattroPorte = () => {
             desc: t('inizia.porta2.testo'),
             prezzi: [
                 { voce: t('inizia.porta2.prezzo1.voce'), prezzo: t('inizia.porta2.prezzo1.prezzo') },
-                { voce: t('inizia.porta2.prezzo2.voce', { nomeProdotto: P7.nome }), prezzo: prezzoProdotto('CERT') },
+                { voce: t('inizia.porta2.prezzo2.voce', { nomeProdotto: P7.nome }), prezzo: prezzoP7InFrase() },
             ],
             bullets: [
                 t('inizia.porta2.punto1', { mesi: PARAMETRI.mesiValiditaCertificato }),

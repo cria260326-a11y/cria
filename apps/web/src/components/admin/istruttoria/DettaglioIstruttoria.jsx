@@ -62,7 +62,7 @@ const DatiAutocandidatura = ({ voce }) => {
     return (
         <div className="grid grid-cols-2 gap-4">
             <Voce etichetta="Inquilino">{voce.cliente}</Voce>
-            <Voce etichetta="Pagata il">{fmtData(a.pagamento?.pagataIl)} · {fmtEuro(a.pagamento?.importo || PRODOTTI.CERT.prezzo)}</Voce>
+            <Voce etichetta="Avviata il">{fmtData(a.pagamento?.pagataIl)} · {a.pagamento?.importo != null ? fmtEuro(a.pagamento.importo) : 'prezzo in definizione'}</Voce>
             <Voce etichetta="Inviata a CRIA">{a.inviataIl ? fmtData(a.inviataIl) : 'Non ancora'}</Voce>
             <Voce etichetta="Ubicazione">{etichettaProvincia(voce.provincia) || '—'}</Voce>
         </div>
@@ -117,7 +117,7 @@ const Referenze = ({ voce }) => (
 // La traccia: ogni passaggio con chi e quando. Le date sono quelle della demo.
 const eventiDi = (voce, letture) => {
     const e = [];
-    const arrivo = { pratica: 'Pratica aperta dal proprietario, quota di iscrizione pagata', autocandidatura: 'Autocandidatura aperta e pagata', verifica: 'Richiesta e pagata dal cliente', contratto: 'Pratica deliberata' }[voce.tipo];
+    const arrivo = { pratica: 'Pratica aperta dal proprietario, istruttoria pagata', autocandidatura: 'Autocandidatura aperta e pagata', verifica: 'Richiesta e pagata dal cliente', contratto: 'Pratica deliberata' }[voce.tipo];
     if (voce.tipo !== 'contratto') e.push({ il: voce.arrivataIl, testo: arrivo });
     if (voce.tipo === 'pratica' && voce.raw.candidato) e.push({ il: voce.raw.candidato.invitatoIl, testo: `Link personale mandato a ${voce.raw.candidato.nome}` });
     if (voce.tipo === 'autocandidatura' && voce.raw.inviataIl) e.push({ il: voce.raw.inviataIl, testo: 'Prove inviate a CRIA' });

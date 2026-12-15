@@ -13,7 +13,7 @@ import VetrinaHeader from '@/components/VetrinaHeader';
 import VetrinaFooter from '@/components/VetrinaFooter';
 import Ricco, { semplice } from '@/components/testi/Ricco';
 import { useT } from '@/lib/testi';
-import { PRODOTTI, PRODOTTI_PROPRIETARIO, nomeProdotto, prezzoProdotto, fmtEuro } from '@/data/catalogo';
+import { PRODOTTI, PRODOTTI_PROPRIETARIO, nomeProdotto, prezzoProdotto, fmtEuro, prezzoP7InFrase } from '@/data/catalogo';
 import { SEMAFORO, ORDINE_SEMAFORO, MESI_SEMAFORO } from '@/lib/semaforo';
 
 // I testi sono in src/testi/catalogo/verifica.js: l'admin li cambia da Admin → Testi.
@@ -567,7 +567,7 @@ const AltreStrade = () => {
         {
             icon: FileText,
             titolo: t('verifica.altriCasi.caso2.titolo'),
-            desc: t('verifica.altriCasi.caso2.testo', { prezzo: fmtEuro(PRODOTTI.CERT.prezzo) }),
+            desc: t('verifica.altriCasi.caso2.testo', { prezzo: prezzoP7InFrase() }),
             link: { to: '/per-inquilini', label: t('verifica.altriCasi.caso2.link') },
         },
         {

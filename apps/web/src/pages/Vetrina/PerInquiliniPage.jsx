@@ -12,7 +12,7 @@ import {
 import VetrinaHeader from '@/components/VetrinaHeader';
 import VetrinaFooter from '@/components/VetrinaFooter';
 import Ricco, { semplice } from '@/components/testi/Ricco';
-import { PRODOTTI, PARAMETRI, fmtEuro } from '@/data/catalogo';
+import { PRODOTTI, PARAMETRI, fmtEuro, prezzoP7InFrase } from '@/data/catalogo';
 import { SEMAFORO, ORDINE_SEMAFORO, ESITI_MESE, esitoMese, analizzaMesi, MESI_SEMAFORO } from '@/lib/semaforo';
 import { useT } from '@/lib/testi';
 
@@ -26,8 +26,8 @@ const fontMono = `'JetBrains Mono', 'SF Mono', monospace`;
 const fontSettingsSoft = "'SOFT' 50, 'opsz' 144";
 
 // ancora questo valore: sta qui, in un posto solo.
-const P7 = PRODOTTI.CERT;
-const PREZZO_P7 = fmtEuro(P7.prezzo);
+const P7 = PRODOTTI.P7;
+const PREZZO_P7 = prezzoP7InFrase();
 
 const fmtData = (d) => d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
 const spostaGiorni = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };

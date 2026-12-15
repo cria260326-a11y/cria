@@ -10,7 +10,7 @@ import {
 
 import VetrinaHeader from '@/components/VetrinaHeader';
 import VetrinaFooter from '@/components/VetrinaFooter';
-import { PRODOTTI, PRODOTTI_PROPRIETARIO, LISTINO_PROPRIETARI, PARAMETRI, nomeProdotto, prezzoProdotto, fmtEuro } from '@/data/catalogo';
+import { PRODOTTI, PRODOTTI_PROPRIETARIO, LISTINO_PROPRIETARI, PARAMETRI, nomeProdotto, prezzoProdotto, fmtEuro, prezzoP7InFrase } from '@/data/catalogo';
 import { SEMAFORO, ORDINE_SEMAFORO, ESITI_MESE, esitoMese, analizzaMesi, MESI_SEMAFORO } from '@/lib/semaforo';
 import Ricco, { semplice } from '@/components/testi/Ricco';
 import { useT } from '@/lib/testi';
@@ -26,7 +26,7 @@ const fontSettingsSoft = "'SOFT' 50, 'opsz' 144";
 // in questa pagina non si scrive a mano nessun numero del listino o delle regole.
 const P3 = PRODOTTI.P4;
 const P6 = PRODOTTI.P6;
-const P7 = PRODOTTI.CERT;
+const P7 = PRODOTTI.P7;
 
 const mesiTesto = (n) => `${n} ${n === 1 ? 'mese' : 'mesi'}`;
 const giorniTesto = (n) => `${n} ${n === 1 ? 'giorno' : 'giorni'}`;
@@ -557,7 +557,7 @@ const QuattroPorte = () => {
       domanda: t('home.porte.porta2.domanda'),
       desc: t('home.porte.porta2.testo'),
       prodotto: t('home.porte.porta2.prodotto'),
-      prezzo: t('home.porte.porta2.prezzo', { prezzo: fmtEuro(P7.prezzo) }),
+      prezzo: t('home.porte.porta2.prezzo', { prezzo: prezzoP7InFrase() }),
       nota: t('home.porte.porta2.nota'),
       cta: t('home.porte.porta2.pulsante'),
       to: '/per-inquilini',
@@ -845,7 +845,7 @@ const PrimaDiFirmare = () => {
     t('home.prima.certificato.punto3'),
     t('home.prima.certificato.punto4'),
     t('home.prima.certificato.punto5'),
-    t('home.prima.certificato.punto6', { prezzo: fmtEuro(P7.prezzo) }),
+    t('home.prima.certificato.punto6', { prezzo: prezzoP7InFrase() }),
   ];
 
   return (
@@ -909,7 +909,7 @@ const PrimaDiFirmare = () => {
               <Ricco>{t('home.prima.certificato.titolo')}</Ricco>
             </h3>
             <p className="text-lg italic mb-8" style={{ fontFamily: fontHeader, fontVariationSettings: fontSettingsSoft, color: '#15803D', fontWeight: 300 }}>
-              {t('home.prima.certificato.prezzo', { prezzo: fmtEuro(P7.prezzo) })}
+              {t('home.prima.certificato.prezzo', { prezzo: prezzoP7InFrase() })}
             </p>
 
             <div className="grid md:grid-cols-2 gap-8 mb-6">

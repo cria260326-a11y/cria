@@ -74,7 +74,7 @@ const SceltaProdotto = () => {
                         <div className="flex items-start gap-3 p-4 rounded-xl bg-white border border-[#E5E5DE]">
                             <Info className="w-5 h-5 text-[#1A2D52] flex-shrink-0 mt-0.5" />
                             <p className="text-sm text-[#6B6B5E]">
-                                All’avvio della pratica paghi la quota di iscrizione ({fmtEuro(PARAMETRI.quotaIscrizione)}). Il prezzo del prodotto lo paghi dopo la verifica di CRIA, e da quel momento non cambia più.
+                                All’avvio della pratica paghi l’istruttoria (P0, {fmtEuro(PRODOTTI.P0.prezzo)}). Il prezzo del prodotto lo paghi dopo la verifica di CRIA, e da quel momento non cambia più.
                             </p>
                         </div>
                     </div>
