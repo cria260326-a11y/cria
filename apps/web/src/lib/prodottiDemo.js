@@ -3,7 +3,7 @@ import { OGGI } from '@/data/datiDemo';
 import { PRODOTTI, PARAMETRI, COLORE_PRODOTTO, fmtEuro } from '@/data/catalogo';
 import { creaStoreDemo } from '@/lib/storeDemo';
 import { creaDocumentoSito } from '@/lib/documentoSito';
-import { MODO_DEMO } from '@/lib/supabase';
+import { MODO_DEMO, supabase } from '@/lib/supabase';
 import { verificaAzione } from '@/lib/separazione';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -481,12 +481,19 @@ export const salvaProdotto = (codice, prodotto, operatoreId, dal = null) => {
 };
 
 /** Come si firma il contratto del prodotto: lo decide solo il reparto legale. */
-export const impostaFirma = (codice, valore, operatoreId) => {
+export const impostaFirma = async (codice, valore, operatoreId) => {
     if (!verificaAzione('imposta_firma', { operatoreId }).consentito) return false;
     if (valore && !SCELTE_FIRMA.some(f => f.id === valore)) return false;
     const s = store.leggi();
     const prima = unisci(s).find(p => p.codice === codice);
     if (!prima || inChiaro(prima.firmaContratto) === inChiaro(valore || null)) return false;
+    if (!MODO_DEMO) {
+        // Nel database lo scrive una funzione sua, che lascia passare solo il legale (e l'admin).
+        const { error } = await supabase.rpc('imposta_firma_prodotto', { il_codice: codice, il_valore: valore || null });
+        if (error) return false;
+        store.applicaLocale(x => ({ ...x, modifiche: { ...(x.modifiche || {}), [codice]: { ...(x.modifiche?.[codice] || {}), firmaContratto: valore || null } } }));
+        return true;
+    }
     store.scrivi({
         ...s,
         modifiche: { ...(s.modifiche || {}), [codice]: { ...(s.modifiche?.[codice] || {}), firmaContratto: valore || null } },
