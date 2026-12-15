@@ -72,6 +72,19 @@ export const MOTIVI_LEGALE = {
 // L'avvocato esterno in convenzione: la persona demo 'paolo', con la sua area.
 export const AVVOCATO_CONVENZIONATO = 'paolo';
 
+// Lo sfratto, tappa per tappa: le inserisce l'avvocato nella sua area.
+export const TAPPE_SFRATTO = {
+    intimazione: 'Intimazione di sfratto notificata',
+    udienza: 'Udienza di convalida',
+    provvedimento: 'Provvedimento di rilascio',
+    accesso: 'Accesso dell’ufficiale giudiziario',
+};
+// Come finisce: l'avvocato lo segna e la pratica si chiude da sola.
+export const ESITI_SFRATTO = {
+    rilascio: 'Immobile rilasciato',
+    saldo: 'Saldato dall’inquilino',
+};
+
 // ─── Conti di accredito ───────────────────────────────────────────────────────
 // Gli IBAN su cui CRIA bonifica. Numeri inventati (il codice banca non esiste);
 // per intero li vedono solo tesoreria e responsabile amministrativa.

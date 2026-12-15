@@ -25,6 +25,8 @@ export const STATO_PRATICA = {
 export const ESITO_PRATICA = {
     pagato: 'canone pagato al proprietario dopo la chiusura del mese',
     rientrata: 'rientrata con il piano',
+    sfratto_rilascio: 'sfratto concluso: immobile rilasciato',
+    sfratto_saldo: 'saldato dall’inquilino durante lo sfratto',
 };
 
 export const STATO_PIANO = {

@@ -12,6 +12,7 @@ import CronologiaPratica from '@/components/admin/garanzia/CronologiaPratica';
 import NotaGaranzia from '@/components/admin/garanzia/NotaGaranzia';
 import NoteInterne from '@/components/admin/garanzia/NoteInterne';
 import PassaggioLegale from '@/components/admin/garanzia/PassaggioLegale';
+import SfrattoPratica from '@/components/admin/garanzia/SfrattoPratica';
 import PianoRientro from '@/components/admin/garanzia/PianoRientro';
 import RichiestaCreditManager from '@/components/admin/garanzia/RichiestaCreditManager';
 import TerminiPratica from '@/components/admin/garanzia/TerminiPratica';
@@ -261,6 +262,7 @@ const SchedaMorositaAdminPage = () => {
                         <TerminiPratica fasi={fasi} />
                         <IndennizzoPratica p={p} />
                         <PassaggioLegale pratica={p} />
+                        <SfrattoPratica pratica={p} />
                         {fascicolo && <NoteInterne pratica={p} />}
                     </div>
                 </div>
