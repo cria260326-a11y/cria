@@ -34,6 +34,7 @@ export default {
         { chiave: 'comune.piede.risorse.titolo', sezione: 'Piè di pagina · colonna Risorse', etichetta: 'Titolo della colonna', testo: 'Risorse' },
         { chiave: 'comune.piede.risorse.comeFunziona', sezione: 'Piè di pagina · colonna Risorse', etichetta: 'Link a Come funziona', testo: 'Come funziona' },
         { chiave: 'comune.piede.risorse.verificaCertificato', sezione: 'Piè di pagina · colonna Risorse', etichetta: 'Link alla verifica di un certificato', testo: 'Verifica un certificato' },
+        { chiave: 'comune.piede.risorse.chiSiamo', sezione: 'Piè di pagina · colonna Risorse', etichetta: 'Link a Chi siamo', testo: 'Chi siamo' },
         { chiave: 'comune.piede.risorse.supporto', sezione: 'Piè di pagina · colonna Risorse', etichetta: 'Link al supporto', testo: 'Supporto' },
         { chiave: 'comune.piede.risorse.inizia', sezione: 'Piè di pagina · colonna Risorse', etichetta: 'Link a Inizia', testo: 'Inizia' },
 
