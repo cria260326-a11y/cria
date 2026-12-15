@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CONTESTAZIONI, OGGI } from '@/data/datiDemo';
 import { MOROSITA } from '@/data/pratiche';
 import { toast } from 'sonner';
-import {
+import { chiediPassaggioLegaleDb, decidiPassaggioLegaleDb, tappaSfrattoDb, chiudiSfrattoDb,
     garanziaDalDatabase, useGaranziaDalDatabase, disponiIndennizzoDb, autorizzaIndennizzoDb,
     eseguiIndennizzoDb, passoRimborsoDb, proponiPianoDb, approvaPianoDb, registraContattoDb, scriviNotaDb,
 } from '@/lib/garanziaFonte';
@@ -309,7 +309,7 @@ const componiPratica = (base, s) => {
     const primoContatto = contatti.find(x => ESITI_CONTATTO[x.esito]?.raggiunto) || null;
     const note = [...p.note, ...s.note.filter(x => x.praticaId === p.id)].sort((a, b) => a.il.localeCompare(b.il));
 
-    const richiesteLegale = s.legale[p.id] || [];
+    const richiesteLegale = s.legale[p.id] || p.passaggiLegale || [];
     const legale = richiesteLegale[richiesteLegale.length - 1] || null;
     const alLegaleIl = legale?.decisione === 'passata' ? legale.decisoIl : null;
 
@@ -321,7 +321,7 @@ const componiPratica = (base, s) => {
         praticaId: p.id, il: r.pagataIl, importo: r.importo, fonte: 'rata', pianoId: pi.id, n: r.n,
     })));
 
-    const sfratto = s.sfratti?.[p.id] || null;
+    const sfratto = s.sfratti?.[p.id] || p.sfratto || null;
     let chiusaIl = p.chiusaIl || sfratto?.chiusoIl || null;
     let esito = p.esito || (sfratto?.esito ? `sfratto_${sfratto.esito}` : null);
     if (!chiusaIl && pianoAttivo?.stato === 'completato') {
@@ -919,6 +919,7 @@ export const chiediPassaggioLegale = (p, operatoreId, { motivo, nota }) => {
     if (no) return no;
     if (!aperta(p) || p.stato === 'al_legale') return rifiuto('La pratica non è più del gestore.');
     if (p.legale && !p.legale.decisione) return rifiuto('C’è già una richiesta in attesa di decisione.');
+    if (nelDatabase(p.morositaDb)) anchePerDavvero(chiediPassaggioLegaleDb(p.morositaDb, motivo, nota?.trim() || null));
     store.aggiorna(s => {
         const t = { ...vuoto(), ...s };
         return { ...t, legale: { ...t.legale, [p.id]: [...(t.legale[p.id] || []), { motivo, nota: nota?.trim() || '', richiestoDa: operatoreId, richiestoIl: OGGI, decisione: null }] } };
@@ -933,6 +934,7 @@ export const decidiPassaggioLegale = (p, operatoreId, { decisione, nota, motivo 
     if (no) return no;
     if (!aperta(p) || p.stato === 'al_legale') return rifiuto('La pratica è già al legale o chiusa.');
     if (decisione === 'respinta' && !nota?.trim()) return rifiuto('Scrivi perché la pratica resta al gestore.');
+    if (nelDatabase(p.morositaDb)) anchePerDavvero(decidiPassaggioLegaleDb(p.morositaDb, decisione, nota?.trim() || null, motivo));
     store.aggiorna(s => {
         const t = { ...vuoto(), ...s };
         const richieste = [...(t.legale[p.id] || [])];
@@ -961,6 +963,7 @@ export const registraTappaSfratto = (p, personaId, { tappa, il, nota }) => {
     if (no) return no;
     if (!TAPPE_SFRATTO[tappa]) return rifiuto('Scegli la tappa.');
     if (!il || il > OGGI) return rifiuto('Scrivi la data della tappa, non nel futuro.');
+    if (nelDatabase(p.morositaDb)) anchePerDavvero(tappaSfrattoDb(p.morositaDb, tappa, il, nota?.trim() || null));
     store.aggiorna(s => {
         const t = { ...vuoto(), ...s };
         const corrente = t.sfratti[p.id] || { tappe: [] };
@@ -973,6 +976,7 @@ export const chiudiSfratto = (p, personaId, { esito, nota }) => {
     const no = dellAvvocato(p, personaId);
     if (no) return no;
     if (!ESITI_SFRATTO[esito]) return rifiuto('Scegli come è finita.');
+    if (nelDatabase(p.morositaDb)) anchePerDavvero(chiudiSfrattoDb(p.morositaDb, esito, nota?.trim() || null));
     store.aggiorna(s => {
         const t = { ...vuoto(), ...s };
         const corrente = t.sfratti[p.id] || { tappe: [] };

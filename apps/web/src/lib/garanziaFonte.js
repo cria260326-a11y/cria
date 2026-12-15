@@ -166,3 +166,23 @@ export const passoRimborsoDb = async (praticaId, passo, { riferimento = null, mo
     await caricaPratiche();
     return { ok: true };
 };
+
+// Passaggio al legale e sfratto: stanno nella pratica (dati.passaggiLegale, dati.sfratto); la scrittura rilegge tutto.
+const scriviPratica = async (funzione, argomenti, ripiego) => {
+    const { error } = await supabase.rpc(funzione, argomenti);
+    if (error) return { ok: false, messaggio: ripiego };
+    await caricaGaranzia();
+    return { ok: true };
+};
+
+export const chiediPassaggioLegaleDb = (morositaId, motivo, nota) =>
+    scriviPratica('chiedi_passaggio_legale', { la_morosita: morositaId, il_motivo: motivo, la_nota: nota || null }, 'La richiesta non è stata salvata: riprova.');
+
+export const decidiPassaggioLegaleDb = (morositaId, decisione, nota, motivo) =>
+    scriviPratica('decidi_passaggio_legale', { la_morosita: morositaId, la_decisione: decisione, la_nota: nota || null, il_motivo: motivo || null }, 'La decisione non è stata salvata: riprova.');
+
+export const tappaSfrattoDb = (morositaId, tappa, il, nota) =>
+    scriviPratica('sfratto_pratica', { la_morosita: morositaId, l_azione: 'tappa', la_tappa: tappa, la_data: il, la_nota: nota || null }, 'La tappa non è stata salvata: riprova.');
+
+export const chiudiSfrattoDb = (morositaId, esito, nota) =>
+    scriviPratica('sfratto_pratica', { la_morosita: morositaId, l_azione: 'chiudi', l_esito: esito, la_nota: nota || null }, 'L’esito non è stato salvato: riprova.');
