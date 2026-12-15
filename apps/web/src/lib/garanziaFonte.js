@@ -125,3 +125,14 @@ export const registraContattoDb = async (morositaId, { canale, esito, nota, il }
     await caricaGaranzia();
     return { ok: true };
 };
+
+// Il rimborso dell'istruttoria sta nella pratica: le tre firme si scrivono lì.
+export const passoRimborsoDb = async (praticaId, passo, { riferimento = null, motivo = null } = {}) => {
+    const { error } = await supabase.rpc('passo_rimborso', {
+        la_pratica: praticaId, il_passo: passo, il_riferimento: riferimento, il_motivo: motivo,
+    });
+    if (error) return { ok: false, messaggio: esitoErrore(error, 'Non riuscito: riprova.') };
+    const { caricaPratiche } = await import('@/lib/praticheDemo');
+    await caricaPratiche();
+    return { ok: true };
+};

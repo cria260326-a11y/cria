@@ -4,7 +4,7 @@ import { MOROSITA } from '@/data/pratiche';
 import { toast } from 'sonner';
 import {
     garanziaDalDatabase, useGaranziaDalDatabase, disponiIndennizzoDb, autorizzaIndennizzoDb,
-    eseguiIndennizzoDb, proponiPianoDb, approvaPianoDb, registraContattoDb, scriviNotaDb,
+    eseguiIndennizzoDb, passoRimborsoDb, proponiPianoDb, approvaPianoDb, registraContattoDb, scriviNotaDb,
 } from '@/lib/garanziaFonte';
 import { PARAMETRI, PRODOTTI, nomeProdotto } from '@/data/catalogo';
 import { FUNZIONI, nomeOperatore, trovaOperatore } from '@/data/operatori';
@@ -422,6 +422,11 @@ const rimborsiDaPratiche = (pratiche) => (pratiche || [])
             importo: p.pagamento.rimborso.importo, iban: p.pagamento.rimborso.iban || null,
             causale: `Resto dell’istruttoria · ${p.immobile?.indirizzo || ""}`.trim(),
             natoIl,
+            // Nel database lo stato delle firme sta nella pratica e si rilegge da lì.
+            dispostoDa: p.pagamento.rimborso.dispostoDa || null, dispostoIl: p.pagamento.rimborso.dispostoIl || null,
+            autorizzatoDa: p.pagamento.rimborso.autorizzatoDa || null, autorizzatoIl: p.pagamento.rimborso.autorizzatoIl || null,
+            eseguitoDa: p.pagamento.rimborso.eseguitoDa || null, eseguitoIl: p.pagamento.rimborso.eseguitoIl || null,
+            riferimento: p.pagamento.rimborso.riferimento || null, rimandi: p.pagamento.rimborso.rimandi || [],
             termineFinale: calcolaTermine({ decorrenza: natoIl, giorni: TERMINI.canone_girato.giorni, calendario: TERMINI.canone_girato.calendario }),
         };
     });
@@ -859,6 +864,7 @@ export const disponiBonifico = (b, operatoreId) => {
     if (no) return no;
     if (b.stato !== 'da_disporre') return rifiuto('Il bonifico non è più da disporre.');
     modifica('bonifici', b.id, { dispostoDa: operatoreId, dispostoIl: OGGI });
+    if (b.tipo === 'rimborso' && nelDatabase(b.praticaOnboardingId)) anchePerDavvero(passoRimborsoDb(b.praticaOnboardingId, 'disponi'));
     return FATTO;
 };
 
@@ -867,6 +873,7 @@ export const autorizzaBonifico = (b, operatoreId) => {
     if (no) return no;
     if (b.stato !== 'disposto') return rifiuto('Il bonifico non è in attesa di autorizzazione.');
     modifica('bonifici', b.id, { autorizzatoDa: operatoreId, autorizzatoIl: OGGI });
+    if (b.tipo === 'rimborso' && nelDatabase(b.praticaOnboardingId)) anchePerDavvero(passoRimborsoDb(b.praticaOnboardingId, 'autorizza'));
     return FATTO;
 };
 
@@ -879,6 +886,7 @@ export const rimandaBonifico = (b, operatoreId, motivo) => {
         dispostoDa: null, dispostoIl: null,
         rimandi: [...(b.rimandi || []), { da: operatoreId, il: OGGI, motivo: motivo.trim(), dispostoDa: b.dispostoDa }],
     });
+    if (b.tipo === 'rimborso' && nelDatabase(b.praticaOnboardingId)) anchePerDavvero(passoRimborsoDb(b.praticaOnboardingId, 'rimanda', { motivo: motivo.trim() }));
     return FATTO;
 };
 
@@ -889,6 +897,7 @@ export const eseguiBonifico = (b, operatoreId) => {
     const riferimento = nuovoRiferimento();
     modifica('bonifici', b.id, { eseguitoDa: operatoreId, eseguitoIl: OGGI, riferimento });
     if (nelDatabase(b.indennizzoId)) anchePerDavvero(eseguiIndennizzoDb(b.indennizzoId, riferimento));
+    if (b.tipo === 'rimborso' && nelDatabase(b.praticaOnboardingId)) anchePerDavvero(passoRimborsoDb(b.praticaOnboardingId, 'esegui', { riferimento }));
     return FATTO;
 };
 
