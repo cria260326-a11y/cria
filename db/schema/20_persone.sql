@@ -66,7 +66,7 @@ create table if not exists public.ruoli (
     ruolo       text not null check (ruolo in ('admin', 'interno', 'proprietario', 'inquilino', 'cliente', 'commerciale', 'avvocato')),
     funzione    text check (funzione is null or funzione in (
                     'responsabile_operativo', 'istruttoria', 'incassi', 'assistenza', 'gestore_pratica', 'indennizzi',
-                    'tesoreria', 'resp_amministrativo', 'resp_legale', 'resp_prodotto', 'direzione', 'dpo')),
+                    'tesoreria', 'resp_amministrativo', 'resp_legale', 'resp_prodotto', 'direzione', 'dpo', 'marketing', 'it')),
     responsabile uuid references public.persone (id) on delete set null,
     dal         date not null default current_date,
     primary key (persona_id, ruolo),
