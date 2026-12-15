@@ -50,7 +50,7 @@ export const INCASSO = [
     { id: 'cria', etichetta: 'CRIA', nota: 'L’inquilino paga CRIA, che trattiene la commissione e bonifica il resto al proprietario' },
 ];
 
-export const etichettaTipo = (id) => TIPI_PRODOTTO.find(t => t.id === id)?.etichetta || id;
+export const etichettaTipo = (id) => (id === 'incluso' ? 'Incluso nell’istruttoria' : TIPI_PRODOTTO.find(t => t.id === id)?.etichetta || id);
 export const perChi = (id) => CLIENTI.find(c => c.id === id)?.perChi || id;
 
 // Il prezzo, a seconda del tipo. `facoltativo`: si può lasciare vuoto.
@@ -62,6 +62,8 @@ export const CAMPI_PREZZO = {
     abbonamento_annuo: [{ chiave: 'prezzoAnnuo', etichetta: 'Prezzo', suffisso: '€ l’anno', tipo: 'euro' }],
     abbonamento_mensile: [{ chiave: 'prezzoMensile', etichetta: 'Prezzo', suffisso: '€ al mese', tipo: 'euro', facoltativo: true, nota: 'Vuoto se il prezzo è ancora da decidere' }],
     una_tantum: [{ chiave: 'prezzo', etichetta: 'Prezzo', suffisso: '€', tipo: 'euro' }],
+    // Il P3 non si vende da solo: nasce da un'istruttoria respinta, e qui si decide per quanti mesi.
+    incluso: [{ chiave: 'mesiSuRifiuto', etichetta: 'Mesi di segnalazione', suffisso: 'mesi', tipo: 'intero', facoltativo: true, nota: 'Quanti mesi di sola segnalazione si pagano con l’istruttoria respinta. Vuoto: ancora da decidere' }],
 };
 
 // Un prodotto nuovo del proprietario non ha tempi del ciclo mensile suoi:
@@ -92,6 +94,7 @@ const PARTENZA = [
     },
     { codice: 'P1', tipo: 'percentuale_canone', cliente: 'proprietario', causale: 'CRIA Gestione' },
     { codice: 'P2', tipo: 'percentuale_canone', cliente: 'proprietario', causale: null },
+    { codice: 'P3', incluso: true, tipo: 'incluso', cliente: 'proprietario', causale: null },
     { codice: 'P5', tipo: 'abbonamento_annuo', cliente: 'proprietario', causale: 'CRIA Segnalazione' },
     { codice: 'P4', tipo: 'una_tantum', cliente: 'chiunque', causale: 'CRIA Verifica Inquilino' },
     { codice: 'P7', tipo: 'abbonamento_mensile', cliente: 'inquilino', causale: 'CRIA Autocandidatura' },
@@ -107,6 +110,7 @@ const PARTENZA = [
         prezzoAnnuo: c.prezzoAnnuo ?? null,
         prezzoMensile: c.prezzoMensile ?? null,
         prezzo: c.prezzo ?? null,
+        mesiSuRifiuto: c.mesiSuRifiuto ?? null,
         garanzia: Boolean(c.garanzia),
         franchigiaMesi: c.franchigiaMesi ?? null,
         incassa: c.incassa || null,
@@ -203,7 +207,7 @@ export const useProdotti = ({ admin = false } = {}) => {
             nonAttivi: tutti.filter(p => !p.attivo),
             // Quelli che il proprietario sceglie all'inizio dell'iscrizione e
             // paga dopo la verifica di CRIA.
-            inVenditaAiProprietari: tutti.filter(p => p.attivo && p.cliente === 'proprietario' && !p.quota),
+            inVenditaAiProprietari: tutti.filter(p => p.attivo && p.cliente === 'proprietario' && !p.quota && !p.incluso),
             registro: s.registro || [],
             trova: (codice) => tutti.find(p => p.codice === codice) || null,
         };
@@ -222,6 +226,7 @@ export const prezzoInBreve = (p) => {
             return p.quotaAppAnnua ? `${perc(p.percentuale)} del canone + ${euro(p.quotaAppAnnua)}/anno` : `${perc(p.percentuale)} del canone, app inclusa`;
         case 'abbonamento_annuo': return `${euro(p.prezzoAnnuo)}/anno`;
         case 'abbonamento_mensile': return p.prezzoMensile == null ? 'Prezzo da decidere' : `${euro(p.prezzoMensile)} al mese`;
+        case 'incluso': return p.mesiSuRifiuto == null ? 'Mesi da decidere' : `${p.mesiSuRifiuto} mesi di segnalazione`;
         default: return p.codice === 'P4' ? `${euro(p.prezzo)} a interrogazione` : euro(p.prezzo);
     }
 };
@@ -263,6 +268,7 @@ const numero = (campo, grezzo) => {
     if (!/^\d{1,5}([.,]\d{1,2})?$/.test(testo)) return { errore: 'Un numero, al massimo con due decimali' };
     const n = Number(testo.replace(',', '.'));
     if (campo.tipo === 'percentuale' && (n <= 0 || n > 100)) return { errore: 'Fra 0 e 100' };
+    if (campo.tipo === 'intero' && (!Number.isInteger(n) || n > 60)) return { errore: 'Un numero intero di mesi, fino a 60' };
     if (n <= 0) return campo.facoltativo ? { valore: null } : { errore: 'Più di zero' };
     return { valore: n };
 };
@@ -294,7 +300,7 @@ export const leggiModulo = (m) => {
         nome: prendi('nome', testo(m.nome, { massimo: 60, obbligatorio: true })),
         variante: prendi('variante', testo(m.variante, { massimo: 40 })) || '',
         sintesi: prendi('sintesi', testo(m.sintesi, { massimo: 240, obbligatorio: true })),
-        percentuale: null, quotaAppAnnua: null, prezzoAnnuo: null, prezzoMensile: null, prezzo: null,
+        percentuale: null, quotaAppAnnua: null, prezzoAnnuo: null, prezzoMensile: null, prezzo: null, mesiSuRifiuto: null,
     };
     (CAMPI_PREZZO[m.tipo] || []).forEach(c => { prodotto[c.chiave] = prendi(c.chiave, numero(c, m[c.chiave])); });
 
@@ -322,11 +328,11 @@ export const leggiModulo = (m) => {
     if (bicCompatto && !BIC.test(bicCompatto)) errori.bic = 'Il BIC ha 8 o 11 caratteri: 6 lettere e poi lettere o cifre';
 
     prodotto.bonifico = {
-        intestatario: prendi('intestatario', testo(m.intestatario, { massimo: 70, obbligatorio: true })),
+        intestatario: prendi('intestatario', testo(m.intestatario, { massimo: 70, obbligatorio: m.tipo !== 'incluso' })),
         iban,
         banca: prendi('banca', testo(m.banca, { massimo: 60 })) || null,
         bic: bicCompatto || null,
-        causale: prodotto.incassa === 'cria' ? null : prendi('causale', testo(m.causale, { massimo: 60, obbligatorio: true })),
+        causale: prodotto.incassa === 'cria' ? null : prendi('causale', testo(m.causale, { massimo: 60, obbligatorio: m.tipo !== 'incluso' })),
         istruzioni: prendi('istruzioni', testo(m.istruzioni, { massimo: 300 })) || '',
     };
     return { prodotto, errori };
@@ -337,7 +343,7 @@ const inCampo = (v) => (v == null ? '' : String(v).replace('.', ','));
 export const moduloDa = (p) => ({
     tipo: p.tipo, cliente: p.cliente, nome: p.nome || '', variante: p.variante || '', sintesi: p.sintesi || '',
     percentuale: inCampo(p.percentuale), quotaAppAnnua: inCampo(p.quotaAppAnnua), prezzoAnnuo: inCampo(p.prezzoAnnuo),
-    prezzoMensile: inCampo(p.prezzoMensile), prezzo: inCampo(p.prezzo),
+    prezzoMensile: inCampo(p.prezzoMensile), prezzo: inCampo(p.prezzo), mesiSuRifiuto: inCampo(p.mesiSuRifiuto),
     garanzia: p.cliente === 'proprietario' ? (p.garanzia ? 'si' : 'no') : '', incassa: p.incassa || '',
     franchigiaMesi: inCampo(p.franchigiaMesi),
     intestatario: p.bonifico?.intestatario || '', iban: p.bonifico?.iban || '', banca: p.bonifico?.banca || '',
@@ -375,7 +381,7 @@ export const creaProdotto = (prodotto, operatoreId) => {
     return codice;
 };
 
-const CAMPI_MODIFICABILI = ['nome', 'variante', 'sintesi', 'percentuale', 'quotaAppAnnua', 'prezzoAnnuo', 'prezzoMensile', 'prezzo', 'bonifico'];
+const CAMPI_MODIFICABILI = ['nome', 'variante', 'sintesi', 'percentuale', 'quotaAppAnnua', 'prezzoAnnuo', 'prezzoMensile', 'prezzo', 'mesiSuRifiuto', 'bonifico'];
 
 // Due valori uguali anche se le chiavi di un oggetto sono in un altro ordine.
 const inChiaro = (v) => JSON.stringify(v && typeof v === 'object'
@@ -384,7 +390,7 @@ const inChiaro = (v) => JSON.stringify(v && typeof v === 'object'
 
 export const ETICHETTE_CAMPI = {
     nome: 'il nome', variante: 'la variante', sintesi: 'la descrizione', percentuale: 'la commissione', quotaAppAnnua: 'la quota dell’app',
-    prezzoAnnuo: 'il prezzo', prezzoMensile: 'il prezzo', prezzo: 'il prezzo', bonifico: 'gli estremi del bonifico',
+    prezzoAnnuo: 'il prezzo', prezzoMensile: 'il prezzo', prezzo: 'il prezzo', mesiSuRifiuto: 'i mesi di segnalazione', bonifico: 'gli estremi del bonifico',
 };
 
 /** @returns {string[] | null} i campi cambiati; null se non si può */
@@ -438,7 +444,7 @@ export const annullaProgrammato = (codice, dal, operatoreId) => {
 
 // Un prodotto non si cancella: si smette di venderlo. Chi l'ha già comprato lo tiene.
 export const cambiaAttivo = (codice, attivo, operatoreId) => {
-    if (!puoModificare(operatoreId) || codice === CODICE_ISCRIZIONE) return false;
+    if (!puoModificare(operatoreId) || codice === CODICE_ISCRIZIONE || unisci(store.leggi()).find(p => p.codice === codice)?.incluso) return false;
     store.aggiorna(s => ({
         ...s,
         modifiche: { ...(s.modifiche || {}), [codice]: { ...(s.modifiche?.[codice] || {}), attivo } },

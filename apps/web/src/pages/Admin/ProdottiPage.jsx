@@ -47,14 +47,14 @@ const BoxProdotto = ({ p }) => (
                 <p className="text-xl font-bold text-foreground">{prezzoInBreve(p)}</p>
                 <p className="text-sm text-muted-foreground line-clamp-2">{p.sintesi}</p>
 
-                {p.cliente === 'proprietario' && !p.quota && (
+                {p.cliente === 'proprietario' && !p.quota && !p.incluso && (
                     <div className="flex flex-wrap gap-1.5">
                         <Pillola>{p.garanzia ? 'Con garanzia' : 'Senza garanzia'}</Pillola>
                         <Pillola>{p.incassa === 'cria' ? 'Il canone lo incassa CRIA' : 'Il canone lo incassa il proprietario'}</Pillola>
                     </div>
                 )}
 
-                <div className="mt-auto border-t border-border pt-3 text-xs">
+                {!p.incluso && <div className="mt-auto border-t border-border pt-3 text-xs">
                     {bonificoPronto(p) ? (
                         <p className="flex items-start gap-2 text-muted-foreground">
                             <Landmark className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
@@ -70,7 +70,7 @@ const BoxProdotto = ({ p }) => (
                             Manca l’IBAN: il cliente non può pagare con bonifico
                         </p>
                     )}
-                </div>
+                </div>}
             </CardContent>
         </Card>
     </Link>
