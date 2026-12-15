@@ -123,5 +123,14 @@ export const creaDocumentoSito = (chiave, iniziale) => {
         return () => window.removeEventListener(evento, fn);
     };
 
-    return { leggi, scrivi, aggiorna, ripristina, useStore, segui };
+    // Cambia solo la copia che si vede, senza salvare: serve quando il database è già
+    // stato scritto da una funzione sua (es. il modo di firma, che sta al legale).
+    const applicaLocale = (fn) => {
+        stato = fn(stato);
+        scriviCopia(stato);
+        annuncia();
+        return stato;
+    };
+
+    return { leggi, scrivi, aggiorna, ripristina, useStore, segui, applicaLocale };
 };

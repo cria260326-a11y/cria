@@ -360,9 +360,10 @@ const ModuloProdotto = ({ esistente, registro }) => {
                         <CardContent>
                                 <Campo id="firmaContratto" etichetta="Firma del contratto" nota="Come firmano proprietario e inquilino. Oggi è cartacea.">
                                     {permessoFirma.consentito && esistente ? (
-                                        <Scelta id="firmaContratto" opzioni={SCELTE_FIRMA} valore={m.firmaContratto} onScegli={v => {
+                                        <Scelta id="firmaContratto" opzioni={SCELTE_FIRMA} valore={m.firmaContratto} onScegli={async (v) => {
                                             const nuova = m.firmaContratto === v ? '' : v;
-                                            if (impostaFirma(esistente.codice, nuova, operatoreId)) { cambia('firmaContratto', nuova); toast.success('Modo di firma salvato'); }
+                                            if (await impostaFirma(esistente.codice, nuova, operatoreId)) { cambia('firmaContratto', nuova); toast.success('Modo di firma salvato'); }
+                                            else toast.error('Non sono riuscito a salvare il modo di firma: riprova tra poco.');
                                         }} />
                                     ) : (
                                         <div className="space-y-1">
