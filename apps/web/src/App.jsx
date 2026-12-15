@@ -100,6 +100,7 @@ import RiassicurazionePage from '@/pages/Admin/RiassicurazionePage';
 import ScadenzePage from '@/pages/Admin/ScadenzePage';
 import NotifichePage from '@/pages/Admin/NotifichePage';
 import TestiPage from '@/pages/Admin/TestiPage';
+import VisibilitaPage from '@/pages/Admin/VisibilitaPage';
 
 /* ═══════════════════════════════════════════════════════════════════════════
    locatore
@@ -259,6 +260,7 @@ function App() {
                <Route path="/dashboard/admin/scadenze" element={<AdminLayout><ScadenzePage /></AdminLayout>} />
                <Route path="/dashboard/admin/notifiche" element={<AdminLayout><NotifichePage /></AdminLayout>} />
                <Route path="/dashboard/admin/testi" element={<AdminLayout><TestiPage /></AdminLayout>} />
+               <Route path="/dashboard/admin/visibilita" element={<AdminLayout><VisibilitaPage /></AdminLayout>} />
 
                {/* ─── locatore ───────────────────────────────────────────────── */}
                <Route path="/dashboard/locatore" element={<LocatoreLayout><LandlordDashboard /></LocatoreLayout>} />
