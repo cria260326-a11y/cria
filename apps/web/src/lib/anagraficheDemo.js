@@ -66,7 +66,7 @@ const termine = (decorrenza, quale) => {
 // Il ruolo dice che tipo di dati si vedono (§13.5). La direzione legge solo
 // aggregati, il DPO il registro e non i dati; il listino non ha bisogno di nomi.
 // La matrice definitiva arriva con la lista dei ruoli (lotto 6).
-const LIVELLI = { direzione: 'agg', resp_prodotto: 'agg', dpo: 'registro' };
+const LIVELLI = { direzione: 'agg', resp_prodotto: 'agg', marketing: 'agg', dpo: 'registro' };
 export const livelloAnagrafica = (funzione) => LIVELLI[funzione] || 'L';
 
 // ─── Etichette ────────────────────────────────────────────────────────────────

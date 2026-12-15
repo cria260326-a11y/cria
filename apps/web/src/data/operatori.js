@@ -13,69 +13,110 @@
 // ═════════════════════════════════════════════════════════════════════════════
 
 // livello: operatore · responsabile · direzione · controllo
+// I reparti (Flussi della pratica v3, §1). Il commerciale e le agenzie hanno il
+// loro ruolo a parte, non sono una funzione interna.
+export const REPARTI = {
+    prodotti: 'Prodotti',
+    marketing: 'Marketing',
+    clienti: 'Clienti',
+    contabilita: 'Contabilità e finanza',
+    legale: 'Legale',
+    it: 'IT',
+    direzione: 'Direzione',
+};
+
+// Le chiavi interne delle funzioni (responsabile_operativo, istruttoria,
+// gestore_pratica…) sono quelle del database e restano com'erano: qui cambiano
+// i nomi che si leggono. Responsabile operativo = Responsabile Clienti;
+// istruttoria = Gestore pratiche; gestore_pratica = Credit manager.
 export const FUNZIONI = {
     admin: {
-        etichetta: 'Amministratore',
+        etichetta: 'Super admin',
+        reparto: null,
         livello: 'admin',
         cosaFa: 'Ha accesso completo: vede e fa quello che fa ogni funzione, e cambia i dati di tutti',
     },
     responsabile_operativo: {
-        etichetta: 'Responsabile operativo',
+        etichetta: 'Responsabile Clienti',
+        reparto: 'clienti',
         livello: 'responsabile',
         cosaFa: 'Coordina le code, assegna le pratiche, concede le proroghe fuori lista e mette la seconda firma sulle rettifiche',
     },
     istruttoria: {
-        etichetta: 'Istruttoria',
+        etichetta: 'Gestore pratiche',
+        reparto: 'clienti',
         livello: 'operatore',
         cosaFa: 'Verifica i documenti delle pratiche assegnate e delibera, anche dissentendo dalla proposta',
     },
     incassi: {
         etichetta: 'Incassi',
+        reparto: 'contabilita',
         livello: 'operatore',
         cosaFa: 'Segue le segnalazioni del mese e riconcilia i bonifici in arrivo col codice del contratto',
     },
     assistenza: {
         etichetta: 'Assistenza e contestazioni',
+        reparto: 'clienti',
         livello: 'operatore',
         cosaFa: 'Istruisce le contestazioni degli inquilini e risponde alle richieste',
     },
     gestore_pratica: {
-        etichetta: 'Gestore delle morosità',
+        etichetta: 'Credit manager',
+        reparto: 'legale',
         livello: 'operatore',
         cosaFa: 'Contatta l’inquilino moroso, traccia ogni contatto e propone i piani di rientro',
     },
     indennizzi: {
         etichetta: 'Indennizzi',
+        reparto: 'contabilita',
         livello: 'operatore',
         cosaFa: 'Istruisce gli indennizzi dovuti ai proprietari e li dispone',
     },
     tesoreria: {
         etichetta: 'Tesoreria',
+        reparto: 'contabilita',
         livello: 'operatore',
         cosaFa: 'Dispone i bonifici in uscita: canoni girati, indennizzi, provvigioni',
     },
     resp_amministrativo: {
         etichetta: 'Responsabile amministrativa',
+        reparto: 'contabilita',
         livello: 'responsabile',
         cosaFa: 'Autorizza i pagamenti disposti da altri, tiene la contabilità e il rendiconto al riassicuratore',
     },
     resp_legale: {
         etichetta: 'Responsabile legale',
+        reparto: 'legale',
         livello: 'responsabile',
         cosaFa: 'Approva i piani di rientro proposti dai gestori e decide il passaggio al legale',
     },
     resp_prodotto: {
-        etichetta: 'Responsabile prodotto',
+        etichetta: 'Responsabile Prodotti',
+        reparto: 'prodotti',
         livello: 'responsabile',
         cosaFa: 'Tiene il listino e i parametri del ciclo mensile',
     },
+    marketing: {
+        etichetta: 'Marketing',
+        reparto: 'marketing',
+        livello: 'operatore',
+        cosaFa: 'Legge solo dati aggregati e coordina con il reparto Prodotti le campagne pubblicitarie',
+    },
+    it: {
+        etichetta: 'IT',
+        reparto: 'it',
+        livello: 'controllo',
+        cosaFa: 'Vede tutto il software e tutti i dati, con sessioni tracciate. Non modifica le pratiche: segnala dove correggere',
+    },
     direzione: {
         etichetta: 'Direzione',
+        reparto: 'direzione',
         livello: 'direzione',
         cosaFa: 'Legge solo dati aggregati, senza nomi. Il caso singolo lo apre su richiesta, come chiunque',
     },
     dpo: {
         etichetta: 'DPO',
+        reparto: 'legale',
         livello: 'controllo',
         cosaFa: 'Controlla chi accede a cosa: vede il registro degli accessi, non i dati',
     },
@@ -94,6 +135,8 @@ export const OPERATORI = [
     { id: 'laura', nome: 'Laura', cognome: 'Testa', titolo: 'Avv.', email: 'laura.testa@cri-affitti.it', funzione: 'resp_legale', responsabile: 'federica' },
     { id: 'matteo', nome: 'Matteo', cognome: 'Sala', email: 'matteo.sala@cri-affitti.it', funzione: 'resp_prodotto', responsabile: 'federica' },
     { id: 'federica', nome: 'Federica', cognome: 'Villa', email: 'federica.villa@cri-affitti.it', funzione: 'direzione', responsabile: null },
+    { id: 'chiara', nome: 'Chiara', cognome: 'Bellini', email: 'chiara.bellini@cri-affitti.it', funzione: 'marketing', responsabile: 'federica' },
+    { id: 'davide', nome: 'Davide', cognome: 'Riva', email: 'davide.riva@cri-affitti.it', funzione: 'it', responsabile: 'federica' },
     { id: 'tommaso', nome: 'Tommaso', cognome: 'Pellegrini', email: 'tommaso.pellegrini@cri-affitti.it', funzione: 'dpo', responsabile: null },
 ];
 

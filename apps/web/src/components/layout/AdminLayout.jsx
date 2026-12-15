@@ -5,7 +5,7 @@ import {
     MessageSquare, HelpCircle, Package, ShoppingCart, UserCog, Settings, Type, Gauge, ListChecks,
 } from 'lucide-react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
-import { FUNZIONI } from '@/data/operatori';
+import { FUNZIONI, REPARTI } from '@/data/operatori';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 
 // Per funzione operativa (lotto 5): ogni gruppo è il lavoro di una funzione.
@@ -95,7 +95,7 @@ const NAV_GROUPS = [
 // In testata, con che funzione si sta lavorando.
 const FunzioneInTestata = ({ operatore }) => (
     <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-foreground">
-        <Gauge className="w-3.5 h-3.5 text-muted-foreground" /> {FUNZIONI[operatore.funzione]?.etichetta}
+        <Gauge className="w-3.5 h-3.5 text-muted-foreground" /> {REPARTI[FUNZIONI[operatore.funzione]?.reparto] ? `${REPARTI[FUNZIONI[operatore.funzione].reparto]} · ` : ''}{FUNZIONI[operatore.funzione]?.etichetta}
     </span>
 );
 

@@ -287,7 +287,7 @@ const VistaFunzione = ({ operatore, voci }) => {
 // Le code di tutte le funzioni: le vede chi coordina (il responsabile
 // operativo) e l'admin, che ha accesso completo.
 const TutteLeFunzioni = ({ voci, operatore }) => {
-    const funzioni = Object.keys(FUNZIONI).filter(f => !['admin', operatore.funzione, 'direzione', 'dpo'].includes(f));
+    const funzioni = Object.keys(FUNZIONI).filter(f => !['admin', operatore.funzione, 'direzione', 'dpo', 'marketing', 'it'].includes(f));
     return (
         <Sezione titolo="Tutte le funzioni" nota="Le code di ogni funzione, con chi ci lavora. Ogni collega entra con il suo account e vede la sua.">
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -322,7 +322,7 @@ const TutteLeFunzioni = ({ voci, operatore }) => {
 // La direzione legge solo aggregati, senza nomi (§13.5).
 const VistaDirezione = ({ voci }) => {
     const misure = voci.filter(v => v.tipo === 'indicatore');
-    const funzioni = Object.keys(FUNZIONI).filter(f => !['direzione', 'dpo'].includes(f));
+    const funzioni = Object.keys(FUNZIONI).filter(f => !['direzione', 'dpo', 'marketing', 'it'].includes(f));
     return (
         <>
             <Sezione titolo="Gli indicatori che contano" nota="Aggregati, senza nomi. Il caso singolo si apre su richiesta, come per chiunque.">
