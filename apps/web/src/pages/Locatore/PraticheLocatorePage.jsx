@@ -46,7 +46,7 @@ const ElencoPratiche = ({ pratiche }) => {
         <div className="space-y-6">
             <IntestazionePagina
                 titolo="Pratiche"
-                sottotitolo="Gli immobili che stai mettendo su CRIA, dalla quota di iscrizione alla firma"
+                sottotitolo="Gli immobili che stai mettendo su CRIA, dall’istruttoria alla firma"
                 azioni={<Link to="/scegli-prodotto"><Button className="gap-2"><Plus className="w-4 h-4" /> Aggiungi immobile</Button></Link>}
             />
             {pratiche.length === 0 ? (
@@ -117,7 +117,7 @@ const DettaglioPratica = ({ p }) => {
             <IntestazionePagina
                 indietro={{ to: BASE, label: 'Pratiche' }}
                 titolo={p.immobile.indirizzo}
-                sottotitolo={`${p.immobile.cap} ${p.immobile.citta} · pratica aperta il ${fmtData(p.apertaIl)} · quota di iscrizione pagata il ${fmtData(p.quotaPagataIl)}`}
+                sottotitolo={`${p.immobile.cap} ${p.immobile.citta} · pratica aperta il ${fmtData(p.apertaIl)} · istruttoria pagata il ${fmtData(p.quotaPagataIl)}`}
                 badge={<span className={`px-2.5 py-1 rounded-full text-xs font-medium ${COLORE_PRODOTTO[p.prodotto]}`}>{nomeProdotto(p.prodotto)}</span>}
             />
 

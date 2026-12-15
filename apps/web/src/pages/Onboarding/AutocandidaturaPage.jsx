@@ -16,7 +16,7 @@ import NotaMockup from '@/components/NotaMockup';
 import StatusBadge from '@/components/StatusBadge.jsx';
 import FoglioCertificato from '@/components/aree/FoglioCertificato';
 import { useAuth } from '@/contexts/AuthContext.jsx';
-import { PRODOTTI, PARAMETRI, fmtEuro } from '@/data/catalogo';
+import { PRODOTTI, PARAMETRI, fmtEuro, prezzoP7InFrase } from '@/data/catalogo';
 import { FONTE_CERTIFICATO } from '@/data/certificati';
 import { OGGI } from '@/data/datiDemo';
 import { useContratti, contrattiPerVerso } from '@/lib/contrattiFonte';
@@ -51,7 +51,7 @@ import {
 
 const FONT_TITOLI = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400,50;0,9..144,600,50&display=swap';
 
-const P7 = PRODOTTI.CERT;
+const P7 = PRODOTTI.P7;
 const FONTE_DOCUMENTI = FONTE_CERTIFICATO.verificato_su_documentazione;
 const FONTE_CRIA = FONTE_CERTIFICATO.rilevato_cria;
 const INSUFFICIENTE = SEMAFORO.storico_insufficiente.etichetta;
@@ -296,7 +296,7 @@ const Pagamento = ({ persona }) => {
         setInvio(true);
         setTimeout(() => {
             avviaAutocandidatura(persona);
-            toast.success(`Pagamento di ${fmtEuro(P7.prezzo)} ricevuto: ora carica le prove`);
+            toast.success('Autocandidatura aperta: ora carica le prove');
             navigate(PERCORSO_PROVE);
         }, 900);
     };
@@ -305,8 +305,9 @@ const Pagamento = ({ persona }) => {
         <section className="rounded-2xl bg-[#1A2D52] text-white p-6 space-y-4" aria-label="Prezzo e pagamento">
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="space-y-0.5">
-                    <p className="text-sm text-white/70">Da pagare adesso</p>
-                    <p className="text-3xl" style={TITOLO_STILE}>{fmtEuro(P7.prezzo)}</p>
+                    <p className="text-sm text-white/70">Abbonamento mensile</p>
+                    <p className="text-3xl" style={TITOLO_STILE}>{P7.prezzoMensile != null ? `${fmtEuro(P7.prezzoMensile, 2)} al mese` : 'Prezzo in definizione'}</p>
+                    {P7.prezzoMensile == null && <p className="text-xs text-white/60">Il prezzo sarà comunicato: per ora non si paga nulla.</p>}
                     <p className="text-xs text-white/60">
                         Fattura intestata a {nomeVisualizzato(persona)} ·{' '}
                         <Link to="/profilo/fatturazione" className="underline underline-offset-4 hover:text-white">dati di fatturazione</Link>
@@ -314,8 +315,8 @@ const Pagamento = ({ persona }) => {
                 </div>
                 <Button onClick={paga} disabled={invio} className="h-11 gap-2 bg-white text-[#1A2D52] hover:bg-[#F5F5F0]">
                     {invio
-                        ? <><Loader2 className="w-4 h-4 animate-spin" /> Pagamento in corso…</>
-                        : <>Paga {fmtEuro(P7.prezzo)} e carica le prove <ArrowRight className="w-4 h-4" /></>}
+                        ? <><Loader2 className="w-4 h-4 animate-spin" /> Apertura in corso…</>
+                        : <>{P7.prezzoMensile != null ? `Paga ${fmtEuro(P7.prezzoMensile, 2)}` : 'Apri l’autocandidatura'} e carica le prove <ArrowRight className="w-4 h-4" /></>}
                 </Button>
             </div>
             <p className="text-xs text-white/70 flex items-center gap-1.5">
@@ -365,7 +366,7 @@ const SchermataInizio = ({ persona, autocandidatura, haAreaInquilino }) => (
             <div>
                 <p className="text-xs uppercase tracking-[0.16em] text-[#6B6B5E]">Il tuo certificato, senza storico su CRIA</p>
                 <h1 className="text-3xl text-[#1A2D52]" style={TITOLO_STILE}>{P7.nome}</h1>
-                <p className="text-sm text-[#6B6B5E] mt-1">{fmtEuro(P7.prezzo)} · {P7.sintesi}</p>
+                <p className="text-sm text-[#6B6B5E] mt-1">{P7.prezzoMensile != null ? `${fmtEuro(P7.prezzoMensile, 2)} al mese` : 'Prezzo in definizione'} · {P7.sintesi}</p>
             </div>
 
             <section className={`${SCHEDA} space-y-4`} aria-labelledby="titolo-per-chi">
@@ -1241,7 +1242,7 @@ const SchermataProve = ({ persona, autocandidatura: a, haAreaInquilino }) => {
             <div className="space-y-6">
                 <div className="flex items-end justify-between gap-4 flex-wrap">
                     <div>
-                        <p className="text-xs uppercase tracking-[0.16em] text-[#6B6B5E]">{P7.nome} · pagata il {fmtData(a.pagamento.pagataIl)}</p>
+                        <p className="text-xs uppercase tracking-[0.16em] text-[#6B6B5E]">{P7.nome} · avviata il {fmtData(a.pagamento.pagataIl)}</p>
                         <h1 className="text-3xl text-[#1A2D52]" style={TITOLO_STILE}>{titolo}</h1>
                         <p className="text-sm text-[#6B6B5E]">
                             {a.stato === 'prove' && 'Carica i documenti e, se vuoi, chiedi la referenza al precedente proprietario. '}

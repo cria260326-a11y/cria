@@ -18,7 +18,7 @@ import StatusBadge from '@/components/StatusBadge.jsx';
 import NotaMockup from '@/components/NotaMockup';
 import { useDatiInquilino } from '@/hooks/useDatiArea';
 import { OGGI } from '@/data/datiDemo';
-import { PRODOTTI, PARAMETRI, fmtEuro } from '@/data/catalogo';
+import { PRODOTTI, PARAMETRI, fmtEuro, prezzoP7InFrase } from '@/data/catalogo';
 import { MESI_SEMAFORO } from '@/lib/semaforo';
 import { fmtData } from '@/lib/formato';
 import {
@@ -37,7 +37,7 @@ import {
 
 const FONT_TITOLI = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400,50;0,9..144,600,50&display=swap';
 
-const P7 = PRODOTTI.CERT;
+const P7 = PRODOTTI.P7;
 
 const contrattoAttivo = (c) => (!c.inizio || c.inizio <= OGGI) && (!c.fine || c.fine >= OGGI);
 
@@ -285,7 +285,7 @@ const CertificatoInquilinoPage = () => {
                         <div className="text-sm space-y-1">
                             <p className="font-medium text-foreground">Senza un contratto CRIA attivo</p>
                             <p className="text-muted-foreground">
-                                Il certificato passa dall’autocandidatura e costa {fmtEuro(P7.prezzo)}. {P7.sintesi} <Link to="/certificato/autocandidatura" className="text-primary hover:underline">Inizia l’autocandidatura</Link>.
+                                Il certificato passa dall’autocandidatura e costa {prezzoP7InFrase()}. {P7.sintesi} <Link to="/certificato/autocandidatura" className="text-primary hover:underline">Inizia l’autocandidatura</Link>.
                             </p>
                         </div>
                     </div>

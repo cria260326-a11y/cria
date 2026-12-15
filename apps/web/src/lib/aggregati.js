@@ -177,7 +177,7 @@ export const elencoVendite = ({ pratiche = [], verifiche = [], autocandidature =
         };
         out.push({
             ...base, id: `quota-${p.id}`, tipo: 'quota', data: p.quotaPagataIl || p.apertaIl, prodotto: null, perProdotto: p.prodotto,
-            valore: PARAMETRI.quotaIscrizione, incassato: PARAMETRI.quotaIscrizione, stato: 'pagata', conta: true,
+            valore: PRODOTTI.P0.prezzo, incassato: PRODOTTI.P0.prezzo, stato: 'pagata', conta: true,
         });
         const prezzo = calcolaPrezzo(p.prodotto, p.canone);
         if (p.pagamento?.pagataIl) {
@@ -205,9 +205,9 @@ export const elencoVendite = ({ pratiche = [], verifiche = [], autocandidature =
 
     autocandidature.filter(a => a.pagamento?.pagataIl).forEach(a => {
         out.push({
-            id: `auto-${a.id}`, tipo: 'autocandidatura', data: a.pagamento.pagataIl, prodotto: 'CERT',
+            id: `auto-${a.id}`, tipo: 'autocandidatura', data: a.pagamento.pagataIl, prodotto: 'P7',
             clienteId: a.personaId, cliente: nomePersona(a.personaId), immobile: null,
-            valore: a.pagamento.importo, incassato: a.pagamento.importo, stato: `auto_${a.stato}`, conta: true,
+            valore: a.pagamento.importo ?? 0, incassato: a.pagamento.importo ?? 0, stato: `auto_${a.stato}`, conta: true,
         });
     });
 
@@ -243,7 +243,7 @@ export const unaTantum = (vendite, dal) => {
     return {
         quota: riga(v => v.tipo === 'quota'),
         P4: riga(v => v.tipo === 'verifica'),
-        CERT: riga(v => v.tipo === 'autocandidatura'),
+        P7: riga(v => v.tipo === 'autocandidatura'),
     };
 };
 
@@ -283,9 +283,9 @@ export const VOCI_RICAVO = [
     { chiave: 'commissione-P2', prodotto: 'P2', etichetta: 'Commissioni sui canoni', nota: 'trattenute sul canone che CRIA incassa' },
     { chiave: 'app', prodotti: ['P1'], etichetta: 'Quota annuale dell’app', nota: 'un dodicesimo al mese' },
     { chiave: 'P5', prodotto: 'P5', etichetta: 'Quota annuale', nota: 'un dodicesimo al mese' },
-    { chiave: 'quota', etichetta: 'Quote di iscrizione', nota: 'una per pratica, all’avvio' },
+    { chiave: 'quota', etichetta: 'Istruttorie (P0)', nota: 'una per pratica, all’avvio' },
     { chiave: 'P4', prodotto: 'P4', etichetta: 'Interrogazioni', nota: 'nel mese della richiesta' },
-    { chiave: 'CERT', prodotto: 'CERT', etichetta: 'Autocandidature', nota: 'nel mese del pagamento' },
+    { chiave: 'P7', prodotto: 'P7', etichetta: 'Autocandidature (P7)', nota: 'nel mese dell’avvio' },
 ];
 
 const attiviNelMese = (mese, pratiche) => portafoglio(pratiche).filter(v => (v.origine === 'contratto'
@@ -306,9 +306,9 @@ export const ricaviDelMese = (mese, { pratiche = [], verifiche = [], autocandida
         if (p.quotaAppAnnua) aggiungi('app', p.quotaAppAnnua / 12);
         if (p.prezzoAnnuo != null) aggiungi('P5', p.prezzoAnnuo / 12);
     });
-    pratiche.filter(p => nel(mese)(p.quotaPagataIl)).forEach(() => aggiungi('quota', PARAMETRI.quotaIscrizione));
+    pratiche.filter(p => nel(mese)(p.quotaPagataIl)).forEach(() => aggiungi('quota', PRODOTTI.P0.prezzo));
     verifiche.filter(v => nel(mese)(v.richiestaIl)).forEach(() => aggiungi('P4', PRODOTTI.P4.prezzo));
-    autocandidature.filter(a => nel(mese)(a.pagamento?.pagataIl)).forEach(a => aggiungi('CERT', a.pagamento.importo));
+    autocandidature.filter(a => nel(mese)(a.pagamento?.pagataIl)).forEach(a => aggiungi('P7', a.pagamento.importo ?? 0));
 
     const voci = VOCI_RICAVO.map(v => ({ ...v, n: conti[v.chiave].n, importo: arrotonda(conti[v.chiave].importo) }));
     return { voci, totale: somma(voci, 'importo') };

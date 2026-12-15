@@ -374,7 +374,7 @@ const SchedaProdottoPage = () => {
                     indietro={{ to: PERCORSO_PRODOTTI, label: 'Prodotti' }}
                     titolo={titolo}
                     sottotitolo={esistente
-                        ? `${esistente.quota ? 'Quota' : `Codice ${esistente.codice}`} · ${esistente.attivo ? 'in vendita' : 'non più in vendita'}`
+                        ? `Codice ${esistente.codice} · ${esistente.attivo ? 'in vendita' : 'non più in vendita'}`
                         : 'Scegli il tipo, a chi si vende e il prezzo, poi dove il cliente fa il bonifico.'}
                 />
                 {codice && !esistente ? (

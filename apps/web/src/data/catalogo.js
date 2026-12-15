@@ -12,7 +12,7 @@ export const PRODOTTI = {
         codice: 'P0',
         nome: 'Istruttoria',
         perChi: 'proprietario',
-        prezzo: null,           // da stabilire: si imposta dalla scheda prodotto
+        prezzo: 47,             // provvisorio: si cambia dalla scheda prodotto
         scalaDalProdotto: true,
         sintesi: 'Si paga sempre. Se è accettata, si scala dal prodotto che scegli (Gestione finanziaria del proprietario o di CRIA). Se è respinta, il contratto parte con la sola segnalazione.',
     },
@@ -79,13 +79,6 @@ export const PRODOTTI = {
         prezzoMensile: null,
         sintesi: 'Abbonamento: carichi ogni mese la ricevuta dell’affitto e il sistema la legge da solo.',
     },
-    CERT: {
-        codice: 'CERT',
-        nome: 'Certificato di reputazione abitativa',
-        perChi: 'inquilino',
-        prezzo: 47,             // provvisorio, come nel database
-        sintesi: 'Lo chiede e lo paga l’inquilino. Attesta un periodo, vale 6 mesi e si rigenera con i dati aggiornati.',
-    },
 };
 
 // I prodotti che un proprietario può mettere su un contratto.
@@ -102,9 +95,6 @@ export const PARAMETRI = {
     giorniContestazione: 7,          // l'inquilino può contestare entro 7 giorni
     giorniRispostaContestazione: 5,  // CRIA risponde entro 5 giorni
     mesiValiditaCertificato: 6,
-    // Quota di iscrizione, pagata all'avvio della pratica (flusso 4.2). L'importo è
-    // l'ipotesi del documento di stato §1.1: in piattaforma la decide l'admin.
-    quotaIscrizione: 47,
     // La riassicurazione vale il 42% della commissione (§9.2): è la quota di
     // premio ceduta per i contratti con garanzia. Una fonte sola per garanzia,
     // contabilità e indicatori.
@@ -138,6 +128,12 @@ export const prezzoProdotto = (codice) => {
     return '';
 };
 
+// Il prezzo del P7 dentro una frase («costa …», «({prezzo})»): finché non è deciso dice così.
+export const prezzoP7InFrase = () => {
+    const p = PRODOTTI.P7;
+    return p.prezzoMensile != null ? `${fmtEuro(p.prezzoMensile, 2)} al mese` : 'prezzo in definizione';
+};
+
 export const COLORE_PRODOTTO = {
     P0: 'bg-amber-100 text-amber-800',
     P1: 'bg-blue-100 text-blue-800',
@@ -147,7 +143,6 @@ export const COLORE_PRODOTTO = {
     P5: 'bg-slate-100 text-slate-700',
     P6: 'bg-indigo-100 text-indigo-800',
     P7: 'bg-emerald-100 text-emerald-800',
-    CERT: 'bg-emerald-100 text-emerald-800',
 };
 
 // Il prezzo di un prodotto su un contratto, calcolato dal listino e dal canone

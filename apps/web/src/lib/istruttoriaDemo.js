@@ -357,8 +357,8 @@ const voceAutocandidatura = (a, s, deliberaDi) => {
     return {
         chiave, tipo: 'autocandidatura', id: a.id, raw: a,
         titolo: `Autocandidatura di ${nome}`,
-        sottotitolo: `${PRODOTTI.CERT.nome} · ${primaProva || 'nessun immobile indicato'}`,
-        etichettaTipo: TIPO_ETICHETTA.autocandidatura, prodotto: 'CERT',
+        sottotitolo: `${PRODOTTI.P7.nome} · ${primaProva || 'nessun immobile indicato'}`,
+        etichettaTipo: TIPO_ETICHETTA.autocandidatura, prodotto: 'P7',
         clienteId: a.personaId, cliente: nome, candidato: nome,
         provincia: provinciaDaTesto(primaProva),
         acquisitoDa: ACQUISIZIONI[a.personaId]?.operatoreId || null, acquisizione: ACQUISIZIONI[a.personaId] || null,

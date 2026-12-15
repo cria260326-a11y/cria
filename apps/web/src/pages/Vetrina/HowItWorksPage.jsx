@@ -13,8 +13,7 @@ import VetrinaFooter from '@/components/VetrinaFooter';
 import Ricco, { semplice } from '@/components/testi/Ricco';
 import { useT } from '@/lib/testi';
 import {
-  PRODOTTI, PRODOTTI_PROPRIETARIO, PARAMETRI, nomeProdotto, prezzoProdotto, fmtEuro
-} from '@/data/catalogo';
+  PRODOTTI, PRODOTTI_PROPRIETARIO, PARAMETRI, nomeProdotto, prezzoProdotto, fmtEuro, prezzoP7InFrase } from '@/data/catalogo';
 import { SEMAFORO, ORDINE_SEMAFORO, ESITI_MESE, esitoMese, analizzaMesi, MESI_SEMAFORO } from '@/lib/semaforo';
 
 // I testi sono in src/testi/catalogo/comeFunziona.js: l'admin li cambia da Admin → Testi.
@@ -1039,7 +1038,7 @@ const CTAFinale = () => {
     {
       chi: t('comeFunziona.chiusura.porta3.chi'),
       cosa: t('comeFunziona.chiusura.porta3.titolo'),
-      dettaglio: t('comeFunziona.chiusura.porta3.testo', { prezzo: fmtEuro(PRODOTTI.CERT.prezzo) }),
+      dettaglio: t('comeFunziona.chiusura.porta3.testo', { prezzo: prezzoP7InFrase() }),
       to: '/per-inquilini',
     },
     {

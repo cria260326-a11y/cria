@@ -2,7 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Plus, Search, Clock, ChevronRight, Wallet, ArrowRight, Sparkles, RotateCcw } from 'lucide-react';
+import { Plus, Search, Clock, ChevronRight, Wallet, ArrowRight, RotateCcw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import IntestazionePagina from '@/components/aree/IntestazionePagina';
@@ -20,18 +20,10 @@ import { fmtData } from '@/lib/formato';
 // LE TUE VERIFICHE — E-04 (area cliente, CRIA Verifica)
 // Le richieste della persona, le più recenti prima: candidato con il codice
 // fiscale mascherato, data, stato, esito e credito. Ogni riga apre l'esito
-// (E-05). La chiamata alla Consulenza (P4) resta finché il business non decide
-// su P4.
+// (E-05).
 // ═════════════════════════════════════════════════════════════════════════════
 
 const P3 = PRODOTTI.P4;
-
-// P4 acquistato ma onboarding non ancora avviato → mostra CTA
-const CONSULENZA_ATTIVA = {
-    acquistata: true,
-    dataAcquisto: '2026-04-20',
-    onboardingAvviato: false,
-};
 
 // ─── Una riga dell'elenco ─────────────────────────────────────────────────────
 const Indicatore = ({ v }) => {
@@ -134,34 +126,6 @@ const ClienteDashboard = () => {
                     azioni={nuovaVerifica}
                 />
 
-                {/* ── CTA Consulenza P4: onboarding abilitato ──────────────── */}
-                {CONSULENZA_ATTIVA.acquistata && !CONSULENZA_ATTIVA.onboardingAvviato && (
-                    <Card className="border-[#C97B5C]/40 bg-gradient-to-br from-[#C97B5C]/5 to-transparent">
-                        <CardContent className="pt-6 pb-6">
-                            <div className="flex items-start gap-4 flex-wrap">
-                                <div className="p-3 bg-[#C97B5C]/10 rounded-xl flex-shrink-0">
-                                    <Sparkles className="w-6 h-6 text-[#C97B5C]" />
-                                </div>
-                                <div className="flex-1 min-w-48">
-                                    <h3 className="font-semibold text-foreground mb-1">
-                                        Consulenza attiva — puoi avviare l'onboarding
-                                    </h3>
-                                    <p className="text-sm text-muted-foreground mb-4">
-                                        Hai acquistato la Consulenza CRIA il {fmtData(CONSULENZA_ATTIVA.dataAcquisto)}.
-                                        Ora puoi iniziare l'onboarding per attivare {PRODOTTI.P1.nome} o {PRODOTTI.P2.nome}
-                                        {' '}sui tuoi immobili.
-                                    </p>
-                                    <Button
-                                        className="gap-2 bg-[#1A2D52] hover:bg-[#0F1B33]"
-                                        onClick={() => navigate('/onboarding')}
-                                    >
-                                        Inizia l'onboarding <ArrowRight className="w-4 h-4" />
-                                    </Button>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-                )}
 
                 {/* ── Le verifiche (P3) ────────────────────────────────────── */}
                 <section className="space-y-3" aria-label="Elenco delle verifiche">

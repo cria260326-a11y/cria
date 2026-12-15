@@ -41,7 +41,7 @@ const BoxProdotto = ({ p }) => (
                             {p.quota ? 'Per ogni pratica del proprietario' : `${etichettaTipo(p.tipo)} · per ${perChi(p.cliente)}`}
                         </p>
                     </div>
-                    <span className="flex-shrink-0 rounded-md bg-muted px-2 py-0.5 font-mono text-xs text-foreground">{p.quota ? 'Quota' : p.codice}</span>
+                    <span className="flex-shrink-0 rounded-md bg-muted px-2 py-0.5 font-mono text-xs text-foreground">{p.codice}</span>
                 </div>
 
                 <p className="text-xl font-bold text-foreground">{prezzoInBreve(p)}</p>

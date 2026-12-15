@@ -177,7 +177,7 @@ export const avviaAutocandidatura = (persona, metodo = 'carta') => {
         id: `auto-${persona.id}-${casuale(6)}`,
         personaId: persona.id,
         apertaIl: OGGI,
-        pagamento: { pagataIl: OGGI, importo: PRODOTTI.CERT.prezzo, metodo },
+        pagamento: { pagataIl: OGGI, importo: PRODOTTI.P7.prezzoMensile ?? null, metodo },
         stato: 'prove',
         prove: [],
         referenze: [],

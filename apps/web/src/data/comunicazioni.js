@@ -324,7 +324,7 @@ const emailDellePratiche = (pratiche) => pratiche.flatMap(p => {
         out.push(email(`em-quota-${p.id}`, 'quota_ricevuta', proprietario, {
             il: p.quotaPagataIl,
             oggetto: `Quota di iscrizione ricevuta · ${via}`,
-            testo: `${saluto(proprietario)} abbiamo ricevuto la quota di iscrizione per ${via}. Ora servono i documenti: i tuoi, e quelli del candidato, che li carica dal suo link personale.`,
+            testo: `${saluto(proprietario)} abbiamo ricevuto il pagamento dell’istruttoria per ${via}. Ora servono i documenti: i tuoi, e quelli del candidato, che li carica dal suo link personale.`,
             stato: 'aperta',
             contesto,
         }));

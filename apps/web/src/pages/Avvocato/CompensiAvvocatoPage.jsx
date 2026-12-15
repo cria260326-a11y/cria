@@ -12,14 +12,11 @@ import {
 const COMPENSI = [
     { id: 1, data: '2026-05-02', motivo: 'Chiusura contestazione #1', cliente: 'Marco Bianchi', importo: 150, stato: 'maturato', causale: 'Risoluzione contestazione' },
     { id: 2, data: '2026-05-01', motivo: 'Verifica documenti pratica', cliente: 'Studio Conti', importo: 80, stato: 'maturato', causale: 'Verifica documentale' },
-    { id: 3, data: '2026-05-01', motivo: 'Consulenza pratica', cliente: 'Sara Conti', importo: 120, stato: 'maturato', causale: 'Consulenza' },
     { id: 4, data: '2026-04-28', motivo: 'Chiusura contestazione', cliente: 'Sofia Martini', importo: 150, stato: 'pagato', causale: 'Risoluzione contestazione', dataPagamento: '2026-04-30' },
     { id: 5, data: '2026-04-25', motivo: 'Verifica documenti onboarding', cliente: 'Luca Romano', importo: 80, stato: 'pagato', causale: 'Verifica documentale', dataPagamento: '2026-04-30' },
     { id: 6, data: '2026-04-20', motivo: 'Chiusura contestazione', cliente: 'Elena Greco', importo: 150, stato: 'pagato', causale: 'Risoluzione contestazione', dataPagamento: '2026-04-30' },
-    { id: 7, data: '2026-04-15', motivo: 'Consulenza contrattuale', cliente: 'Marco Bianchi', importo: 200, stato: 'pagato', causale: 'Consulenza', dataPagamento: '2026-04-30' },
     { id: 8, data: '2026-04-10', motivo: 'Verifica documenti contestazione', cliente: 'Marco Esposito', importo: 80, stato: 'pagato', causale: 'Verifica documentale', dataPagamento: '2026-04-30' },
     { id: 9, data: '2026-03-28', motivo: 'Chiusura contestazione', cliente: 'Luca Romano', importo: 150, stato: 'pagato', causale: 'Risoluzione contestazione', dataPagamento: '2026-03-31' },
-    { id: 10, data: '2026-03-15', motivo: 'Consulenza pratica', cliente: 'Sara Conti', importo: 120, stato: 'pagato', causale: 'Consulenza', dataPagamento: '2026-03-31' },
 ];
 
 const fmtEur = (n) => `€ ${n.toLocaleString('it-IT')}`;

@@ -11,7 +11,6 @@ import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 const ALTRI_COLORI = {
     P4: 'bg-amber-100 text-amber-800',
     P6: 'bg-teal-100 text-teal-800',
-    CERT: 'bg-emerald-100 text-emerald-800',
 };
 
 export const ChipProdotto = ({ codice, conNome = false }) => (
