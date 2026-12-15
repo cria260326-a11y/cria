@@ -151,7 +151,7 @@ export default {
         { chiave: 'comeFunziona.seNonPaga.senzaCopertura.nota', sezione: '05 · Se il canone non arriva', etichetta: 'Riquadro in fondo · nota (il prodotto senza garanzia)', testo: '**{nomeProdotto}** non ha garanzia: nessun indennizzo. Il mancato pagamento vale per il semaforo dell’inquilino.' },
 
         { chiave: 'comeFunziona.prodotti.occhiello', sezione: '06 · I prodotti a confronto', etichetta: 'Occhiello', testo: 'Per il proprietario' },
-        { chiave: 'comeFunziona.prodotti.titolo', sezione: '06 · I prodotti a confronto', etichetta: 'Titolo', testo: 'Quattro prodotti *a confronto.*' },
+        { chiave: 'comeFunziona.prodotti.titolo', sezione: '06 · I prodotti a confronto', etichetta: 'Titolo', testo: 'Tre prodotti *a confronto.*' },
         { chiave: 'comeFunziona.prodotti.intro', sezione: '06 · I prodotti a confronto', etichetta: 'Testo sotto il titolo', testo: 'Il prodotto sta sul contratto: con più immobili puoi usarne di diversi. Il prezzo viene dal listino e dal canone che dichiari, senza preventivo.', lungo: true },
         { chiave: 'comeFunziona.prodotti.tabella.prodotto', sezione: '06 · I prodotti a confronto', etichetta: 'Tabella · intestazione della prima colonna (nomi e prezzi vengono dal listino)', testo: 'Prodotto' },
         { chiave: 'comeFunziona.prodotti.tabella.prezzo', sezione: '06 · I prodotti a confronto', etichetta: 'Tabella · riga «Prezzo»', testo: 'Prezzo' },
@@ -176,7 +176,7 @@ export default {
         { chiave: 'comeFunziona.chiusura.titolo', sezione: 'Chiusura', etichetta: 'Titolo', testo: 'Quattro porte, *un solo semaforo.*' },
         { chiave: 'comeFunziona.chiusura.porta1.chi', sezione: 'Chiusura', etichetta: 'Porta 1 · per chi', testo: 'Proprietario' },
         { chiave: 'comeFunziona.chiusura.porta1.titolo', sezione: 'Chiusura', etichetta: 'Porta 1 · titolo', testo: 'Vuoi coprirti su un contratto' },
-        { chiave: 'comeFunziona.chiusura.porta1.testo', sezione: 'Chiusura', etichetta: 'Porta 1 · testo', testo: 'Gestione, Completo o Segnalazione, dal listino.' },
+        { chiave: 'comeFunziona.chiusura.porta1.testo', sezione: 'Chiusura', etichetta: 'Porta 1 · testo', testo: 'Gestione finanziaria del proprietario, Gestione finanziaria di CRIA o Segnalazione diretta, dal listino.' },
         { chiave: 'comeFunziona.chiusura.porta2.chi', sezione: 'Chiusura', etichetta: 'Porta 2 · per chi', testo: 'Proprietario' },
         { chiave: 'comeFunziona.chiusura.porta2.titolo', sezione: 'Chiusura', etichetta: 'Porta 2 · titolo', testo: 'Stai valutando un candidato' },
         { chiave: 'comeFunziona.chiusura.porta2.testo', sezione: 'Chiusura', etichetta: 'Porta 2 · testo', testo: '{nomeProdotto} · {prezzo}. Risultato entro {ore} ore, in piattaforma.' },

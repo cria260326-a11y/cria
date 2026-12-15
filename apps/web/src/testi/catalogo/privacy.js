@@ -11,10 +11,10 @@ export default {
 
         { chiave: 'privacy.hero.occhiello', sezione: 'In alto', etichetta: 'Occhiello', testo: '● Documenti legali' },
         { chiave: 'privacy.hero.titolo', sezione: 'In alto', etichetta: 'Titolo', testo: 'Privacy Policy' },
-        { chiave: 'privacy.hero.sottotitolo', sezione: 'In alto', etichetta: 'Sottotitolo', testo: 'Ultimo aggiornamento: maggio 2026 · Informativa ai sensi del Regolamento (UE) 2016/679 (GDPR)' },
+        { chiave: 'privacy.hero.sottotitolo', sezione: 'In alto', etichetta: 'Sottotitolo', testo: 'Ultimo aggiornamento: dicembre 2026 · Informativa ai sensi del Regolamento (UE) 2016/679 (GDPR)' },
 
         { chiave: 'privacy.paragrafo1.titolo', sezione: 'Paragrafo 1', etichetta: 'Titolo', testo: '1. Titolare del trattamento' },
-        { chiave: 'privacy.paragrafo1.testo', sezione: 'Paragrafo 1', etichetta: 'Testo', testo: `Il titolare del trattamento dei dati personali è CRIA S.r.l. (di seguito "CRIA"), con sede legale in [indirizzo da inserire], P.IVA [da inserire], contattabile all'indirizzo email privacy@cri-affitti.it.`, lungo: true },
+        { chiave: 'privacy.paragrafo1.testo', sezione: 'Paragrafo 1', etichetta: 'Testo', testo: `Il titolare del trattamento dei dati personali è Mosaico Experiences SA (di seguito "CRIA" per il servizio), con sede a Lugano (Svizzera), contattabile all'indirizzo email privacy@cri-affitti.it.`, lungo: true },
 
         { chiave: 'privacy.paragrafo2.titolo', sezione: 'Paragrafo 2', etichetta: 'Titolo', testo: '2. Dati raccolti' },
         { chiave: 'privacy.paragrafo2.testo', sezione: 'Paragrafo 2', etichetta: 'Testo', testo: `CRIA raccoglie i seguenti dati: dati anagrafici e di contatto forniti in fase di registrazione (nome, cognome, email, telefono); dati fiscali e documentali forniti durante l'onboarding (codice fiscale, documenti d'identità, dati catastali degli immobili, contratti di locazione); dati sui pagamenti dei canoni di locazione e relative segnalazioni; dati tecnici di navigazione (indirizzo IP, log di accesso).`, lungo: true },
@@ -26,7 +26,7 @@ export default {
         { chiave: 'privacy.paragrafo4.testo', sezione: 'Paragrafo 4', etichetta: 'Testo', testo: `Il trattamento si fonda su: esecuzione del contratto (art. 6.1.b GDPR) per l'erogazione dei servizi; obbligo legale (art. 6.1.c GDPR) per gli adempimenti fiscali; legittimo interesse (art. 6.1.f GDPR) per la sicurezza della piattaforma; consenso (art. 6.1.a GDPR) per le attività di marketing. Per il servizio di verifica inquilino, la base giuridica e le modalità sono descritte nella sezione dedicata.`, lungo: true },
 
         { chiave: 'privacy.paragrafo5.titolo', sezione: 'Paragrafo 5', etichetta: 'Titolo', testo: '5. Verifica informazioni inquilino' },
-        { chiave: 'privacy.paragrafo5.testo', sezione: 'Paragrafo 5', etichetta: 'Testo', testo: `Il servizio CRIA Verifica fornisce informazioni sulla regolarità dei pagamenti di un soggetto esclusivamente se presenti nella banca dati CRIA e alimentate dalle segnalazioni degli utenti della piattaforma. La risposta può essere anche negativa ("non abbiamo informazioni in merito"). Il soggetto verificato ha diritto di accesso, rettifica e opposizione secondo gli artt. 15-21 GDPR.`, lungo: true },
+        { chiave: 'privacy.paragrafo5.testo', sezione: 'Paragrafo 5', etichetta: 'Testo', testo: `L'Interrogazione del database fornisce informazioni sulla regolarità dei pagamenti di un soggetto esclusivamente se presenti nella banca dati CRIA e alimentate dalle segnalazioni degli utenti della piattaforma. La risposta può essere anche negativa ("non abbiamo informazioni in merito"). Il soggetto verificato ha diritto di accesso, rettifica e opposizione secondo gli artt. 15-21 GDPR.`, lungo: true },
 
         { chiave: 'privacy.paragrafo6.titolo', sezione: 'Paragrafo 6', etichetta: 'Titolo', testo: '6. Conservazione dei dati' },
         { chiave: 'privacy.paragrafo6.testo', sezione: 'Paragrafo 6', etichetta: 'Testo', testo: `I dati sono conservati per la durata del rapporto contrattuale e, dopo la sua cessazione, per il tempo previsto dalla legge per gli obblighi fiscali e contabili (10 anni). I dati relativi a segnalazioni e contestazioni sono conservati per finalità probatorie per la durata prevista dai termini di prescrizione applicabili.`, lungo: true },

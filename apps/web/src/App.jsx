@@ -21,6 +21,7 @@ import IniziaPagina from '@/pages/Vetrina/IniziaPagina';
 import PrivacyPage from '@/pages/Vetrina/Legali/PrivacyPage';
 import TerminiPage from '@/pages/Vetrina/Legali/TerminiPage';
 import CookiePage from '@/pages/Vetrina/Legali/CookiePage';
+import ChiSiamoPage from '@/pages/Vetrina/ChiSiamoPage';
 
 /* ═══════════════════════════════════════════════════════════════════════════
    ACCESSO — login e registrazione
@@ -194,6 +195,7 @@ function App() {
                <Route path="/privacy" element={<PrivacyPage />} />
                <Route path="/termini" element={<TerminiPage />} />
                <Route path="/cookie" element={<CookiePage />} />
+               <Route path="/chi-siamo" element={<ChiSiamoPage />} />
 
                {/* ─── ACCESSO ─────────────────────────────────────────────────── */}
                <Route path="/login" element={<LoginPage />} />

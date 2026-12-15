@@ -7,7 +7,7 @@ export default {
     ordine: 70,
     testi: [
         { chiave: 'supporto.meta.titolo', sezione: 'Motori di ricerca', etichetta: 'Titolo della scheda del browser', testo: 'Supporto e FAQ — CRIA' },
-        { chiave: 'supporto.meta.descrizione', sezione: 'Motori di ricerca', etichetta: 'Descrizione per i motori di ricerca', testo: 'Le domande frequenti su CRIA: prodotti e prezzi, iscrizione, semaforo, segnalazione mensile, contestazioni, CRIA Verifica e certificato. Per parlare con noi, accedi o registrati.', lungo: true },
+        { chiave: 'supporto.meta.descrizione', sezione: 'Motori di ricerca', etichetta: 'Descrizione per i motori di ricerca', testo: 'Le domande frequenti su CRIA: prodotti e prezzi, iscrizione, semaforo, segnalazione mensile, contestazioni, interrogazione del database e certificato. Per parlare con noi, accedi o registrati.', lungo: true },
 
         { chiave: 'supporto.hero.occhiello', sezione: 'In alto', etichetta: 'Etichetta sopra il titolo', testo: 'Supporto' },
         { chiave: 'supporto.hero.titolo', sezione: 'In alto', etichetta: 'Titolo', testo: 'Siamo qui *per aiutarti.*' },

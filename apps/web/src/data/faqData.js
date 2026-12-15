@@ -25,7 +25,7 @@ export const CATEGORIE_INIZIALI = [
     { id: 3, nome: 'Per proprietari', ordine: 3, attiva: true },
     { id: 4, nome: 'Il semaforo', ordine: 4, attiva: true },
     { id: 5, nome: 'Contestazioni', ordine: 5, attiva: true },
-    { id: 6, nome: 'CRIA Verifica', ordine: 6, attiva: true },
+    { id: 6, nome: 'Interrogazione del database', ordine: 6, attiva: true },
     { id: 7, nome: 'Per inquilini', ordine: 7, attiva: true },
     { id: 8, nome: 'I tuoi dati', ordine: 8, attiva: true },
 ];

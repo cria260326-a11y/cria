@@ -14,7 +14,7 @@ export const PRODOTTI = {
         perChi: 'proprietario',
         prezzo: null,           // da stabilire: si imposta dalla scheda prodotto
         scalaDalProdotto: true,
-        sintesi: 'Si paga sempre. Accettata: si scala da quanto dovuto per il P1 o il P2. Respinta: diventa P3.',
+        sintesi: 'Si paga sempre. Se è accettata, si scala dal prodotto che scegli (Gestione finanziaria del proprietario o di CRIA). Se è respinta, il contratto parte con la sola segnalazione.',
     },
     P1: {
         codice: 'P1',

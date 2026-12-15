@@ -32,6 +32,7 @@ const useColonne = () => {
             link: [
                 { id: 'comeFunziona', l: t('comune.piede.risorse.comeFunziona'), to: '/come-funziona' },
                 { id: 'verificaCertificato', l: t('comune.piede.risorse.verificaCertificato'), to: '/verifica-certificato' },
+                { id: 'chiSiamo', l: t('comune.piede.risorse.chiSiamo'), to: '/chi-siamo' },
                 { id: 'supporto', l: t('comune.piede.risorse.supporto'), to: '/supporto' },
                 { id: 'inizia', l: t('comune.piede.risorse.inizia'), to: '/inizia' },
             ],
