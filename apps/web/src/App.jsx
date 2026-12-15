@@ -75,6 +75,7 @@ import CreaUtentePage from '@/pages/Admin/CreaUtentePage';
 import ContrattiPage from '@/pages/Admin/ContrattiPage';
 import SchedaImmobilePage from '@/pages/Admin/SchedaImmobilePage';
 import SegnalazioniPage from '@/pages/Admin/SegnalazioniPage';
+import CicloMesePage from '@/pages/Admin/CicloMesePage';
 import PagamentiPage from '@/pages/Admin/PagamentiPage';
 import BonificiPage from '@/pages/Admin/BonificiPage';
 import CollaboratoriPage from '@/pages/Admin/CollaboratoriPage';
@@ -232,6 +233,7 @@ function App() {
                <Route path="/dashboard/admin/clienti/:id" element={<AdminLayout><SchedaClientePage /></AdminLayout>} />
                <Route path="/dashboard/admin/contratti" element={<AdminLayout><ContrattiPage /></AdminLayout>} />
                <Route path="/dashboard/admin/immobili/:id" element={<AdminLayout><SchedaImmobilePage /></AdminLayout>} />
+               <Route path="/dashboard/admin/ciclo" element={<AdminLayout><CicloMesePage /></AdminLayout>} />
                <Route path="/dashboard/admin/segnalazioni" element={<AdminLayout><SegnalazioniPage /></AdminLayout>} />
                <Route path="/dashboard/admin/contestazioni" element={<AdminLayout><ContestazionePageAdmin /></AdminLayout>} />
                <Route path="/dashboard/admin/contestazioni/:id" element={<AdminLayout><ContestazionePageAdmin /></AdminLayout>} />

@@ -2,7 +2,7 @@ import React from 'react';
 import {
     LayoutDashboard, CalendarClock, Users, GitMerge, Home, ClipboardList, Bell, Scale, CreditCard,
     ArrowLeftRight, ShieldAlert, HandCoins, Umbrella, Banknote, Percent, Calculator, Mail, Smartphone,
-    MessageSquare, HelpCircle, Package, ShoppingCart, UserCog, Settings, Type, Gauge, ListChecks, ShieldCheck,
+    MessageSquare, HelpCircle, Package, ShoppingCart, UserCog, Settings, Type, Gauge, ListChecks, ShieldCheck, Workflow,
 } from 'lucide-react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { FUNZIONI, REPARTI } from '@/data/operatori';
@@ -39,6 +39,7 @@ const NAV_GROUPS = [
     {
         label: 'Ciclo mensile',
         items: [
+            { label: 'Il ciclo del mese', path: '/dashboard/admin/ciclo', icon: Workflow },
             { label: 'Segnalazioni', path: '/dashboard/admin/segnalazioni', icon: Bell },
             { label: 'Contestazioni', path: '/dashboard/admin/contestazioni', icon: Scale },
             { label: 'Pagamenti', path: '/dashboard/admin/pagamenti', icon: CreditCard },
