@@ -148,6 +148,7 @@ import AssistenzaInquilinoPage from '@/pages/Inquilino/AssistenzaInquilinoPage';
 import AvvocatoLayout from '@/components/layout/AvvocatoLayout';
 import AvvocatoDashboard from '@/pages/Avvocato/AvvocatoDashboard';
 import CodaLavoroPage from '@/pages/Avvocato/CodaLavoroPage';
+import SfrattiPage from '@/pages/Avvocato/SfrattiPage';
 import ClientiAssegnatiPage from '@/pages/Avvocato/ClientiAssegnatiPage';
 import SchedaClienteAvvocatoPage from '@/pages/Avvocato/SchedaClienteAvvocatoPage';
 import ScadenzeAvvocatoPage from '@/pages/Avvocato/ScadenzeAvvocatoPage';
@@ -295,6 +296,7 @@ function App() {
                {/* ─── AVVOCATO ────────────────────────────────────────────────── */}
                <Route path="/dashboard/avvocato" element={<AvvocatoLayout><AvvocatoDashboard /></AvvocatoLayout>} />
                <Route path="/dashboard/avvocato/coda" element={<AvvocatoLayout><CodaLavoroPage /></AvvocatoLayout>} />
+               <Route path="/dashboard/avvocato/sfratti" element={<AvvocatoLayout><SfrattiPage /></AvvocatoLayout>} />
                <Route path="/dashboard/avvocato/clienti" element={<AvvocatoLayout><ClientiAssegnatiPage /></AvvocatoLayout>} />
                <Route path="/dashboard/avvocato/clienti/:id" element={<AvvocatoLayout><SchedaClienteAvvocatoPage /></AvvocatoLayout>} />
                <Route path="/dashboard/avvocato/scadenze" element={<AvvocatoLayout><ScadenzeAvvocatoPage /></AvvocatoLayout>} />

@@ -12,7 +12,7 @@ import {
 import { PARAMETRI, PRODOTTI, nomeProdotto } from '@/data/catalogo';
 import { FUNZIONI, nomeOperatore, operatoriConFunzione, trovaOperatore } from '@/data/operatori';
 import {
-    AVVOCATO_CONVENZIONATO, CANONI_GIRATI, CONTI_ACCREDITO, ESITI_CONTATTO, GIORNI_TOLLERANZA_RATA, INDENNIZZI,
+    AVVOCATO_CONVENZIONATO, CANONI_GIRATI, CONTI_ACCREDITO, ESITI_CONTATTO, ESITI_SFRATTO, TAPPE_SFRATTO, GIORNI_TOLLERANZA_RATA, INDENNIZZI,
     PRATICHE_BACKOFFICE, PRIMO_TRIMESTRE, PROVVIGIONI_DA_PAGARE, QUOTA_RIASSICURAZIONE, RENDICONTI_INVIATI, TERMINI,
 } from '@/data/garanzia';
 import { AZIONI, verificaAzione } from '@/lib/separazione';
@@ -46,6 +46,7 @@ const vuoto = () => ({
     contatti: [],
     note: [],
     legale: {},            // { [praticaId]: [richieste, l'ultima è quella corrente] }
+    sfratti: {},           // { [praticaId]: { tappe: [{ tappa, il, nota, da }], esito, chiusoIl, nota } }
     assegnazione: { modo: 'meno_pratiche', gestore: null },  // come si sceglie il credit manager
     richieste: [],         // domande dell'operatore al credit manager, con la risposta libera
     rendiconti: {},        // { [trimestre]: { inviatoIl, inviatoDa } }
@@ -320,8 +321,9 @@ const componiPratica = (base, s) => {
         praticaId: p.id, il: r.pagataIl, importo: r.importo, fonte: 'rata', pianoId: pi.id, n: r.n,
     })));
 
-    let chiusaIl = p.chiusaIl || null;
-    let esito = p.esito || null;
+    const sfratto = s.sfratti?.[p.id] || null;
+    let chiusaIl = p.chiusaIl || sfratto?.chiusoIl || null;
+    let esito = p.esito || (sfratto?.esito ? `sfratto_${sfratto.esito}` : null);
     if (!chiusaIl && pianoAttivo?.stato === 'completato') {
         chiusaIl = pianoAttivo.completatoIl;
         esito = 'rientrata';
@@ -338,7 +340,7 @@ const componiPratica = (base, s) => {
         copertura: mesiDati[0]?.copertura || null,
         contatti, primoContatto, note, piani, pianoAttivo, pianoProposto, recuperi,
         recuperato: somma(recuperi, r => r.importo),
-        legale, richiesteLegale, chiusaIl, esito, stato,
+        legale, richiesteLegale, sfratto, chiusaIl, esito, stato,
         giorniAlPrimoContatto: primoContatto ? giorniSolariTra(partenza, primoContatto.il) : null,
     };
     return { ...q, fasi: fasiPratica(q) };
@@ -941,6 +943,40 @@ export const decidiPassaggioLegale = (p, operatoreId, { decisione, nota, motivo 
             avvocatoId: decisione === 'passata' ? AVVOCATO_CONVENZIONATO : null,
         });
         return { ...t, legale: { ...t.legale, [p.id]: richieste } };
+    });
+    return FATTO;
+};
+
+// ─── Lo sfratto, dall'area dell'avvocato ──────────────────────────────────────
+// Lo segue l'avvocato a cui la responsabile legale ha affidato la pratica: inserisce le tappe
+// e, alla fine, l'esito. L'esito chiude la pratica da solo.
+const dellAvvocato = (p, personaId) => {
+    if (p.legale?.decisione !== 'passata' || p.legale.avvocatoId !== personaId) return rifiuto('Questa pratica non è affidata a te.');
+    if (p.chiusaIl) return rifiuto('La pratica è già chiusa.');
+    return null;
+};
+
+export const registraTappaSfratto = (p, personaId, { tappa, il, nota }) => {
+    const no = dellAvvocato(p, personaId);
+    if (no) return no;
+    if (!TAPPE_SFRATTO[tappa]) return rifiuto('Scegli la tappa.');
+    if (!il || il > OGGI) return rifiuto('Scrivi la data della tappa, non nel futuro.');
+    store.aggiorna(s => {
+        const t = { ...vuoto(), ...s };
+        const corrente = t.sfratti[p.id] || { tappe: [] };
+        return { ...t, sfratti: { ...t.sfratti, [p.id]: { ...corrente, tappe: [...corrente.tappe, { tappa, il, nota: nota?.trim() || '', da: personaId }] } } };
+    });
+    return FATTO;
+};
+
+export const chiudiSfratto = (p, personaId, { esito, nota }) => {
+    const no = dellAvvocato(p, personaId);
+    if (no) return no;
+    if (!ESITI_SFRATTO[esito]) return rifiuto('Scegli come è finita.');
+    store.aggiorna(s => {
+        const t = { ...vuoto(), ...s };
+        const corrente = t.sfratti[p.id] || { tappe: [] };
+        return { ...t, sfratti: { ...t.sfratti, [p.id]: { ...corrente, esito, chiusoIl: OGGI, nota: nota?.trim() || '' } } };
     });
     return FATTO;
 };
