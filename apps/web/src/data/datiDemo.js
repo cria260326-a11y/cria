@@ -193,7 +193,7 @@ export const CONTRATTI = [
         attivoDal: '2024-01', primoMese: '2025-10',
         registrazione: { numero: 'TMV24T000187000RB', data: '2024-01-09', ufficio: 'Agenzia delle Entrate · DP II Milano' },
         storicoInquilini: [],
-        spec: [3, 2, 4, 2, 3, 1, 2, 4, 3, 2, 3, 2],
+        spec: [3, 2, 4, 2, 3, 1, 2, 4, 3, 2, 3, { np: 4 }],
     }),
     contratto({
         id: 'c-tortona27',

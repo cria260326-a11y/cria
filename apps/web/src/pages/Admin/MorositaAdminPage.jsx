@@ -16,7 +16,8 @@ import { nomeOperatore } from '@/data/operatori';
 import { COLORE_PRODOTTO, PARAMETRI, fmtEuro, nomeProdotto } from '@/data/catalogo';
 import { TERMINI } from '@/data/garanzia';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
-import { apriPraticaDaContestazione, ilGiorno, ilGiornoDelMese, useGaranzia, vistaGaranzia } from '@/lib/garanziaDemo';
+import AssegnazioneCreditManager from '@/components/admin/garanzia/AssegnazioneCreditManager';
+import { apriPraticaDaContestazione, simulaChiusuraMese, ilGiorno, ilGiornoDelMese, useGaranzia, vistaGaranzia } from '@/lib/garanziaDemo';
 import { COPERTURA } from '@/lib/etichette';
 import { etichettaCalendario, giorniSolariTra } from '@/lib/calendario';
 import { fmtData, nomeMese } from '@/lib/formato';
@@ -117,6 +118,12 @@ const MorositaAdminPage = () => {
         else toast.error(r.motivo);
     };
 
+    const simulaChiusura = () => {
+        const r = simulaChiusuraMese();
+        if (r.ok) toast.success(`Chiusura del mese: ${r.quante} ${r.quante === 1 ? 'pratica aperta' : 'pratiche aperte'} e assegnate`);
+        else toast.error(r.motivo);
+    };
+
     return (
         <>
             <Helmet><title>Pratiche di morosità - CRIA</title></Helmet>
@@ -194,7 +201,12 @@ const MorositaAdminPage = () => {
                     </>
                 )}
 
+                {vista === 'dettaglio' && <AssegnazioneCreditManager />}
+
                 <NotaGaranzia>
+                    <button type="button" className="underline font-medium text-left block mb-1" onClick={simulaChiusura}>
+                        Simula: il sistema chiude il mese (il {PARAMETRI.giornoChiusuraMese + 1}, subito dopo il «non rilevato») e apre da solo le pratiche
+                    </button>
                     {!demoAperta && (
                         <button type="button" className="underline font-medium text-left" onClick={simula}>
                             Simula: CRIA chiude la contestazione di Via Verdi 5 a favore del proprietario, e la pratica di settembre si apre

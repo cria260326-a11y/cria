@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CONTESTAZIONI, OGGI } from '@/data/datiDemo';
 import { MOROSITA } from '@/data/pratiche';
 import { toast } from 'sonner';
@@ -6,9 +6,11 @@ import {
     garanziaDalDatabase, useGaranziaDalDatabase, disponiIndennizzoDb, autorizzaIndennizzoDb,
     eseguiIndennizzoDb, passoRimborsoDb, proponiPianoDb, approvaPianoDb, registraContattoDb, scriviNotaDb,
 } from '@/lib/garanziaFonte';
-import { chiediCreditManagerDb, rispondiCreditManagerDb } from '@/lib/garanziaFonte';
+import {
+    chiediCreditManagerDb, rispondiCreditManagerDb, leggiAssegnazioneDb, impostaAssegnazioneDb, EVENTO_ASSEGNAZIONE,
+} from '@/lib/garanziaFonte';
 import { PARAMETRI, PRODOTTI, nomeProdotto } from '@/data/catalogo';
-import { FUNZIONI, nomeOperatore, trovaOperatore } from '@/data/operatori';
+import { FUNZIONI, nomeOperatore, operatoriConFunzione, trovaOperatore } from '@/data/operatori';
 import {
     AVVOCATO_CONVENZIONATO, CANONI_GIRATI, CONTI_ACCREDITO, ESITI_CONTATTO, GIORNI_TOLLERANZA_RATA, INDENNIZZI,
     PRATICHE_BACKOFFICE, PRIMO_TRIMESTRE, PROVVIGIONI_DA_PAGARE, QUOTA_RIASSICURAZIONE, RENDICONTI_INVIATI, TERMINI,
@@ -44,6 +46,7 @@ const vuoto = () => ({
     contatti: [],
     note: [],
     legale: {},            // { [praticaId]: [richieste, l'ultima è quella corrente] }
+    assegnazione: { modo: 'meno_pratiche', gestore: null },  // come si sceglie il credit manager
     richieste: [],         // domande dell'operatore al credit manager, con la risposta libera
     rendiconti: {},        // { [trimestre]: { inviatoIl, inviatoDa } }
 });
@@ -111,6 +114,7 @@ export const AZIONI_GARANZIA = {
     },
     chiedi_legale: { etichetta: 'Chiedere il passaggio al legale', funzioni: ['gestore_pratica'] },
     chiedi_credit_manager: { etichetta: 'Chiedere un’indicazione al credit manager', funzioni: ['incassi', 'assistenza', 'responsabile_operativo'] },
+    imposta_assegnazione: { etichetta: 'Impostare come si assegna il credit manager', funzioni: ['responsabile_operativo'] },
     rispondi_credit_manager: { etichetta: 'Rispondere a una richiesta dell’operatore', funzioni: ['gestore_pratica'] },
     decidi_legale: { etichetta: 'Decidere il passaggio al legale', funzioni: ['resp_legale'] },
     disponi_bonifico: { etichetta: 'Disporre un bonifico in uscita', funzioni: ['tesoreria'], separata: 'disponi_pagamento' },
@@ -783,6 +787,75 @@ export const proponiPiano = (p, operatoreId, { nRate, primaScadenza, nota }) => 
     return FATTO;
 };
 
+// ─── Come si assegna il credit manager ────────────────────────────────────────
+// Default: chi ha meno pratiche aperte. Il Responsabile Clienti può fissarne uno.
+export const scegliCreditManager = (pratiche, { modo, gestore } = {}) => {
+    const credit = operatoriConFunzione('gestore_pratica').map(o => o.id);
+    if (modo === 'fisso' && credit.includes(gestore)) return gestore;
+    const carico = (id) => pratiche.filter(p => p.gestoreId === id && p.stato !== 'chiusa').length;
+    return [...credit].sort((a, b) => carico(a) - carico(b) || a.localeCompare(b))[0] || null;
+};
+
+export const useAssegnazioneCreditManager = () => {
+    const s = store.useStore();
+    const [db, setDb] = useState(null);
+    const inDb = Boolean(garanziaDalDatabase());
+    useEffect(() => {
+        if (!inDb) return undefined;
+        let vivo = true;
+        const leggi = () => leggiAssegnazioneDb().then(v => { if (vivo) setDb(v); });
+        leggi();
+        window.addEventListener(EVENTO_ASSEGNAZIONE, leggi);
+        return () => { vivo = false; window.removeEventListener(EVENTO_ASSEGNAZIONE, leggi); };
+    }, [inDb]);
+    return (inDb && db) ? db : (s.assegnazione || { modo: 'meno_pratiche', gestore: null });
+};
+
+export const impostaAssegnazione = (operatoreId, modo, gestore) => {
+    const no = controlla('imposta_assegnazione', operatoreId, {});
+    if (no) return no;
+    if (!['meno_pratiche', 'fisso'].includes(modo)) return rifiuto('Scegli come assegnare.');
+    if (modo === 'fisso' && !operatoriConFunzione('gestore_pratica').some(o => o.id === gestore)) return rifiuto('Scegli un credit manager.');
+    if (garanziaDalDatabase()) {
+        anchePerDavvero(impostaAssegnazioneDb(modo, gestore));
+        return FATTO;
+    }
+    store.aggiorna(s => ({ ...vuoto(), ...s, assegnazione: { modo, gestore: modo === 'fisso' ? gestore : null } }));
+    return FATTO;
+};
+
+/**
+ * Solo nei mockup: il sistema chiude il mese. Nel database lo fa da solo il giorno dopo la chiusura,
+ * subito dopo il «non rilevato» (cron cria-apertura-pratiche): apre la pratica per ogni mese non pagato con garanzia e nessuna
+ * contestazione aperta, la assegna al credit manager e, con la copertura attiva, apre l'indennizzo.
+ */
+export const simulaChiusuraMese = () => {
+    const g = componi(store.leggi(), rimborsiDaPratiche(praticheAttuali()));
+    const impost = store.leggi()?.assegnazione || { modo: 'meno_pratiche', gestore: null };
+    const daAprire = g.senzaPratica.filter(x => x.motivo === 'da_aprire');
+    if (!daAprire.length) return rifiuto('Nessun mese da aprire: ogni canone non pagato ha già la sua pratica o è fermo per una regola.');
+    let pratiche = g.pratiche;
+    store.aggiorna(s => {
+        const t = { ...vuoto(), ...s };
+        const nuove = [];
+        const ind = [];
+        daAprire.forEach(x => {
+            const c = x.contratto;
+            const id = `mor-${c.id.replace(/^c-/, '')}-${x.mese.mese}`;
+            const gestoreId = scegliCreditManager(pratiche, impost);
+            nuove.push({ id, contrattoId: c.id, mesi: [x.mese.mese], apertaIl: OGGI, gestoreId, assegnataIl: OGGI, assegnazione: 'automatica', contatti: [], note: [], condivisa: false, eventiCondivisi: [], pianoBase: null });
+            pratiche = [...pratiche, { gestoreId, stato: 'aperta' }];
+            if (x.mese.copertura === 'attiva') ind.push({ id: `ind-${c.id.replace(/^c-/, '')}-${x.mese.mese}`, praticaId: id, contrattoId: c.id, mese: x.mese.mese, importo: c.canone });
+        });
+        return {
+            ...t,
+            pratiche: { ...t.pratiche, nuove: [...t.pratiche.nuove, ...nuove] },
+            indennizzi: { ...t.indennizzi, nuovi: [...t.indennizzi.nuovi, ...ind] },
+        };
+    });
+    return { ok: true, quante: daAprire.length };
+};
+
 export const chiediCreditManager = (p, operatoreId, testo) => {
     const no = controlla('chiedi_credit_manager', operatoreId, {});
     if (no) return no;
@@ -976,7 +1049,7 @@ export const apriPraticaDaContestazione = (contestazioneId) => {
         creata = true;
         const pratica = {
             id, contrattoId: c.id, mesi: [k.mese], apertaIl: OGGI,
-            gestoreId: 'giorgio', assegnataIl: OGGI, assegnazione: 'automatica',
+            gestoreId: scegliCreditManager(componi(store.leggi(), []).pratiche, store.leggi()?.assegnazione), assegnataIl: OGGI, assegnazione: 'automatica',
             contatti: [], note: [], condivisa: false, eventiCondivisi: [], pianoBase: null,
             sospensione: { dal: chiusuraDelMese(k.mese), al: OGGI, contestazioneId: k.id, esito: 'risolta_favore_locatore' },
         };
