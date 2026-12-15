@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -14,6 +14,8 @@ import NotaMockup from '@/components/NotaMockup';
 import AzioneSeparata from '@/components/admin/AzioneSeparata';
 import SegnalaDoppione from '@/components/admin/anagrafica/SegnalaDoppione';
 import ModificaAnagrafica from '@/components/admin/anagrafica/ModificaAnagrafica';
+import ChiPuoVedere from '@/components/admin/anagrafica/ChiPuoVedere';
+import { registraAccesso } from '@/lib/visibilitaFonte';
 import { useModifiche, usePersone, ETICHETTE_CAMPI } from '@/lib/personeFonte';
 import { Chip, Voce, VistaRistretta } from '@/components/admin/anagrafica/ElementiScheda';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
@@ -712,6 +714,9 @@ const SchedaClientePage = () => {
     const [segnala, setSegnala] = useState(false);
     const s = modello.trova(id);
     const indietro = { to: PERCORSI.soggetti, label: 'Soggetti e utenti' };
+    const idDb = s?.personaDb;
+    // Aprire una scheda lascia una riga nel registro delle letture (la legge il DPO).
+    useEffect(() => { if (idDb && livello === 'L') registraAccesso('persona', idDb); }, [idDb, livello]);
 
     if (livello !== 'L') {
         return (
@@ -784,6 +789,7 @@ const SchedaClientePage = () => {
                     </div>
                     <div className="space-y-6">
                         <Anagrafica key={s.id} s={s} puoModificare={operatore?.funzione === 'admin' && Boolean(s.personaDb) && !s.archiviato} />
+                        {['admin', 'dpo', 'responsabile_operativo'].includes(operatore?.funzione) && <ChiPuoVedere personaId={idDb} />}
                         <Account s={s} />
                         <Documenti s={s} puoVerificare={['admin', 'istruttoria', 'responsabile_operativo'].includes(operatore?.funzione)} />
                     </div>

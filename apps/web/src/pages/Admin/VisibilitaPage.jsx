@@ -9,7 +9,7 @@ import IntestazionePagina from '@/components/aree/IntestazionePagina';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import { FUNZIONI } from '@/data/operatori';
 import {
-    DATI, EVENTO_VISIBILITA, LIVELLI, ORDINE_FUNZIONI, caricaProposte, caricaRegole, decidi, proponi,
+    DATI, EVENTO_VISIBILITA, LIVELLI, ORDINE_FUNZIONI, caricaLetture, caricaProposte, caricaRegole, decidi, proponi,
 } from '@/lib/visibilitaFonte';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -45,11 +45,13 @@ const VisibilitaPage = () => {
     const [motivoDecisione, setMotivoDecisione] = useState({});
     const [lavoro, setLavoro] = useState(false);
     const [comeFunzione, setComeFunzione] = useState('');
+    const [letture, setLetture] = useState([]);
 
     const rileggi = useCallback(async () => {
         try {
             const [r, p] = await Promise.all([caricaRegole(), caricaProposte()]);
             setRegole(r); setProposte(p);
+            caricaLetture().then(setLetture).catch(() => setLetture([]));
         } catch (e) {
             toast.error('Non riesco a leggere le regole: ' + (e.message || e));
         }
@@ -225,6 +227,24 @@ const VisibilitaPage = () => {
                                     </div>
                                     <p className="text-muted-foreground">Proposta il {quando(p.proposta_il)} — {p.motivo}</p>
                                     {p.deciso_il && <p className="text-muted-foreground">Deciso il {quando(p.deciso_il)}{p.motivo_decisione ? ` — ${p.motivo_decisione}` : ''}</p>}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardContent className="p-5 space-y-3">
+                    <h2 className="font-semibold flex items-center gap-2"><Eye className="w-4 h-4" /> Ultime letture</h2>
+                    <p className="text-sm text-muted-foreground">Chi ha aperto una scheda cliente. Una riga ogni 10 minuti per la stessa persona e lo stesso fascicolo. Non si cancella.</p>
+                    {letture.length === 0 ? <p className="text-sm text-muted-foreground">Nessuna lettura registrata finora.</p> : (
+                        <ul className="space-y-1.5 text-sm">
+                            {letture.map(l => (
+                                <li key={l.id} className="flex flex-wrap gap-x-3 border-b last:border-0 pb-1.5">
+                                    <span className="text-muted-foreground">{quando(l.il)}</span>
+                                    <span>{[l.attore?.nome, l.attore?.cognome].filter(Boolean).join(' ') || 'Persona non più presente'}</span>
+                                    <span className="text-muted-foreground">ha aperto {l.entita_tipo === 'persona' ? 'una scheda cliente' : l.entita_tipo}</span>
                                 </li>
                             ))}
                         </ul>

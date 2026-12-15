@@ -1,4 +1,5 @@
 import { supabase, MODO_DEMO } from '@/lib/supabase';
+import { OPERATORI } from '@/data/operatori';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // CHI VEDE COSA — le regole di visibilità
@@ -105,4 +106,42 @@ export const decidi = async ({ id, approva, motivo, chi }) => {
         if (error) throw error;
     }
     annuncia();
+};
+
+// ─── Registro delle letture e «chi può vedere questo cliente» ─────────────────
+const NOMI_DEMO = {
+    tutto: (funzione) => {
+        const nomi = OPERATORI.filter(o => o.funzione === funzione).map(o => `${o.nome} ${o.cognome}`);
+        return nomi.join(', ') || null;
+    },
+};
+
+/** Una riga ogni 10 minuti per fascicolo: lo decide il database. In demo non si scrive nulla. */
+export const registraAccesso = async (entitaTipo, entitaId) => {
+    if (MODO_DEMO || !entitaId) return;
+    try { await supabase.rpc('registra_accesso', { il_tipo: entitaTipo, l_id: entitaId }); } catch { /* il registro non deve bloccare la scheda */ }
+};
+
+/** Per ogni regola che dà accesso: dato, funzione, livello e i nomi di chi ce l'ha per questa persona. */
+export const chiPuoVedere = async (personaId) => {
+    if (MODO_DEMO) {
+        return leggiDemo().regole
+            .filter(r => ['assegnati', 'sotto_di_lui', 'tutto_lettura', 'tutto_modifica'].includes(r.livello))
+            .map(r => ({ ...r, nomi: r.livello.startsWith('tutto') ? NOMI_DEMO.tutto(r.funzione) : null }));
+    }
+    const { data, error } = await supabase.rpc('chi_puo_vedere', { la_persona: personaId });
+    if (error) throw error;
+    return data || [];
+};
+
+/** Le ultime letture, per chi controlla (admin e DPO). */
+export const caricaLetture = async (quante = 30) => {
+    if (MODO_DEMO) return [];
+    const { data, error } = await supabase
+        .from('accessi_log')
+        .select('id, il, tipo, entita_tipo, entita_id, motivo, attore:persone(nome, cognome)')
+        .order('il', { ascending: false })
+        .limit(quante);
+    if (error) throw error;
+    return data || [];
 };
