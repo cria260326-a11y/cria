@@ -447,7 +447,9 @@ export const salvaProdotto = (codice, prodotto, operatoreId, dal = null) => {
     const s = store.leggi();
     const prima = unisci(s).find(p => p.codice === codice);
     if (!prima) return null;
-    const cambiati = CAMPI_MODIFICABILI.filter(k => inChiaro(prima[k]) !== inChiaro(prodotto[k]));
+    // Come si firma lo decide solo il reparto legale: dal modulo generale non cambia.
+    const firmaLibera = verificaAzione('imposta_firma', { operatoreId }).consentito;
+    const cambiati = CAMPI_MODIFICABILI.filter(k => (k !== 'firmaContratto' || firmaLibera) && inChiaro(prima[k]) !== inChiaro(prodotto[k]));
     if (!cambiati.length) return [];
     const adesso = oggiProdotti();
 
@@ -476,6 +478,21 @@ export const salvaProdotto = (codice, prodotto, operatoreId, dal = null) => {
         }),
     });
     return cambiati;
+};
+
+/** Come si firma il contratto del prodotto: lo decide solo il reparto legale. */
+export const impostaFirma = (codice, valore, operatoreId) => {
+    if (!verificaAzione('imposta_firma', { operatoreId }).consentito) return false;
+    if (valore && !SCELTE_FIRMA.some(f => f.id === valore)) return false;
+    const s = store.leggi();
+    const prima = unisci(s).find(p => p.codice === codice);
+    if (!prima || inChiaro(prima.firmaContratto) === inChiaro(valore || null)) return false;
+    store.scrivi({
+        ...s,
+        modifiche: { ...(s.modifiche || {}), [codice]: { ...(s.modifiche?.[codice] || {}), firmaContratto: valore || null } },
+        registro: conNota(s, { da: operatoreId, codice, azione: 'modificato', campi: ['firmaContratto'] }),
+    });
+    return true;
 };
 
 /** Toglie un prezzo programmato che non è ancora partito. */

@@ -151,6 +151,21 @@ const fasiDellePratiche = (pratiche, assegnazioni) => pratiche.flatMap(p => {
             esito: p.documentiCancellatiIl ? `Cancellati ${ilData(p.documentiCancellatiIl)}` : null,
         });
     }
+    const orig = p.firma?.originale;
+    if (orig) {
+        fasi.push({
+            id: `ritiro_originale:${p.id}`,
+            tipo: 'ritiro_originale',
+            oggetto,
+            dettaglio: [nomePersona(p.personaId), nomeProdotto(p.prodotto), orig.come === 'agenzia' ? 'ritiro in agenzia' : 'ritiro con corriere'].join(' · '),
+            soggetto: null,
+            assegnatario: unico(FASI.ritiro_originale.funzione),
+            decorrenza: p.firma.scansioneIl,
+            termineBase: sposta(p.firma.scansioneIl, FASI.ritiro_originale.durata, 'solari'),
+            chiusaIl: orig.ricevutoIl || null,
+            esito: orig.ricevutoIl ? `Originale ricevuto ${ilData(orig.ricevutoIl)}` : null,
+        });
+    }
     return fasi;
 });
 

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { Link, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, Loader2, MessageSquareText, PenLine, Info } from 'lucide-react';
+import { CheckCircle2, Loader2, MessageSquareText, PenLine, Info, Printer, Upload } from 'lucide-react';
 import AccessoShell, { SCHEDA, TITOLO_STILE } from '@/components/AccessoShell';
 import NotaMockup from '@/components/NotaMockup';
 import { useAuth } from '@/contexts/AuthContext.jsx';
@@ -38,6 +38,8 @@ const FirmaPage = () => {
     const [codice, setCodice] = useState('');
     const [errore, setErrore] = useState('');
     const [invio, setInvio] = useState(false);
+    const [scansione, setScansione] = useState('');
+    const [comeRitiro, setComeRitiro] = useState('corriere');
 
     const cornice = (contenuto) => (
         <AccessoShell larghezza="max-w-3xl" azione={<Link to={`/dashboard/locatore/pratiche/${praticaId}`} className="text-sm text-[#6B6B5E] hover:text-[#1A2D52]">Torna alla pratica</Link>}>
@@ -56,7 +58,7 @@ const FirmaPage = () => {
                         <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center mx-auto"><CheckCircle2 className="w-8 h-8 text-green-600" /></div>
                         <div className="space-y-2">
                             <h1 className="text-3xl text-[#1A2D52]" style={TITOLO_STILE}>Contratto firmato</h1>
-                            <p className="text-[#6B6B5E]">Firmato il {fmtData(p.firma?.firmataIl || OGGI)}. La pratica di {p.immobile.indirizzo} è attiva: il contratto firmato ti arriva via email e lo trovi nei documenti.</p>
+                            <p className="text-[#6B6B5E]">Firmato il {fmtData(p.firma?.firmataIl || OGGI)}. La pratica di {p.immobile.indirizzo} è attiva: il contratto firmato ti arriva via email e lo trovi nei documenti.{p.firma?.modalita === 'cartacea' && (p.firma.originale?.ricevutoIl ? ' Abbiamo ricevuto l’originale.' : ' L’originale firmato lo ritiriamo noi: ti avvisiamo quando arriva.')}</p>
                         </div>
                         <div className="flex gap-3 justify-center flex-wrap">
                             <Link to={`/dashboard/locatore/pratiche/${p.id}`}><Button variant="outline">Vai alla pratica</Button></Link>
@@ -80,6 +82,18 @@ const FirmaPage = () => {
     const prod = PRODOTTI[p.prodotto];
     const prezzo = calcolaPrezzo(p.prodotto, p.canone);
     const finestra = PARAMETRI.giornoScadenzaCanone + PARAMETRI.giorniFinestraCopertura;
+
+    // La decide il reparto legale (scheda del prodotto): cartacea = a penna, scansione qui e originale ritirato dopo.
+    const cartacea = prod.firmaContratto === 'cartacea';
+    const inviaCopia = () => {
+        setInvio(true);
+        setTimeout(() => {
+            aggiornaPratica(p.id, { stato: 'attiva', firma: {
+                modalita: 'cartacea', firmataIl: OGGI, scansioneIl: OGGI, scansione: scansione,
+                originale: { stato: 'da_ritirare', come: comeRitiro },
+            } });
+        }, 900);
+    };
 
     const firma = () => {
         if (codice.trim() !== CODICE_DEMO) { setErrore('Il codice non è corretto'); return; }
@@ -128,7 +142,37 @@ const FirmaPage = () => {
                             <input type="checkbox" className="w-4 h-4 mt-0.5 accent-[#1A2D52]" checked={clausole} onChange={e => setClausole(e.target.checked)} />
                             Approvo in modo specifico le clausole sulla segnalazione mensile, sulla garanzia e sulla franchigia
                         </label>
-                        {!inviato ? (
+                        {cartacea ? (
+                            <div className="space-y-4">
+                                <div className="space-y-2">
+                                    <p className="text-sm font-semibold text-[#1A2D52]">1. Stampa e firma a penna</p>
+                                    <Button type="button" variant="outline" onClick={() => window.print()} className="gap-2"><Printer className="w-4 h-4" /> Stampa il contratto</Button>
+                                </div>
+                                <div className="space-y-2">
+                                    <p className="text-sm font-semibold text-[#1A2D52]">2. Carica la scansione firmata</p>
+                                    <label className="flex items-center gap-3 text-sm text-[#6B6B5E] cursor-pointer rounded-lg border border-dashed border-[#E5E5DE] p-3">
+                                        <Upload className="w-4 h-4" />
+                                        <span>{scansione || 'Scegli il file (PDF o foto)'}</span>
+                                        <input type="file" accept=".pdf,image/*" className="sr-only" onChange={e => setScansione(e.target.files?.[0]?.name || '')} />
+                                    </label>
+                                </div>
+                                <div className="space-y-2">
+                                    <p className="text-sm font-semibold text-[#1A2D52]">3. L’originale lo ritiriamo noi</p>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup">
+                                        {[['corriere', 'Corriere', 'Passa a ritirarlo dove ci indichi'], ['agenzia', 'In agenzia', 'Lo lasci all’agenzia, lo ritiriamo noi']].map(([id, e, d]) => (
+                                            <button key={id} type="button" role="radio" aria-checked={comeRitiro === id} onClick={() => setComeRitiro(id)}
+                                                className={`rounded-lg border-2 p-3 text-left text-sm ${comeRitiro === id ? 'border-[#1A2D52] bg-[#1A2D52]/5 font-medium' : 'border-[#E5E5DE] text-[#6B6B5E]'}`}>
+                                                {e}<span className="mt-0.5 block text-xs font-normal text-[#6B6B5E]">{d}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <Button disabled={!letto || !clausole || !scansione || invio} onClick={inviaCopia} className="w-full h-12 text-base gap-2 bg-[#1A2D52] hover:bg-[#0F1B33]">
+                                    {invio ? <><Loader2 className="w-5 h-5 animate-spin" /> Invio in corso…</> : <><PenLine className="w-5 h-5" /> Invia la copia firmata</>}
+                                </Button>
+                                <p className="text-xs text-[#6B6B5E]">La pratica diventa attiva subito. L’originale firmato ci serve comunque: lo ritiriamo entro 15 giorni.</p>
+                            </div>
+                        ) : !inviato ? (
                             <Button disabled={!letto || !clausole} onClick={() => setInviato(true)} className="w-full h-12 text-base gap-2 bg-[#1A2D52] hover:bg-[#0F1B33]">
                                 <MessageSquareText className="w-5 h-5" /> Mandami il codice via SMS
                             </Button>
@@ -147,7 +191,7 @@ const FirmaPage = () => {
                         )}
                     </div>
 
-                    {inviato && <NotaMockup>Il codice via SMS nei mockup è sempre {CODICE_DEMO}.</NotaMockup>}
+                    {!cartacea && inviato && <NotaMockup>Il codice via SMS nei mockup è sempre {CODICE_DEMO}.</NotaMockup>}
                 </div>
             )}
         </>

@@ -17,7 +17,7 @@ import { nomeOperatore } from '@/data/operatori';
 import { fmtData } from '@/lib/formato';
 import { nomeProdotto } from '@/data/catalogo';
 import {
-    useProdotti, leggiModulo, moduloDa, creaProdotto, salvaProdotto, cambiaAttivo, prezzoInBreve, nomeCompleto,
+    useProdotti, leggiModulo, moduloDa, creaProdotto, salvaProdotto, impostaFirma, cambiaAttivo, prezzoInBreve, nomeCompleto,
     etichettaTipo, perChi, annullaProgrammato, oggiProdotti, bonificoPronto, causaleCliente, formattaIbanGruppi, modelloDelCiclo,
     TIPI_PRODOTTO, CLIENTI, INCASSO, SCELTE_SCALO, SCELTE_FIRMA, regoleDel, CAMPI_PREZZO, ETICHETTE_CAMPI, MODULO_NUOVO, PERCORSO_PRODOTTI,
 } from '@/lib/prodottiDemo';
@@ -95,6 +95,7 @@ const ModuloProdotto = ({ esistente, registro }) => {
     const navigate = useNavigate();
     const { operatoreId } = useOperatoreAttivo();
     const permesso = verificaAzione('modifica_listino', { operatoreId });
+    const permessoFirma = verificaAzione('imposta_firma', { operatoreId });
     const nuovo = !esistente;
     const [m, setM] = useState(() => (esistente ? moduloDa(esistente) : MODULO_NUOVO));
     const [errori, setErrori] = useState({});
@@ -291,11 +292,6 @@ const ModuloProdotto = ({ esistente, registro }) => {
                                         <Scelta id="scaloIstruttoria" opzioni={SCELTE_SCALO} valore={m.scaloIstruttoria} onScegli={v => cambia('scaloIstruttoria', m.scaloIstruttoria === v ? '' : v)} />
                                     </Campo>
                                 )}
-                                {regole.firma && (
-                                    <Campo id="firmaContratto" etichetta="Firma del contratto" nota="Come firmano proprietario e inquilino. Oggi è cartacea.">
-                                        <Scelta id="firmaContratto" opzioni={SCELTE_FIRMA} valore={m.firmaContratto} onScegli={v => cambia('firmaContratto', m.firmaContratto === v ? '' : v)} />
-                                    </Campo>
-                                )}
                                 {regole.finestra && (
                                     <Campo id="finestraSegnalazione" etichetta="Finestra di segnalazione" errore={errori.finestraSegnalazione} nota="Giorni a disposizione del proprietario per segnalare il canone del mese. Oltre, il mese risulta «non rilevato».">
                                         <div className="flex items-center gap-2">
@@ -354,6 +350,30 @@ const ModuloProdotto = ({ esistente, registro }) => {
                         </CardContent>
                     </Card>)}
                 </fieldset>
+
+                {haRegole && regole.firma && !quota && !incluso && (
+                    <Card>
+                        <CardHeader className="pb-3">
+                            <CardTitle className="text-base">Firma del contratto</CardTitle>
+                            <p className="text-xs text-muted-foreground">Solo il reparto legale cambia questo campo. Si salva subito, senza passare dal resto della scheda.</p>
+                        </CardHeader>
+                        <CardContent>
+                                <Campo id="firmaContratto" etichetta="Firma del contratto" nota="Come firmano proprietario e inquilino. Oggi è cartacea.">
+                                    {permessoFirma.consentito && esistente ? (
+                                        <Scelta id="firmaContratto" opzioni={SCELTE_FIRMA} valore={m.firmaContratto} onScegli={v => {
+                                            const nuova = m.firmaContratto === v ? '' : v;
+                                            if (impostaFirma(esistente.codice, nuova, operatoreId)) { cambia('firmaContratto', nuova); toast.success('Modo di firma salvato'); }
+                                        }} />
+                                    ) : (
+                                        <div className="space-y-1">
+                                            <p className="text-sm font-medium text-foreground">{SCELTE_FIRMA.find(f => f.id === m.firmaContratto)?.etichetta || 'Da decidere'}</p>
+                                            {!permessoFirma.consentito && <p className="text-xs text-amber-800">{permessoFirma.motivo}</p>}
+                                        </div>
+                                    )}
+                                </Campo>
+                        </CardContent>
+                    </Card>
+                )}
 
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex flex-wrap items-start gap-2">
