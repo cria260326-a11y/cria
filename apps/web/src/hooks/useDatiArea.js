@@ -54,6 +54,15 @@ const unisciRicevute = (mesi, ricevute) => {
     return [...mesi.filter(m => !(m.stato === 'non_rilevato' && sostituiti.has(m.mese))), ...nuovi];
 };
 
+// Nella tabella mese per mese: un mese non segnalato dal proprietario, per cui c'è una ricevuta P7 pagata, mostra il pagamento reale.
+const conRicevute = (c, ricevute) => ({
+    ...c,
+    mesi: c.mesi.map(m => {
+        const r = m.stato === 'non_rilevato' ? ricevute.find(x => x.stato === 'pagato' && x.pagatoIl && x.mese === m.mese) : null;
+        return r ? { ...m, stato: 'pagato', giorno: Number(String(r.pagatoIl).slice(8, 10)) || 1, pagatoIl: r.pagatoIl } : m;
+    }),
+});
+
 export const useDatiInquilino = () => {
     const { persona } = useAuth();
     const [ricevuteP7, setRicevuteP7] = useState([]);
@@ -68,7 +77,7 @@ export const useDatiInquilino = () => {
     const documenti = useDocumenti();
     const dalDatabase = useContestazioni();
     return useMemo(() => {
-        const contratti = contrattiPerVerso(tutti, persona?.id, 'conduttore').map(c => conAnalisi(applicaContestazioniAlContratto(c, esiti)));
+        const contratti = contrattiPerVerso(tutti, persona?.id, 'conduttore').map(c => conAnalisi(conRicevute(applicaContestazioniAlContratto(c, esiti), ricevuteP7)));
         return {
             persona,
             contratti,
