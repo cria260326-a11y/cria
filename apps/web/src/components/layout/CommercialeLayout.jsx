@@ -6,6 +6,7 @@ const NAV = [
     { label: 'Panoramica', path: '/dashboard/commerciale', icon: LayoutDashboard },
     { label: 'I miei clienti', path: '/dashboard/commerciale/clienti', icon: Users },
     { label: 'Contratti', path: '/dashboard/commerciale/contratti', icon: FileText },
+    { label: 'Agenzie', path: '/dashboard/commerciale/agenzie', icon: Users },
     { label: 'Provvigioni', path: '/dashboard/commerciale/provvigioni', icon: Percent },
     { label: 'Assistenza', path: '/dashboard/commerciale/assistenza', icon: MessageSquare },
 ];
