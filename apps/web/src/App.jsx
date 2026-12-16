@@ -106,6 +106,7 @@ import AgenziePage from '@/pages/Admin/AgenziePage';
 import AgenziaLayout from '@/components/layout/AgenziaLayout';
 import AgenziaDashboard from '@/pages/Agenzia/AgenziaDashboard';
 import AgenziaContrattiPage from '@/pages/Agenzia/AgenziaContrattiPage';
+import AgenziaInterrogaPage from '@/pages/Agenzia/AgenziaInterrogaPage';
 import NotifichePage from '@/pages/Admin/NotifichePage';
 import TestiPage from '@/pages/Admin/TestiPage';
 import VisibilitaPage from '@/pages/Admin/VisibilitaPage';
@@ -317,6 +318,7 @@ function App() {
                {/* ─── COMMERCIALE ─────────────────────────────────────────────── */}
                <Route path="/dashboard/agenzia" element={<AgenziaLayout><AgenziaDashboard /></AgenziaLayout>} />
                <Route path="/dashboard/agenzia/contratti" element={<AgenziaLayout><AgenziaContrattiPage /></AgenziaLayout>} />
+               <Route path="/dashboard/agenzia/interroga" element={<AgenziaLayout><AgenziaInterrogaPage /></AgenziaLayout>} />
                <Route path="/dashboard/commerciale" element={<CommercialeLayout><CommercialeDashboard /></CommercialeLayout>} />
                <Route path="/dashboard/commerciale/clienti" element={<CommercialeLayout><MieiClientiPage /></CommercialeLayout>} />
                <Route path="/dashboard/commerciale/clienti/:id" element={<CommercialeLayout><SchedaClienteCommercialePage /></CommercialeLayout>} />
