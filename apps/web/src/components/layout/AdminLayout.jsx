@@ -34,6 +34,7 @@ const NAV_GROUPS = [
         label: 'Istruttoria',
         items: [
             { label: 'Pratiche da deliberare', path: '/dashboard/admin/onboarding', icon: ClipboardList },
+            { label: 'Ricevute P7 da controllare', path: '/dashboard/admin/ricevute-p7', icon: ClipboardList, soloFunzioni: ['admin', 'gestore_pratica'] },
         ],
     },
     {

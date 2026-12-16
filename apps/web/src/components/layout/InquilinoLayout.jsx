@@ -7,6 +7,7 @@ const NAV = [
     { label: 'Il mio semaforo', path: '/dashboard/inquilino/semaforo', icon: Gauge },
     { label: 'Il mio contratto', path: '/dashboard/inquilino/contratto', icon: FileText },
     { label: 'I miei pagamenti', path: '/dashboard/inquilino/pagamenti', icon: CreditCard },
+    { label: 'Le mie ricevute', path: '/dashboard/inquilino/ricevute', icon: FileText },
     { label: 'Segnalazioni', path: '/dashboard/inquilino/segnalazioni', icon: Bell },
     { label: 'Contestazioni', path: '/dashboard/inquilino/contestazioni', icon: Scale },
     { label: 'Il mio certificato', path: '/dashboard/inquilino/certificato', icon: BadgeCheck },
