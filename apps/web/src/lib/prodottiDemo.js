@@ -69,6 +69,10 @@ export const SCELTE_BONIFICO_PROPRIETARIO = [
     { id: 'dopo_incasso', etichetta: 'Dopo l’incasso', descrizione: 'Parte solo quando il canone è rientrato (due giorni dopo)' },
     { id: 'alla_scadenza', etichetta: 'Alla scadenza del canone', descrizione: 'Parte comunque: CRIA anticipa e poi recupera' },
 ];
+export const SCELTE_INDENNIZZO_ANTICIPATO = [
+    { id: 'subito', etichetta: 'Subito', descrizione: 'Si apre insieme alla pratica, quando il canone passa al credit manager' },
+    { id: 'alla_chiusura', etichetta: 'Alla chiusura del mese', descrizione: 'Come per gli altri prodotti: si apre a fine mese' },
+];
 export const SCELTE_FIRMA = [
     { id: 'cartacea', etichetta: 'Cartacea', descrizione: 'A penna, ritiro dell’originale e copia scansionata' },
     { id: 'digitale', etichetta: 'Digitale', descrizione: 'Firma elettronica sul portale' },
@@ -147,6 +151,7 @@ const PARTENZA = [
         finestraSegnalazione: c.finestraSegnalazione ?? null,
         bonificoProprietario: c.bonificoProprietario ?? null,
         giorniRitardoIncasso: c.giorniRitardoIncasso ?? null,
+        indennizzoAnticipato: c.indennizzoAnticipato ?? null,
         firmaContratto: p.tipo === 'percentuale_canone' ? (c.firmaContratto ?? 'cartacea') : null,
         indennizzoMesiMax: c.indennizzoMesiMax ?? null,
         garanzia: Boolean(c.garanzia),
@@ -225,7 +230,7 @@ const applicaAlCatalogo = (elenco) => {
         if (p.variante) voce.variante = p.variante;
         else delete voce.variante;
         CAMPI_PREZZO[p.tipo].forEach(c => { voce[c.chiave] = p[c.chiave] ?? null; });
-        ['mesiSuRifiuto', 'scaloIstruttoria', 'finestraSegnalazione', 'firmaContratto', 'indennizzoMesiMax', 'bonificoProprietario', 'giorniRitardoIncasso'].forEach(k => { voce[k] = p[k] ?? null; });
+        ['mesiSuRifiuto', 'scaloIstruttoria', 'finestraSegnalazione', 'firmaContratto', 'indennizzoMesiMax', 'bonificoProprietario', 'giorniRitardoIncasso', 'indennizzoAnticipato'].forEach(k => { voce[k] = p[k] ?? null; });
         voce.attivo = p.attivo;
         voce.bonifico = p.bonifico;
     });
@@ -369,6 +374,7 @@ export const leggiModulo = (m) => {
     prodotto.firmaContratto = regole.firma && ['cartacea', 'digitale'].includes(m.firmaContratto) ? m.firmaContratto : null;
     prodotto.finestraSegnalazione = regole.finestra ? prendi('finestraSegnalazione', interoFra(m.finestraSegnalazione, 1, 31, 'Un numero di giorni, da 1 a 31')) : null;
     prodotto.bonificoProprietario = regole.gestioneIncasso && ['dopo_incasso', 'alla_scadenza'].includes(m.bonificoProprietario) ? m.bonificoProprietario : null;
+    prodotto.indennizzoAnticipato = regole.gestioneIncasso && ['subito', 'alla_chiusura'].includes(m.indennizzoAnticipato) ? m.indennizzoAnticipato : null;
     prodotto.giorniRitardoIncasso = regole.gestioneIncasso ? prendi('giorniRitardoIncasso', interoFra(m.giorniRitardoIncasso, 1, 60, 'Un numero di giorni, da 1 a 60')) : null;
     prodotto.indennizzoMesiMax = regole.indennizzo ? prendi('indennizzoMesiMax', interoFra(m.indennizzoMesiMax, 1, 60, 'Un numero di mesi, da 1 a 60')) : null;
 
@@ -402,7 +408,7 @@ export const moduloDa = (p) => ({
     garanzia: p.cliente === 'proprietario' ? (p.garanzia ? 'si' : 'no') : '', incassa: p.incassa || '',
     franchigiaMesi: inCampo(p.franchigiaMesi),
     scaloIstruttoria: p.scaloIstruttoria || '', firmaContratto: p.firmaContratto || '',
-    finestraSegnalazione: inCampo(p.finestraSegnalazione), bonificoProprietario: p.bonificoProprietario || '', giorniRitardoIncasso: inCampo(p.giorniRitardoIncasso), indennizzoMesiMax: inCampo(p.indennizzoMesiMax),
+    finestraSegnalazione: inCampo(p.finestraSegnalazione), bonificoProprietario: p.bonificoProprietario || '', giorniRitardoIncasso: inCampo(p.giorniRitardoIncasso), indennizzoAnticipato: p.indennizzoAnticipato || '', indennizzoMesiMax: inCampo(p.indennizzoMesiMax),
     intestatario: p.bonifico?.intestatario || '', iban: p.bonifico?.iban || '', banca: p.bonifico?.banca || '',
     bic: p.bonifico?.bic || '', causale: p.bonifico?.causale || '', istruzioni: p.bonifico?.istruzioni || '',
 });
@@ -438,7 +444,7 @@ export const creaProdotto = (prodotto, operatoreId) => {
     return codice;
 };
 
-const CAMPI_MODIFICABILI = ['nome', 'variante', 'sintesi', 'percentuale', 'quotaAppAnnua', 'prezzoAnnuo', 'prezzoMensile', 'prezzo', 'mesiSuRifiuto', 'scaloIstruttoria', 'finestraSegnalazione', 'firmaContratto', 'indennizzoMesiMax', 'bonificoProprietario', 'giorniRitardoIncasso', 'bonifico'];
+const CAMPI_MODIFICABILI = ['nome', 'variante', 'sintesi', 'percentuale', 'quotaAppAnnua', 'prezzoAnnuo', 'prezzoMensile', 'prezzo', 'mesiSuRifiuto', 'scaloIstruttoria', 'finestraSegnalazione', 'firmaContratto', 'indennizzoMesiMax', 'bonificoProprietario', 'giorniRitardoIncasso', 'indennizzoAnticipato', 'bonifico'];
 
 // Due valori uguali anche se le chiavi di un oggetto sono in un altro ordine.
 const inChiaro = (v) => JSON.stringify(v && typeof v === 'object'
@@ -447,7 +453,7 @@ const inChiaro = (v) => JSON.stringify(v && typeof v === 'object'
 
 export const ETICHETTE_CAMPI = {
     nome: 'il nome', variante: 'la variante', sintesi: 'la descrizione', percentuale: 'la commissione', quotaAppAnnua: 'la quota dell’app',
-    prezzoAnnuo: 'il prezzo', prezzoMensile: 'il prezzo', prezzo: 'il prezzo', mesiSuRifiuto: 'i mesi di segnalazione', scaloIstruttoria: 'lo scalo dell’istruttoria', finestraSegnalazione: 'la finestra di segnalazione', firmaContratto: 'la firma del contratto', indennizzoMesiMax: 'i mesi di indennizzo', bonificoProprietario: 'quando parte il bonifico al proprietario', giorniRitardoIncasso: 'i giorni di ritardo prima del credit manager', bonifico: 'gli estremi del bonifico',
+    prezzoAnnuo: 'il prezzo', prezzoMensile: 'il prezzo', prezzo: 'il prezzo', mesiSuRifiuto: 'i mesi di segnalazione', scaloIstruttoria: 'lo scalo dell’istruttoria', finestraSegnalazione: 'la finestra di segnalazione', firmaContratto: 'la firma del contratto', indennizzoMesiMax: 'i mesi di indennizzo', bonificoProprietario: 'quando parte il bonifico al proprietario', giorniRitardoIncasso: 'i giorni di ritardo prima del credit manager', indennizzoAnticipato: 'quando si apre l’indennizzo per il canone in ritardo', bonifico: 'gli estremi del bonifico',
 };
 
 /** @returns {string[] | null} i campi cambiati; null se non si può */

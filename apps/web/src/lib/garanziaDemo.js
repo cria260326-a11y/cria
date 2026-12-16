@@ -1106,6 +1106,33 @@ export const apriPraticaDaContestazione = (contestazioneId) => {
     return creata ? { ok: true, praticaId: id } : rifiuto('La pratica è già aperta.');
 };
 
+/**
+ * Contratti con gestione finanziaria CRIA (P2): il canone non è rientrato dopo i giorni
+ * impostati nel prodotto, quindi la pratica passa al credit manager senza aspettare la
+ * chiusura del mese. L'indennizzo si apre ora solo se il prodotto lo dice («con_indennizzo»).
+ * Se il canone rientra dopo, la pratica non si chiude da sola: la chiude chi la gestisce.
+ */
+export const apriPraticaPerRitardo = (contrattoId, mese, { conIndennizzo = false } = {}) => {
+    const c = trovaContrattoAttuale(contrattoId);
+    if (!c) return rifiuto('Contratto non trovato.');
+    const id = `mor-${c.id.replace(/^c-/, '')}-${mese}`;
+    let creata = false;
+    store.aggiorna(s => {
+        const t = { ...vuoto(), ...s };
+        if (t.pratiche.nuove.some(p => p.id === id) || PRATICHE_BACKOFFICE.some(p => p.id === id)) return t;
+        creata = true;
+        const gestoreId = scegliCreditManager(componi(store.leggi(), []).pratiche, store.leggi()?.assegnazione);
+        const pratica = { id, contrattoId: c.id, mesi: [mese], apertaIl: OGGI, gestoreId, assegnataIl: OGGI, assegnazione: 'automatica', contatti: [], note: [], condivisa: false, eventiCondivisi: [], pianoBase: null, daRitardoIncasso: true };
+        const indennizzo = conIndennizzo ? [{ id: `ind-${c.id.replace(/^c-/, '')}-${mese}`, praticaId: id, contrattoId: c.id, mese, importo: c.canone }] : [];
+        return {
+            ...t,
+            pratiche: { ...t.pratiche, nuove: [...t.pratiche.nuove, pratica] },
+            indennizzi: { ...t.indennizzi, nuovi: [...t.indennizzi.nuovi, ...indennizzo] },
+        };
+    });
+    return creata ? { ok: true, praticaId: id } : rifiuto('La pratica è già aperta.');
+};
+
 // ─── Solo nei mockup: quello che fa l'inquilino dalla sua area ───────────────
 export const simulaAccettazionePiano = (piano) => {
     if (piano.stato !== 'approvato') return rifiuto('Il piano non è in attesa dell’inquilino.');
