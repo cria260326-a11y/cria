@@ -101,6 +101,7 @@ import RiassicurazionePage from '@/pages/Admin/RiassicurazionePage';
 import ScadenzePage from '@/pages/Admin/ScadenzePage';
 import RientroCanoniPage from '@/pages/Admin/RientroCanoniPage';
 import AmministrazionePage from '@/pages/Admin/AmministrazionePage';
+import CompensiCommercialiPage from '@/pages/Admin/CompensiCommercialiPage';
 import NotifichePage from '@/pages/Admin/NotifichePage';
 import TestiPage from '@/pages/Admin/TestiPage';
 import VisibilitaPage from '@/pages/Admin/VisibilitaPage';
@@ -262,6 +263,7 @@ function App() {
                <Route path="/dashboard/admin/morosita/:id" element={<AdminLayout><SchedaMorositaAdminPage /></AdminLayout>} />
                <Route path="/dashboard/admin/indennizzi" element={<AdminLayout><IndennizziPage /></AdminLayout>} />
                <Route path="/dashboard/admin/riassicurazione" element={<AdminLayout><RiassicurazionePage /></AdminLayout>} />
+               <Route path="/dashboard/admin/compensi-commerciali" element={<AdminLayout><CompensiCommercialiPage /></AdminLayout>} />
                <Route path="/dashboard/admin/amministrazione/:registro" element={<AdminLayout><AmministrazionePage /></AdminLayout>} />
                <Route path="/dashboard/admin/rientro-canoni" element={<AdminLayout><RientroCanoniPage /></AdminLayout>} />
                <Route path="/dashboard/admin/scadenze" element={<AdminLayout><ScadenzePage /></AdminLayout>} />

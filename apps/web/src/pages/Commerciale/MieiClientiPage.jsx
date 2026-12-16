@@ -9,8 +9,11 @@ import {
     ChevronRight, CheckCircle2
 } from 'lucide-react';
 
+import { useCommercialeDb } from '@/lib/commercialeFonte';
+import { MODO_DEMO } from '@/lib/supabase';
+
 // ─── Mock clienti ──────────────────────────────────────────────────────────────
-const CLIENTI = [
+const CLIENTI_MOCK = [
     { id: 1, nome: 'Marco Bianchi', email: 'marco.bianchi@email.it', dataAcquisizione: '2026-02-10', stato: 'attivo', contratti: 2, prodotto: 'P1', provvigioneTotale: 90, contestazioni: 0 },
     { id: 2, nome: 'Sofia Martini', email: 'sofia.martini@email.it', dataAcquisizione: '2026-03-15', stato: 'attivo', contratti: 1, prodotto: 'P1', provvigioneTotale: 30, contestazioni: 1 },
     { id: 3, nome: 'Luca Romano', email: 'luca.romano@email.it', dataAcquisizione: '2026-03-20', stato: 'attivo', contratti: 1, prodotto: 'P1', provvigioneTotale: 30, contestazioni: 0 },
@@ -35,6 +38,8 @@ const PRODOTTO_LABEL = {
 };
 
 const MieiClientiPage = () => {
+    const { dati } = useCommercialeDb();
+    const CLIENTI = useMemo(() => (MODO_DEMO ? CLIENTI_MOCK : (dati?.clienti || [])), [dati]);
     const [search, setSearch] = useState('');
     const [filtroProdotto, setFProdotto] = useState('tutti');
     const [filtroDa, setDa] = useState('');
@@ -50,14 +55,14 @@ const MieiClientiPage = () => {
         if (filtroDa) list = list.filter(c => c.dataAcquisizione >= filtroDa);
         if (filtroA) list = list.filter(c => c.dataAcquisizione <= filtroA);
         return list.sort((a, b) => b.dataAcquisizione.localeCompare(a.dataAcquisizione));
-    }, [search, filtroProdotto, filtroDa, filtroA]);
+    }, [CLIENTI, search, filtroProdotto, filtroDa, filtroA]);
 
     const contatori = useMemo(() => ({
         totali: CLIENTI.length,
         p1: CLIENTI.filter(c => c.prodotto === 'P1').length,
         p2: CLIENTI.filter(c => c.prodotto === 'P2').length,
-        provvigioneSum: CLIENTI.reduce((s, c) => s + c.provvigioneTotale, 0),
-    }), []);
+        provvigioneSum: CLIENTI.reduce((s, c) => s + Number(c.provvigioneTotale || 0), 0),
+    }), [CLIENTI]);
 
     const hasFilters = search || filtroProdotto !== 'tutti' || filtroDa || filtroA;
 

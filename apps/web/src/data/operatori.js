@@ -18,6 +18,7 @@
 export const REPARTI = {
     prodotti: 'Prodotti',
     marketing: 'Marketing',
+    commerciale: 'Commerciale',
     clienti: 'Clienti',
     amministrazione: 'Amministrazione',
     contabilita: 'Contabilità e finanza',
@@ -115,6 +116,12 @@ export const FUNZIONI = {
         livello: 'responsabile',
         cosaFa: 'Tiene il listino e i parametri del ciclo mensile',
     },
+    resp_commerciale: {
+        etichetta: 'Responsabile Commerciale',
+        reparto: 'commerciale',
+        livello: 'responsabile',
+        cosaFa: 'Imposta stipendio e provvigioni dei commerciali, assegna o corregge i loro clienti (con motivo) e vede tutto il team in sola lettura',
+    },
     marketing: {
         etichetta: 'Marketing',
         reparto: 'marketing',
@@ -157,6 +164,7 @@ export const OPERATORI = [
     { id: 'laura', nome: 'Laura', cognome: 'Testa', titolo: 'Avv.', email: 'laura.testa@cri-affitti.it', funzione: 'resp_legale', responsabile: 'federica' },
     { id: 'matteo', nome: 'Matteo', cognome: 'Sala', email: 'matteo.sala@cri-affitti.it', funzione: 'resp_prodotto', responsabile: 'federica' },
     { id: 'federica', nome: 'Federica', cognome: 'Villa', email: 'federica.villa@cri-affitti.it', funzione: 'direzione', responsabile: null },
+    { id: 'ginevra', nome: 'Ginevra', cognome: 'Rossetti', email: 'ginevra.rossetti@cri-affitti.it', funzione: 'resp_commerciale', responsabile: 'federica' },
     { id: 'chiara', nome: 'Chiara', cognome: 'Bellini', email: 'chiara.bellini@cri-affitti.it', funzione: 'marketing', responsabile: 'federica' },
     { id: 'davide', nome: 'Davide', cognome: 'Riva', email: 'davide.riva@cri-affitti.it', funzione: 'it', responsabile: 'federica' },
     { id: 'tommaso', nome: 'Tommaso', cognome: 'Pellegrini', email: 'tommaso.pellegrini@cri-affitti.it', funzione: 'dpo', responsabile: null },
