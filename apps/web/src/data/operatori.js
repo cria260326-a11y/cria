@@ -174,6 +174,12 @@ export const OPERATORI = [
 // funzione, ma firma le sue azioni come chiunque.
 export const AMMINISTRATORE = { id: 'admin', nome: 'Amministratore', cognome: 'CRIA', email: 'admin@cri-affitti.it', funzione: 'admin', responsabile: null };
 
+// Un collega creato nel database (ruolo interno) non è nell'elenco qui sopra: lo si aggiunge quando entra.
+export const registraOperatore = (o) => {
+    if (!OPERATORI.some(x => x.id === o.id)) OPERATORI.push(o);
+    return o.id;
+};
+
 export const trovaOperatore = (id) => (id === 'admin' ? AMMINISTRATORE : OPERATORI.find(o => o.id === id) || null);
 
 export const nomeOperatore = (id) => {
