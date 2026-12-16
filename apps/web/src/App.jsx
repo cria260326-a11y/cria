@@ -99,6 +99,7 @@ import SchedaMorositaAdminPage from '@/pages/Admin/SchedaMorositaAdminPage';
 import IndennizziPage from '@/pages/Admin/IndennizziPage';
 import RiassicurazionePage from '@/pages/Admin/RiassicurazionePage';
 import ScadenzePage from '@/pages/Admin/ScadenzePage';
+import RientroCanoniPage from '@/pages/Admin/RientroCanoniPage';
 import AmministrazionePage from '@/pages/Admin/AmministrazionePage';
 import NotifichePage from '@/pages/Admin/NotifichePage';
 import TestiPage from '@/pages/Admin/TestiPage';
@@ -262,6 +263,7 @@ function App() {
                <Route path="/dashboard/admin/indennizzi" element={<AdminLayout><IndennizziPage /></AdminLayout>} />
                <Route path="/dashboard/admin/riassicurazione" element={<AdminLayout><RiassicurazionePage /></AdminLayout>} />
                <Route path="/dashboard/admin/amministrazione/:registro" element={<AdminLayout><AmministrazionePage /></AdminLayout>} />
+               <Route path="/dashboard/admin/rientro-canoni" element={<AdminLayout><RientroCanoniPage /></AdminLayout>} />
                <Route path="/dashboard/admin/scadenze" element={<AdminLayout><ScadenzePage /></AdminLayout>} />
                <Route path="/dashboard/admin/notifiche" element={<AdminLayout><NotifichePage /></AdminLayout>} />
                <Route path="/dashboard/admin/testi" element={<AdminLayout><TestiPage /></AdminLayout>} />
