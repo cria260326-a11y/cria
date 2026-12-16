@@ -36,8 +36,8 @@ const ANDAMENTO_MOCK = [
 ];
 
 const ATTIVITA_MOCK = [
-    { id: 1, testo: 'Nuova provvigione di € 50 per Sara Conti — CRIA Gestione', data: '03/05/2026', icon: Euro, color: 'text-green-600 bg-green-50', ref: '/dashboard/commerciale/provvigioni' },
-    { id: 2, testo: 'Marco Esposito ha completato l\'acquisto CRIA Completo', data: '02/05/2026', icon: CheckCircle2, color: 'text-blue-600 bg-blue-50', ref: '/dashboard/commerciale/clienti/4' },
+    { id: 1, testo: 'Nuova provvigione di € 50 per Sara Conti — Gestione finanziaria del proprietario', data: '03/05/2026', icon: Euro, color: 'text-green-600 bg-green-50', ref: '/dashboard/commerciale/provvigioni' },
+    { id: 2, testo: 'Marco Esposito ha completato l\'acquisto Gestione finanziaria di CRIA', data: '02/05/2026', icon: CheckCircle2, color: 'text-blue-600 bg-blue-50', ref: '/dashboard/commerciale/clienti/4' },
     { id: 3, testo: 'Nuovo cliente registrato con il tuo codice — Luca Romano', data: '01/05/2026', icon: Users, color: 'text-purple-600 bg-purple-50', ref: '/dashboard/commerciale/clienti/3' },
     { id: 4, testo: 'Provvigione di € 30 pagata sul tuo IBAN', data: '30/04/2026', icon: Euro, color: 'text-amber-600 bg-amber-50', ref: '/dashboard/commerciale/provvigioni' },
     { id: 5, testo: 'Contestazione aperta su contratto Marco Esposito', data: '28/04/2026', icon: AlertTriangle, color: 'text-red-600 bg-red-50', ref: '/dashboard/commerciale/clienti/4' },

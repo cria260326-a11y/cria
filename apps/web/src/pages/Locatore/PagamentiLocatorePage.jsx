@@ -42,7 +42,7 @@ const PagamentiLocatorePage = () => {
                     <Contatore etichetta="Incassato" valore={fmtEuro(incassato)} icona={Euro} colore="bg-green-500" />
                     <Contatore etichetta="In verifica" valore={fmtEuro(inVerifica)} icona={Clock} colore="bg-blue-500" />
                     <Contatore etichetta="Non pagato" valore={fmtEuro(nonPagato)} icona={XCircle} colore="bg-red-500" />
-                    <Contatore etichetta="Bonifici da CRIA" valore={daCria} icona={ShieldCheck} colore="bg-purple-500" nota="Contratti CRIA Completo" />
+                    <Contatore etichetta="Bonifici da CRIA" valore={daCria} icona={ShieldCheck} colore="bg-purple-500" nota="Contratti Gestione finanziaria di CRIA" />
                 </div>
 
                 <Card>

@@ -26,7 +26,7 @@ const CLIENTE_MOCK = {
     ],
 
     provvigioni: [
-        { id: 1, data: '2026-04-30', motivo: 'Vendita CRIA Completo', importo: 100, stato: 'maturato' },
+        { id: 1, data: '2026-04-30', motivo: 'Vendita Gestione finanziaria di CRIA', importo: 100, stato: 'maturato' },
     ],
 
     contestazioni: [
@@ -43,8 +43,8 @@ const PRODOTTO_BADGE = {
 };
 
 const PRODOTTO_LABEL = {
-    P1: 'CRIA Gestione',
-    P2: 'CRIA Completo',
+    P1: 'Gestione finanziaria del proprietario',
+    P2: 'Gestione finanziaria di CRIA',
 };
 
 const STATO_PROV = {

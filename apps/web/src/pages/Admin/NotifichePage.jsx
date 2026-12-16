@@ -106,7 +106,7 @@ const NotifichePage = () => {
                                 <Button type="button" size="sm" variant={soloProblemi ? 'default' : 'outline'} aria-pressed={soloProblemi} onClick={() => setSoloProblemi(v => !v)}>
                                     Solo i mesi con un problema
                                 </Button>
-                                <p className="text-xs text-muted-foreground sm:ml-auto">Partono solo per chi incassa da sé: con CRIA Completo incassa CRIA e sa già.</p>
+                                <p className="text-xs text-muted-foreground sm:ml-auto">Partono solo per chi incassa da sé: con Gestione finanziaria di CRIA incassa CRIA e sa già.</p>
                             </CardContent>
                         </Card>
 

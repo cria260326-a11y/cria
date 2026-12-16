@@ -104,7 +104,7 @@ const SegnalazioniLocatorePage = () => {
                             </div>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                            Prima della scadenza ricevi tre promemoria: {PARAMETRI.solleciti.join(', ')}. Con CRIA Completo segnala CRIA, che incassa il canone. Con CRIA Segnalazione non c’è copertura: la segnalazione serve allo storico.
+                            Prima della scadenza ricevi tre promemoria: {PARAMETRI.solleciti.join(', ')}. Con Gestione finanziaria di CRIA segnala CRIA, che incassa il canone. Con CRIA Segnalazione non c’è copertura: la segnalazione serve allo storico.
                         </p>
                     </CardContent>
                 </Card>

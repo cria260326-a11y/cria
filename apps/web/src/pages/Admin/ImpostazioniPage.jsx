@@ -127,17 +127,17 @@ const ImpostazioniPage = () => {
                 <Sezione titolo="Provvigioni commerciali" icona={Percent}
                     descrizione="Percentuale sulla vendita corrisposta al commerciale per ogni prodotto">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                        <CampoNum label="CRIA Gestione (P1)" value={imp.provvigioneCommerciale_p1} onChange={v => set('provvigioneCommerciale_p1', v)} suffisso="%" />
-                        <CampoNum label="CRIA Completo (P2)" value={imp.provvigioneCommerciale_p2} onChange={v => set('provvigioneCommerciale_p2', v)} suffisso="%" />
-                        <CampoNum label="CRIA Verifica (P3)" value={imp.provvigioneCommerciale_p4} onChange={v => set('provvigioneCommerciale_p4', v)} suffisso="%" />
+                        <CampoNum label="Gestione finanziaria del proprietario (P1)" value={imp.provvigioneCommerciale_p1} onChange={v => set('provvigioneCommerciale_p1', v)} suffisso="%" />
+                        <CampoNum label="Gestione finanziaria di CRIA (P2)" value={imp.provvigioneCommerciale_p2} onChange={v => set('provvigioneCommerciale_p2', v)} suffisso="%" />
+                        <CampoNum label="Interrogazione del database (P4)" value={imp.provvigioneCommerciale_p4} onChange={v => set('provvigioneCommerciale_p4', v)} suffisso="%" />
                     </div>
                 </Sezione>
 
                 <Sezione titolo="Compensi avvocati" icona={Euro}
                     descrizione="Importo fisso assegnato all'avvocato per ogni pratica completata">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <CampoNum label="CRIA Gestione (P1)" value={imp.compensoAvvocato_p1} onChange={v => set('compensoAvvocato_p1', v)} suffisso="€" />
-                        <CampoNum label="CRIA Completo (P2)" value={imp.compensoAvvocato_p2} onChange={v => set('compensoAvvocato_p2', v)} suffisso="€" />
+                        <CampoNum label="Gestione finanziaria del proprietario (P1)" value={imp.compensoAvvocato_p1} onChange={v => set('compensoAvvocato_p1', v)} suffisso="€" />
+                        <CampoNum label="Gestione finanziaria di CRIA (P2)" value={imp.compensoAvvocato_p2} onChange={v => set('compensoAvvocato_p2', v)} suffisso="€" />
                     </div>
                     <div className="mt-4 flex items-start gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                         <Info className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />

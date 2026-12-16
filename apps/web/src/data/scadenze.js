@@ -38,7 +38,7 @@ export const CALENDARI = {
     attivazione: { etichetta: 'Attivazione', descrizione: 'Dalla pratica completa alla delibera' },
     ciclo_mensile: { etichetta: 'Ciclo mensile', descrizione: 'Segnalazione, contestazione e rettifica' },
     morosita: { etichetta: 'Morosità', descrizione: 'Dal mese chiuso senza incasso al piano di rientro' },
-    verifiche: { etichetta: 'Verifiche e certificati', descrizione: 'CRIA Verifica e autocandidatura' },
+    verifiche: { etichetta: 'Verifiche e certificati', descrizione: 'Interrogazione del database e autocandidatura' },
     dati_personali: { etichetta: 'Dati personali', descrizione: 'Gli obblighi del GDPR' },
 };
 
@@ -192,7 +192,7 @@ export const FASI = {
         percorso: '/dashboard/admin/morosita',
     },
     esito_verifica: {
-        etichetta: 'Esito di CRIA Verifica',
+        etichetta: 'Esito di Interrogazione del database',
         calendario: 'verifiche',
         chi: 'cria',
         funzione: 'istruttoria',

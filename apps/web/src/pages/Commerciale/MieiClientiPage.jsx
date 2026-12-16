@@ -33,8 +33,8 @@ const PRODOTTO_BADGE = {
 };
 
 const PRODOTTO_LABEL = {
-    P1: 'CRIA Gestione',
-    P2: 'CRIA Completo',
+    P1: 'Gestione finanziaria del proprietario',
+    P2: 'Gestione finanziaria di CRIA',
 };
 
 const MieiClientiPage = () => {
@@ -81,8 +81,8 @@ const MieiClientiPage = () => {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     {[
                         { label: 'Totali', value: contatori.totali, color: 'bg-blue-500' },
-                        { label: 'CRIA Gestione', value: contatori.p1, color: 'bg-blue-600' },
-                        { label: 'CRIA Completo', value: contatori.p2, color: 'bg-purple-500' },
+                        { label: 'Gestione finanziaria del proprietario', value: contatori.p1, color: 'bg-blue-600' },
+                        { label: 'Gestione finanziaria di CRIA', value: contatori.p2, color: 'bg-purple-500' },
                         { label: 'Provvigioni totali', value: fmtEur(contatori.provvigioneSum), color: 'bg-green-500' },
                     ].map(({ label, value, color }) => (
                         <Card key={label}>
@@ -110,8 +110,8 @@ const MieiClientiPage = () => {
                             <select value={filtroProdotto} onChange={e => setFProdotto(e.target.value)}
                                 className="text-sm border border-border rounded-lg px-3 py-2 bg-background">
                                 <option value="tutti">Tutti i prodotti</option>
-                                <option value="P1">CRIA Gestione</option>
-                                <option value="P2">CRIA Completo</option>
+                                <option value="P1">Gestione finanziaria del proprietario</option>
+                                <option value="P2">Gestione finanziaria di CRIA</option>
                             </select>
                             <div className="flex flex-col gap-1">
                                 <span className="text-xs text-muted-foreground px-1">Acquisito dal</span>

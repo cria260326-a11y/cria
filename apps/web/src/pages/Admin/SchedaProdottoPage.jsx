@@ -188,7 +188,7 @@ const ModuloProdotto = ({ esistente, registro }) => {
                             )}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <Campo id="nome" etichetta="Nome" obbligatorio errore={errori.nome}>
-                                    <Input {...campo('nome')} maxLength={60} placeholder="Es. CRIA Gestione" />
+                                    <Input {...campo('nome')} maxLength={60} placeholder="Es. Gestione finanziaria del proprietario" />
                                 </Campo>
                                 {!quota && (
                                     <Campo id="variante" etichetta="Variante" errore={errori.variante} nota="Facoltativa. Es. nuovo contratto, contratto esistente">

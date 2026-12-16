@@ -239,7 +239,7 @@ const Legami = ({ s, modello }) => {
     if (s.verifiche.length) {
         const ultima = [...s.verifiche].sort((x, y) => y.richiestaIl.localeCompare(x.richiestaIl))[0];
         const inCorso = s.verifiche.filter(v => v.stato === 'in_corso').length;
-        righe.push(<Riga key="verifiche"><p className="font-medium text-foreground">Cliente CRIA Verifica: {s.verifiche.length} {s.verifiche.length === 1 ? 'richiesta' : 'richieste'}</p><p className="text-xs text-muted-foreground">L’ultima il {fmtData(ultima.richiestaIl)}{inCorso ? ` · ${inCorso} in corso` : ''}. Gli esiti restano nella sua area: all’anagrafica non servono.</p></Riga>);
+        righe.push(<Riga key="verifiche"><p className="font-medium text-foreground">Cliente Interrogazione del database: {s.verifiche.length} {s.verifiche.length === 1 ? 'richiesta' : 'richieste'}</p><p className="text-xs text-muted-foreground">L’ultima il {fmtData(ultima.richiestaIl)}{inCorso ? ` · ${inCorso} in corso` : ''}. Gli esiti restano nella sua area: all’anagrafica non servono.</p></Riga>);
     }
     for (const a of s.autocandidature) {
         righe.push(<Riga key={a.id}><p className="font-medium text-foreground">Certificato su autocandidatura: {STATI_AUTOCANDIDATURA[a.stato]?.etichetta.toLowerCase()}</p><p className="text-xs text-muted-foreground">Aperta il {fmtData(a.apertaIl)} · {a.prove.length} {a.prove.length === 1 ? 'prova' : 'prove'} · {a.referenze.length} {a.referenze.length === 1 ? 'referenza chiesta' : 'referenze chieste'}</p></Riga>);

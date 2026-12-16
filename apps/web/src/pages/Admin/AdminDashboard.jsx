@@ -149,7 +149,7 @@ const PanoramicaAzienda = () => {
                     <ContatoreLink percorso="/dashboard/admin/clienti" icona={UserRound} colore="bg-emerald-600"
                         etichetta="Inquilini" valore={persone.inquilini} nota="in un contratto seguito da CRIA" />
                     <ContatoreLink percorso="/dashboard/admin/clienti" icona={ShieldCheck} colore="bg-violet-500"
-                        etichetta="Clienti Verifica" valore={persone.clientiVerifica} nota="hanno comprato CRIA Verifica" />
+                        etichetta="Clienti Verifica" valore={persone.clientiVerifica} nota="hanno comprato Interrogazione del database" />
                 </div>
             </Sezione>
 

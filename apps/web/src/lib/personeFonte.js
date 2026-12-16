@@ -292,7 +292,7 @@ export const aggiornaDatiPersona = async (persona, campi, { motivo = null, attor
     return { ok: true, riga: data };
 };
 
-/** Al primo acquisto di CRIA Verifica la persona diventa cliente. */
+/** Al primo acquisto di Interrogazione del database la persona diventa cliente. */
 export const diventaCliente = async (persona) => {
     if (MODO_DEMO) {
         store.aggiorna(s => ({ ...s, ruoli: { ...s.ruoli, [persona.id]: [...new Set([...(s.ruoli?.[persona.id] || []), 'cliente'])] } }));
