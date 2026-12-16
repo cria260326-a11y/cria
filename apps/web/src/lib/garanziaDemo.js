@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CONTESTAZIONI, OGGI } from '@/data/datiDemo';
 import { MOROSITA } from '@/data/pratiche';
 import { toast } from 'sonner';
-import { chiediPassaggioLegaleDb, decidiPassaggioLegaleDb, tappaSfrattoDb, chiudiSfrattoDb,
+import { passoBonificoDb, chiediPassaggioLegaleDb, decidiPassaggioLegaleDb, tappaSfrattoDb, chiudiSfrattoDb,
     garanziaDalDatabase, useGaranziaDalDatabase, disponiIndennizzoDb, autorizzaIndennizzoDb,
     eseguiIndennizzoDb, passoRimborsoDb, proponiPianoDb, approvaPianoDb, registraContattoDb, scriviNotaDb,
 } from '@/lib/garanziaFonte';
@@ -453,10 +453,15 @@ const componiBonifici = (s, indennizzi, rimborsi = []) => {
         eseguitoDa: i.eseguitoDa, eseguitoIl: i.eseguitoIl, riferimento: i.riferimento,
         termineFinale: i.fasi.find(f => f.chiave === 'pagamento_indennizzo')?.termine || null,
     }));
-    const canoni = CANONI_GIRATI.map(b => ({
-        ...b, termineFinale: calcolaTermine({ decorrenza: b.natoIl, giorni: TERMINI.canone_girato.giorni, calendario: TERMINI.canone_girato.calendario }),
+    // Dal database arrivano i bonifici veri; senza, restano quelli di esempio.
+    const dalDb = garanziaDalDatabase()?.bonifici;
+    const canoni = (dalDb || [...CANONI_GIRATI, ...PROVVIGIONI_DA_PAGARE]).map(b => ({
+        ...b,
+        termineFinale: b.tipo === 'canone'
+            ? calcolaTermine({ decorrenza: b.natoIl, giorni: TERMINI.canone_girato.giorni, calendario: TERMINI.canone_girato.calendario })
+            : b.termineFinale || null,
     }));
-    return [...canoni, ...PROVVIGIONI_DA_PAGARE, ...daIndennizzi, ...rimborsi]
+    return [...canoni, ...daIndennizzi, ...rimborsi]
         .map(b => ({ ...b, ...(s.bonifici[b.id] || {}) }))
         .map(b => {
             const stato = b.eseguitoIl ? 'eseguito' : b.autorizzatoIl ? 'autorizzato' : b.dispostoIl ? 'disposto' : 'da_disporre';
@@ -1023,6 +1028,7 @@ export const disponiBonifico = (b, operatoreId) => {
     if (b.stato !== 'da_disporre') return rifiuto('Il bonifico non è più da disporre.');
     modifica('bonifici', b.id, { dispostoDa: operatoreId, dispostoIl: OGGI });
     if (b.tipo === 'rimborso' && nelDatabase(b.praticaOnboardingId)) anchePerDavvero(passoRimborsoDb(b.praticaOnboardingId, 'disponi'));
+    if (b.bonificoDb) anchePerDavvero(passoBonificoDb(b.bonificoDb, 'disponi'));
     return FATTO;
 };
 
@@ -1032,6 +1038,7 @@ export const autorizzaBonifico = (b, operatoreId) => {
     if (b.stato !== 'disposto') return rifiuto('Il bonifico non è in attesa di autorizzazione.');
     modifica('bonifici', b.id, { autorizzatoDa: operatoreId, autorizzatoIl: OGGI });
     if (b.tipo === 'rimborso' && nelDatabase(b.praticaOnboardingId)) anchePerDavvero(passoRimborsoDb(b.praticaOnboardingId, 'autorizza'));
+    if (b.bonificoDb) anchePerDavvero(passoBonificoDb(b.bonificoDb, 'autorizza'));
     return FATTO;
 };
 
@@ -1045,6 +1052,7 @@ export const rimandaBonifico = (b, operatoreId, motivo) => {
         rimandi: [...(b.rimandi || []), { da: operatoreId, il: OGGI, motivo: motivo.trim(), dispostoDa: b.dispostoDa }],
     });
     if (b.tipo === 'rimborso' && nelDatabase(b.praticaOnboardingId)) anchePerDavvero(passoRimborsoDb(b.praticaOnboardingId, 'rimanda', { motivo: motivo.trim() }));
+    if (b.bonificoDb) anchePerDavvero(passoBonificoDb(b.bonificoDb, 'rimanda', { motivo: motivo.trim() }));
     return FATTO;
 };
 
@@ -1056,6 +1064,7 @@ export const eseguiBonifico = (b, operatoreId) => {
     modifica('bonifici', b.id, { eseguitoDa: operatoreId, eseguitoIl: OGGI, riferimento });
     if (nelDatabase(b.indennizzoId)) anchePerDavvero(eseguiIndennizzoDb(b.indennizzoId, riferimento));
     if (b.tipo === 'rimborso' && nelDatabase(b.praticaOnboardingId)) anchePerDavvero(passoRimborsoDb(b.praticaOnboardingId, 'esegui', { riferimento }));
+    if (b.bonificoDb) anchePerDavvero(passoBonificoDb(b.bonificoDb, 'esegui', { riferimento }));
     return FATTO;
 };
 

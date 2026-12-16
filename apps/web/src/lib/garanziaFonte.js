@@ -27,6 +27,11 @@ export const caricaGaranzia = async () => {
     const { data, error } = await supabase.rpc('garanzia_visibile');
     if (error) throw error;
     caricata = data && Array.isArray(data.pratiche) ? data : null;
+    // I bonifici dei canoni e delle provvigioni: se non si leggono, restano quelli di prima.
+    if (caricata) {
+        const { data: bonifici, error: erroreBonifici } = await supabase.rpc('bonifici_da_pagare');
+        if (!erroreBonifici && Array.isArray(bonifici)) caricata = { ...caricata, bonifici };
+    }
     annuncia();
     return caricata;
 };
@@ -164,6 +169,16 @@ export const passoRimborsoDb = async (praticaId, passo, { riferimento = null, mo
     if (error) return { ok: false, messaggio: esitoErrore(error, 'Non riuscito: riprova.') };
     const { caricaPratiche } = await import('@/lib/praticheDemo');
     await caricaPratiche();
+    return { ok: true };
+};
+
+// I bonifici dei canoni e delle provvigioni stanno in bonifici_uscita: le tre firme si scrivono lì.
+export const passoBonificoDb = async (bonificoId, passo, { riferimento = null, motivo = null } = {}) => {
+    const { error } = await supabase.rpc('passo_bonifico', {
+        il_bonifico: bonificoId, il_passo: passo, il_riferimento: riferimento, il_motivo: motivo,
+    });
+    if (error) return { ok: false, messaggio: esitoErrore(error, 'Non riuscito: riprova.') };
+    await caricaGaranzia();
     return { ok: true };
 };
 
