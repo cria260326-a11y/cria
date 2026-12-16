@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,8 @@ import {
     Link as LinkIcon, BarChart3, ExternalLink, TrendingUp
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useCommercialeDb } from '@/lib/commercialeFonte';
+import { MODO_DEMO } from '@/lib/supabase';
 
 // ─── Dati mock ─────────────────────────────────────────────────────────────────
 const PROFILO_INIZIALE = {
@@ -54,7 +56,10 @@ const SESSIONI = [
     { id: 2, dispositivo: 'iPhone · Safari', posizione: 'Milano, IT', data: '2026-05-03 19:00', corrente: false },
 ];
 
-const URL_REFERENTE = `https://cri-affitti.it/signup?ref=${PROFILO_INIZIALE.codiceReferente}`;
+const PROFILO_VUOTO = {
+    id: null, nome: '', cognome: '', email: '', telefono: '', codiceFiscale: '', partitaIVA: '', iban: '',
+    codiceReferente: '', createdAt: '', ultimoAccesso: '', twoFactorEnabled: false,
+};
 
 // ─── Campo editabile ──────────────────────────────────────────────────────────
 const CampoEditabile = ({ label, value, onSave, type = 'text', icon: Icon, readonly }) => {
@@ -135,7 +140,13 @@ const Toggle = ({ label, descrizione, value, onChange }) => (
 
 // ─── Componente principale ────────────────────────────────────────────────────
 const ProfiloCommercialePage = () => {
-    const [profilo, setProfilo] = useState(PROFILO_INIZIALE);
+    const { dati } = useCommercialeDb();
+    const [profilo, setProfilo] = useState(MODO_DEMO ? PROFILO_INIZIALE : PROFILO_VUOTO);
+    useEffect(() => {
+        if (MODO_DEMO || !dati?.utente) return;
+        setProfilo(p => ({ ...p, nome: dati.utente.nome, cognome: dati.utente.cognome, codiceReferente: dati.utente.codice || '' }));
+    }, [dati]);
+    const URL_REFERENTE = `https://cri-affitti.it/signup?ref=${profilo.codiceReferente}`;
     const [preferenze, setPreferenze] = useState(PREFERENZE_INIZIALI);
     const [showPwdSection, setShowPwd] = useState(false);
     const [pwdAttuale, setPwdAttuale] = useState('');
@@ -232,7 +243,7 @@ const ProfiloCommercialePage = () => {
                             </p>
                         </div>
 
-                        {/* Statistiche utilizzo */}
+                        {MODO_DEMO && (
                         <div>
                             <p className="text-xs font-semibold text-muted-foreground uppercase mb-3 flex items-center gap-2">
                                 <BarChart3 className="w-3.5 h-3.5" /> Statistiche utilizzo
@@ -255,6 +266,7 @@ const ProfiloCommercialePage = () => {
                                 {STATISTICHE_CODICE.ultimoMese} acquisti questo mese
                             </p>
                         </div>
+                        )}
 
                     </CardContent>
                 </Card>
@@ -425,7 +437,7 @@ const ProfiloCommercialePage = () => {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border">
-                                {SESSIONI.map(s => (
+                                {(MODO_DEMO ? SESSIONI : []).map(s => (
                                     <tr key={s.id} className="hover:bg-muted/30">
                                         <td className="px-4 py-3">
                                             <div className="flex items-center gap-2 flex-wrap">

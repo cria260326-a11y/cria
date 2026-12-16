@@ -8,7 +8,10 @@ import {
     CheckCircle2, Clock, Info, FileText
 } from 'lucide-react';
 
-const PROVVIGIONI = [
+import { useCommercialeDb } from '@/lib/commercialeFonte';
+import { MODO_DEMO } from '@/lib/supabase';
+
+const PROVVIGIONI_MOCK = [
     { id: 1, data: '2026-05-03', motivo: 'Vendita CRIA Gestione', cliente: 'Sara Conti', importo: 50, stato: 'maturato' },
     { id: 2, data: '2026-05-02', motivo: 'Vendita CRIA Completo', cliente: 'Marco Esposito', importo: 100, stato: 'maturato' },
     { id: 3, data: '2026-05-01', motivo: 'Vendita CRIA Gestione', cliente: 'Chiara Lombardi', importo: 30, stato: 'maturato' },
@@ -29,6 +32,8 @@ const STATO_BADGE = {
 };
 
 const ProvvigioniCommercialePage = () => {
+    const { dati } = useCommercialeDb();
+    const PROVVIGIONI = useMemo(() => (MODO_DEMO ? PROVVIGIONI_MOCK : (dati?.provvigioni || [])), [dati]);
     const [tab, setTab] = useState('tutti');
     const [search, setSearch] = useState('');
     const [filtroDa, setDa] = useState('');
@@ -44,7 +49,7 @@ const ProvvigioniCommercialePage = () => {
         if (filtroDa) list = list.filter(p => p.data >= filtroDa);
         if (filtroA) list = list.filter(p => p.data <= filtroA);
         return list.sort((a, b) => b.data.localeCompare(a.data));
-    }, [tab, search, filtroDa, filtroA]);
+    }, [PROVVIGIONI, tab, search, filtroDa, filtroA]);
 
     const contatori = useMemo(() => {
         const maturate = PROVVIGIONI.filter(p => p.stato === 'maturato');
@@ -54,9 +59,9 @@ const ProvvigioniCommercialePage = () => {
             totalePagate: pagate.reduce((s, p) => s + p.importo, 0),
             countMaturate: maturate.length,
             countPagate: pagate.length,
-            mediaProv: PROVVIGIONI.length > 0 ? Math.round(PROVVIGIONI.reduce((s, p) => s + p.importo, 0) / PROVVIGIONI.length) : 0,
+            mediaProv: PROVVIGIONI.length > 0 ? Math.round(PROVVIGIONI.reduce((s, p) => s + Number(p.importo), 0) / PROVVIGIONI.length) : 0,
         };
-    }, []);
+    }, [PROVVIGIONI]);
 
     const TABS = [
         { id: 'tutti', label: 'Tutte', count: PROVVIGIONI.length },

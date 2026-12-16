@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { useCommercialeDb } from '@/lib/commercialeFonte';
+import { MODO_DEMO } from '@/lib/supabase';
 import { Helmet } from 'react-helmet';
 import { useParams, Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,7 +12,7 @@ import {
 } from 'lucide-react';
 
 // ─── Mock cliente ──────────────────────────────────────────────────────────────
-const CLIENTE = {
+const CLIENTE_MOCK = {
     id: 4,
     nome: 'Marco Esposito',
     email: 'marco.esposito@email.it',
@@ -59,6 +61,21 @@ const STATO_CONT = {
 
 const SchedaClienteCommercialePage = () => {
     const { id } = useParams();
+    const { dati } = useCommercialeDb();
+    const CLIENTE = useMemo(() => {
+        if (MODO_DEMO) return CLIENTE_MOCK;
+        const c = (dati?.clienti || []).find(x => String(x.id) === String(id));
+        if (!c) return { id, nome: 'Cliente non trovato', email: '', telefono: '', dataAcquisizione: new Date().toISOString().slice(0, 10), tipoAccount: '', indirizzo: '', contratti: [], provvigioni: [], contestazioni: [] };
+        return {
+            ...c, contestazioniAperte: c.contestazioni, telefono: '', tipoAccount: '', indirizzo: '',
+            contratti: (dati.contratti || []).filter(x => x.clienteId === c.id).map(x => ({
+                id: x.id, immobile: x.immobile, prodotto: x.prodotto, canone: x.canone, dataAttivazione: x.dataAttivazione,
+                durata: x.dataScadenza ? `fino al ${new Date(x.dataScadenza).toLocaleDateString('it-IT')}` : '—', stato: 'attivo', contestazioni: x.contestazioni,
+            })),
+            provvigioni: (dati.provvigioni || []).filter(p => p.clienteId === c.id),
+            contestazioni: [],
+        };
+    }, [dati, id]);
 
     const totaleProvvigione = CLIENTE.provvigioni.reduce((s, p) => s + p.importo, 0);
 
@@ -119,7 +136,7 @@ const SchedaClienteCommercialePage = () => {
                     {[
                         { label: 'Contratti generati', value: CLIENTE.contratti.length, icon: FileText, color: 'bg-blue-500' },
                         { label: 'Provvigione totale', value: fmtEur(totaleProvvigione), icon: Euro, color: 'bg-green-500' },
-                        { label: 'Contestazioni aperte', value: CLIENTE.contestazioni.length, icon: AlertTriangle, color: 'bg-amber-500' },
+                        { label: 'Contestazioni aperte', value: MODO_DEMO ? CLIENTE.contestazioni.length : Number(CLIENTE.contestazioniAperte || 0), icon: AlertTriangle, color: 'bg-amber-500' },
                     ].map(({ label, value, icon: Icon, color }) => (
                         <Card key={label}>
                             <CardContent className="pt-5 pb-4 flex items-center gap-3">

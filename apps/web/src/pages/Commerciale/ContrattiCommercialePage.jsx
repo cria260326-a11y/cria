@@ -10,8 +10,11 @@ import {
     CheckCircle2, Calendar, Euro
 } from 'lucide-react';
 
+import { useCommercialeDb } from '@/lib/commercialeFonte';
+import { MODO_DEMO } from '@/lib/supabase';
+
 // ─── Mock contratti ────────────────────────────────────────────────────────────
-const CONTRATTI = [
+const CONTRATTI_MOCK = [
     { id: 1, immobile: 'Via Roma 42, Milano', cliente: 'Marco Bianchi', clienteId: 1, prodotto: 'P1', canone: 1200, dataAttivazione: '2026-02-15', dataScadenza: '2027-02-14', stato: 'verde', contestazioni: 0, provvigione: 60 },
     { id: 2, immobile: 'Corso Venezia 18, Milano', cliente: 'Marco Bianchi', clienteId: 1, prodotto: 'P1', canone: 950, dataAttivazione: '2026-02-20', dataScadenza: '2027-02-19', stato: 'giallo', contestazioni: 1, provvigione: 30 },
     { id: 3, immobile: 'Via Dante 7, Roma', cliente: 'Marco Bianchi', clienteId: 1, prodotto: 'P2', canone: 1450, dataAttivazione: '2026-03-10', dataScadenza: '2027-03-09', stato: 'verde', contestazioni: 0, provvigione: 100 },
@@ -34,6 +37,8 @@ const PRODOTTO_LABEL = {
 };
 
 const ContrattiCommercialePage = () => {
+    const { dati } = useCommercialeDb();
+    const CONTRATTI = useMemo(() => (MODO_DEMO ? CONTRATTI_MOCK : (dati?.contratti || [])), [dati]);
     const [search, setSearch] = useState('');
     const [filtroStato, setFStato] = useState('tutti');
     const [filtroProdotto, setFProdotto] = useState('tutti');
@@ -47,14 +52,14 @@ const ContrattiCommercialePage = () => {
         if (filtroStato !== 'tutti') list = list.filter(c => c.stato === filtroStato);
         if (filtroProdotto !== 'tutti') list = list.filter(c => c.prodotto === filtroProdotto);
         return list.sort((a, b) => b.dataAttivazione.localeCompare(a.dataAttivazione));
-    }, [search, filtroStato, filtroProdotto]);
+    }, [CONTRATTI, search, filtroStato, filtroProdotto]);
 
     const contatori = useMemo(() => ({
         totali: CONTRATTI.length,
         p1: CONTRATTI.filter(c => c.prodotto === 'P1').length,
         p2: CONTRATTI.filter(c => c.prodotto === 'P2').length,
         contestati: CONTRATTI.filter(c => c.contestazioni > 0).length,
-    }), []);
+    }), [CONTRATTI]);
 
     const hasFilters = search || filtroStato !== 'tutti' || filtroProdotto !== 'tutti';
 

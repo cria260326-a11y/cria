@@ -71,6 +71,7 @@ const NAV_GROUPS = [
         items: [
             { label: 'Bonifici in uscita', path: '/dashboard/admin/bonifici', icon: Banknote },
             { label: 'Provvigioni', path: '/dashboard/admin/provvigioni', icon: Percent },
+            { label: 'Compensi commerciali', path: '/dashboard/admin/compensi-commerciali', icon: Percent, soloFunzioni: ['admin', 'resp_commerciale'] },
             { label: 'Contabilità', path: '/dashboard/admin/contabilita', icon: Calculator },
         ],
     },

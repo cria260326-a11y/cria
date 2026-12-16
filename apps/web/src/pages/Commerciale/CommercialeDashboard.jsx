@@ -9,11 +9,13 @@ import {
     Target, ExternalLink, Copy, Clock
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useCommercialeDb } from '@/lib/commercialeFonte';
+import { MODO_DEMO } from '@/lib/supabase';
 
 // ─── Mock dati ─────────────────────────────────────────────────────────────────
-const UTENTE = { nome: 'Roberto', cognome: 'Bruno', codiceReferente: 'CRIA-RB-2026' };
+const UTENTE_MOCK = { nome: 'Roberto', cognome: 'Bruno', codiceReferente: 'CRIA-RB-2026' };
 
-const STATS = {
+const STATS_MOCK = {
     clientiTotali: 28,
     clientiAttivi: 24,
     contrattiTotali: 22,
@@ -25,7 +27,7 @@ const STATS = {
     conversioni: 87, // percentuale registrazioni → acquisto
 };
 
-const ANDAMENTO = [
+const ANDAMENTO_MOCK = [
     { mese: 'Gen', valore: 580 },
     { mese: 'Feb', valore: 720 },
     { mese: 'Mar', valore: 1100 },
@@ -33,7 +35,7 @@ const ANDAMENTO = [
     { mese: 'Mag', valore: 1280 },
 ];
 
-const ATTIVITA = [
+const ATTIVITA_MOCK = [
     { id: 1, testo: 'Nuova provvigione di € 50 per Sara Conti — CRIA Gestione', data: '03/05/2026', icon: Euro, color: 'text-green-600 bg-green-50', ref: '/dashboard/commerciale/provvigioni' },
     { id: 2, testo: 'Marco Esposito ha completato l\'acquisto CRIA Completo', data: '02/05/2026', icon: CheckCircle2, color: 'text-blue-600 bg-blue-50', ref: '/dashboard/commerciale/clienti/4' },
     { id: 3, testo: 'Nuovo cliente registrato con il tuo codice — Luca Romano', data: '01/05/2026', icon: Users, color: 'text-purple-600 bg-purple-50', ref: '/dashboard/commerciale/clienti/3' },
@@ -43,11 +45,39 @@ const ATTIVITA = [
 
 const fmtEur = (n) => `€ ${n.toLocaleString('it-IT')}`;
 
-const URL_REFERENTE = `https://cri-affitti.it/signup?ref=${UTENTE.codiceReferente}`;
+const MESI_BREVI = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+
+// Dal database: gli stessi numeri della prova, calcolati sui dati veri del commerciale.
+const dalDatabase = (d) => {
+    const prov = d?.provvigioni || [];
+    const mese = new Date().toISOString().slice(0, 7);
+    const precedente = (() => { const x = new Date(); x.setDate(1); x.setMonth(x.getMonth() - 1); return x.toISOString().slice(0, 7); })();
+    const somma = (lista) => lista.reduce((s, p) => s + Number(p.importo), 0);
+    const clienti = d?.clienti || [];
+    return {
+        UTENTE: { nome: d?.utente?.nome || '', cognome: d?.utente?.cognome || '', codiceReferente: d?.utente?.codice || '' },
+        STATS: {
+            clientiTotali: clienti.length, clientiAttivi: clienti.length, contrattiTotali: (d?.contratti || []).length,
+            provvigioniMese: somma(prov.filter(p => p.data.startsWith(mese))),
+            provvigioniMesePrec: somma(prov.filter(p => p.data.startsWith(precedente))),
+            provvigioniAnno: somma(prov.filter(p => p.data.startsWith(mese.slice(0, 4)))),
+            provvigioniMaturate: somma(prov.filter(p => p.stato === 'maturato')),
+            contestazioniInfo: (d?.contratti || []).reduce((s, c) => s + Number(c.contestazioni || 0), 0),
+            conversioni: null,
+        },
+        ANDAMENTO: (d?.andamento || []).map(a => ({ mese: MESI_BREVI[Number(a.mese.slice(5)) - 1], valore: Number(a.valore) })),
+        ATTIVITA: prov.slice(0, 5).map(p => ({
+            id: p.id, testo: `Provvigione di € ${Number(p.importo).toLocaleString('it-IT')} — ${p.motivo}${p.cliente && p.cliente !== '—' ? ` (${p.cliente})` : ''}`,
+            data: new Date(p.data).toLocaleDateString('it-IT'), icon: Euro,
+            color: p.stato === 'pagato' ? 'text-amber-600 bg-amber-50' : 'text-green-600 bg-green-50', ref: '/dashboard/commerciale/provvigioni',
+        })),
+    };
+};
+
 
 // ─── Mini bar chart ────────────────────────────────────────────────────────────
 const MiniBars = ({ data, color = 'bg-primary' }) => {
-    const max = Math.max(...data.map(d => d.valore));
+    const max = Math.max(1, ...data.map(d => d.valore));
     return (
         <div className="flex items-end gap-2 h-32">
             {data.map((d, i) => (
@@ -65,7 +95,12 @@ const MiniBars = ({ data, color = 'bg-primary' }) => {
 };
 
 const CommercialeDashboard = () => {
-    const variazione = ((STATS.provvigioniMese - STATS.provvigioniMesePrec) / STATS.provvigioniMesePrec * 100).toFixed(1);
+    const { dati } = useCommercialeDb();
+    const { UTENTE, STATS, ANDAMENTO, ATTIVITA } = MODO_DEMO
+        ? { UTENTE: UTENTE_MOCK, STATS: STATS_MOCK, ANDAMENTO: ANDAMENTO_MOCK, ATTIVITA: ATTIVITA_MOCK }
+        : dalDatabase(dati);
+    const URL_REFERENTE = `https://cri-affitti.it/signup?ref=${UTENTE.codiceReferente}`;
+    const variazione = STATS.provvigioniMesePrec > 0 ? ((STATS.provvigioniMese - STATS.provvigioniMesePrec) / STATS.provvigioniMesePrec * 100).toFixed(1) : '0.0';
     const positiva = variazione > 0;
 
     const copiaLink = () => {
@@ -83,7 +118,7 @@ const CommercialeDashboard = () => {
                     {/* Intestazione */}
                     <div className="flex items-start justify-between flex-wrap gap-4">
                         <div>
-                            <h1 className="text-2xl font-bold text-foreground">Buongiorno, {UTENTE.nome} 👋</h1>
+                            <h1 className="text-2xl font-bold text-foreground">Buongiorno{UTENTE.nome ? `, ${UTENTE.nome}` : ''} 👋</h1>
                             <p className="text-sm text-muted-foreground mt-1">Ecco la situazione delle tue vendite</p>
                         </div>
                         <div className="flex gap-2 flex-wrap">
@@ -122,7 +157,7 @@ const CommercialeDashboard = () => {
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         {[
                             { label: 'Clienti totali', value: STATS.clientiTotali, sub: `${STATS.clientiAttivi} attivi`, icon: Users, color: 'bg-blue-500' },
-                            { label: 'Contratti generati', value: STATS.contrattiTotali, sub: `${STATS.conversioni}% conversione`, icon: FileText, color: 'bg-purple-500' },
+                            { label: 'Contratti generati', value: STATS.contrattiTotali, sub: STATS.conversioni != null ? `${STATS.conversioni}% conversione` : null, icon: FileText, color: 'bg-purple-500' },
                             { label: 'Provvigioni mese', value: fmtEur(STATS.provvigioniMese), sub: `${positiva ? '+' : ''}${variazione}% vs scorso`, icon: Euro, color: 'bg-green-500' },
                             { label: 'Provvigioni anno', value: fmtEur(STATS.provvigioniAnno), sub: `${fmtEur(STATS.provvigioniMaturate)} da incassare`, icon: TrendingUp, color: 'bg-amber-500' },
                         ].map(({ label, value, sub, icon: Icon, color }) => (
@@ -202,8 +237,8 @@ const CommercialeDashboard = () => {
                         </Card>
                     </div>
 
-                    {/* Performance KPI */}
-                    <Card>
+                    {/* Performance KPI (solo prova: i dati veri non hanno ancora classifica né tempi) */}
+                    {MODO_DEMO && <Card>
                         <CardHeader className="pb-3">
                             <CardTitle className="flex items-center gap-2 text-base">
                                 <Target className="w-5 h-5" /> La tua performance
@@ -229,7 +264,7 @@ const CommercialeDashboard = () => {
                                 ))}
                             </div>
                         </CardContent>
-                    </Card>
+                    </Card>}
 
                 </div>
             </div>
