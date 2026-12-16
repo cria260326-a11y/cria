@@ -10,6 +10,7 @@ import {
 import { toast } from 'sonner';
 import { creaStoreDemo, nuovoIdDemo } from '@/lib/storeDemo';
 import { apriPraticaDaContestazione } from '@/lib/garanziaDemo';
+import { garanziaDalDatabase, caricaGaranzia } from '@/lib/garanziaFonte';
 import { aggiungiGiorniLavorativi, giorniLavorativiTra, mancanoAlTermine } from '@/lib/calendario';
 import { contestazioneChiusa } from '@/lib/etichette';
 import { fmtData, nomeMese, meseSuccessivo } from '@/lib/formato';
@@ -288,11 +289,21 @@ export const mesiAttesi = (c, movimenti) => {
 };
 
 // Le rate dei piani di rientro arrivano a CRIA: il credito è suo dopo l'indennizzo.
-const rateAperte = (c, movimenti) => MOROSITA
-    .filter(p => p.contrattoId === c.id && p.piano)
-    .flatMap(p => p.piano.rate
-        .filter(r => r.stato !== 'pagata' && !movimenti.some(m => ABBINATO.includes(m.esito?.stato) && m.esito.tipo === 'rata' && m.esito.morositaId === p.id && m.esito.rata === r.n))
-        .map(r => ({ ...r, morositaId: p.id })));
+const rateAperte = (c, movimenti) => {
+    const dal = garanziaDalDatabase();
+    if (dal) {
+        // Dal database: il piano accettato più recente, le rate non ancora pagate.
+        return dal.pratiche.filter(p => p.contrattoId === c.id).flatMap(p => {
+            const piano = [...(p.piani || [])].reverse().find(x => !x.respintoIl && !x.sostituitoIl && x.accettatoIl);
+            return (piano?.rate || []).filter(r => !r.pagataIl).map(r => ({ ...r, importo: Number(r.importo), morositaId: p.id }));
+        });
+    }
+    return MOROSITA
+        .filter(p => p.contrattoId === c.id && p.piano)
+        .flatMap(p => p.piano.rate
+            .filter(r => r.stato !== 'pagata' && !movimenti.some(m => ABBINATO.includes(m.esito?.stato) && m.esito.tipo === 'rata' && m.esito.morositaId === p.id && m.esito.rata === r.n))
+            .map(r => ({ ...r, morositaId: p.id })));
+};
 
 // La proposta: cerca il codice nella causale, poi l'ordinante; controlla mese e
 // importo. «alta» vuol dire che il sistema non ha dubbi: conferma chi lavora
@@ -377,7 +388,9 @@ export const caricaMovimenti = async () => {
         registrato: { il: r.registrato?.il || r.data },
         esito: r.stato === 'da_abbinare' ? null : {
             stato: r.stato,
-            ...(r.stato === 'non_abbinabile' ? { motivo: 'altro' } : { tipo: 'canone', contrattoId: r.contrattoId, mese: r.mese }),
+            ...(r.stato === 'non_abbinabile' ? { motivo: 'altro' }
+                : r.morositaId ? { tipo: 'rata', contrattoId: r.contrattoId, morositaId: r.morositaId, rata: r.rata }
+                    : { tipo: 'canone', contrattoId: r.contrattoId, mese: r.mese }),
             da: r.da, il: r.il, nota: r.nota || null,
         },
     }));
@@ -400,7 +413,7 @@ const useMovimentiDalDatabase = () => {
 const scriviMovimento = async (funzione, argomenti) => {
     const { error } = await supabase.rpc(funzione, argomenti);
     if (error) { toast.error('Non salvato: riprova.'); return false; }
-    await Promise.all([caricaMovimenti(), caricaContratti()]).catch(() => {});
+    await Promise.all([caricaMovimenti(), caricaContratti(), caricaGaranzia()]).catch(() => {});
     return true;
 };
 
@@ -432,6 +445,9 @@ export const registraMovimento = ({ data, importo, ordinante, causale }, da) => 
 export const registraEsito = (movId, esito, da) => {
     if (movimentiDb !== null && esito.stato === 'non_abbinabile') {
         return scriviMovimento('segna_non_abbinabile', { il_movimento: movId, il_motivo: esito.motivo || null, la_nota: esito.nota || null });
+    }
+    if (movimentiDb !== null && esito.tipo === 'rata') {
+        return scriviMovimento('abbina_movimento_rata', { il_movimento: movId, la_pratica: esito.morositaId, la_rata: esito.rata, la_nota: esito.nota || null });
     }
     if (movimentiDb !== null && esito.tipo === 'canone') {
         return scriviMovimento('abbina_movimento', { il_movimento: movId, il_contratto: esito.contrattoId, il_mese: esito.mese, la_nota: esito.nota || null });
