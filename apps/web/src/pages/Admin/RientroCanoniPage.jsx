@@ -8,6 +8,7 @@ import { useProdotti, regoleDel } from '@/lib/prodottiDemo';
 import { useGaranzia, apriPraticaPerRitardo } from '@/lib/garanziaDemo';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { MODO_DEMO } from '@/lib/supabase';
 import { OGGI } from '@/data/datiDemo';
 import { fmtEuro } from '@/data/catalogo';
 import { fmtData, giorniTra, aggiungiGiorni, nomeMese } from '@/lib/formato';
@@ -80,7 +81,7 @@ const RientroCanoniPage = () => {
                 <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Canoni da rientrare</p><p className="text-2xl font-bold">{inRitardo.length}</p></CardContent></Card>
                 <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Passati al credit manager</p><p className="text-2xl font-bold">{lette.filter(x => x.passato).length}</p></CardContent></Card>
             </div>
-            {daPassare.length > 0 && (
+            {MODO_DEMO && daPassare.length > 0 && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm">
                     <span>{daPassare.length} canoni hanno superato i giorni impostati e non hanno ancora la pratica.</span>
                     <Button size="sm" onClick={passaOra}>Passa al credit manager</Button>
@@ -104,7 +105,7 @@ const RientroCanoniPage = () => {
                                 <Etichetta tono={bonifico.tono}>{bonifico.testo}</Etichetta>
                                 {r.stato === 'ricevuto' && pratica && <Etichetta tono="giallo">Canone rientrato, pratica ancora aperta: la chiude il credit manager</Etichetta>}
                                 {r.stato !== 'ricevuto' && (passato
-                                    ? <Etichetta tono="rosso">Passato al credit manager: {limite} giorni superati{pratica ? ' · ' : ' · pratica da aprire'}{pratica && <Link to={`/dashboard/admin/morosita/${pratica.id}`} className="underline">apri la pratica</Link>}</Etichetta>
+                                    ? <Etichetta tono="rosso">Passato al credit manager: {limite} giorni superati{pratica ? ' · ' : (MODO_DEMO ? ' · pratica da aprire' : ' · la apre il sistema ogni mattina')}{pratica && <Link to={`/dashboard/admin/morosita/${pratica.id}`} className="underline">apri la pratica</Link>}</Etichetta>
                                     : <Etichetta tono="grigio">{limite == null ? 'Giorni di ritardo non impostati: non passa da solo' : `Passa al credit manager dopo ${limite} giorni`}</Etichetta>)}
                             </div>
                         </div>
