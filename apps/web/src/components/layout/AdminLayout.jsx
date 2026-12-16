@@ -34,6 +34,7 @@ const NAV_GROUPS = [
         label: 'Istruttoria',
         items: [
             { label: 'Pratiche da deliberare', path: '/dashboard/admin/onboarding', icon: ClipboardList },
+            { label: 'Supervisione dell’avvocato', path: '/dashboard/admin/supervisione-avvocato', icon: ClipboardList, soloFunzioni: ['admin', 'gestore_pratica'] },
             { label: 'Ricevute P7 da controllare', path: '/dashboard/admin/ricevute-p7', icon: ClipboardList, soloFunzioni: ['admin', 'gestore_pratica'] },
         ],
     },
@@ -72,6 +73,7 @@ const NAV_GROUPS = [
         items: [
             { label: 'Bonifici in uscita', path: '/dashboard/admin/bonifici', icon: Banknote },
             { label: 'Provvigioni', path: '/dashboard/admin/provvigioni', icon: Percent },
+            { label: 'Compensi avvocati', path: '/dashboard/admin/compensi-avvocati', icon: Percent, soloFunzioni: ['admin', 'resp_amministrativo', 'incassi'] },
             { label: 'Agenzie convenzionate', path: '/dashboard/admin/agenzie', icon: Percent, soloFunzioni: ['admin', 'resp_commerciale'] },
             { label: 'Compensi commerciali', path: '/dashboard/admin/compensi-commerciali', icon: Percent, soloFunzioni: ['admin', 'resp_commerciale'] },
             { label: 'Contabilità', path: '/dashboard/admin/contabilita', icon: Calculator },
