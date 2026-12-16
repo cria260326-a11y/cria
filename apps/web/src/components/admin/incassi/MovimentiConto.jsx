@@ -78,6 +78,25 @@ export const NuovoMovimento = ({ iniziale }) => {
         setImporto(''); setOrdinante(''); setCausale('');
     };
 
+    // L'estratto conto: un file CSV con data;importo;ordinante;causale, una riga per movimento.
+    const caricaFile = async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        const righe = (await file.text()).split(/\r?\n/).map(r => r.trim()).filter(Boolean);
+        let caricati = 0;
+        righe.forEach(r => {
+            const [d, i, o, c] = r.split(/[;\t]/).map(x => x.trim());
+            const data = /^\d{2}\/\d{2}\/\d{4}$/.test(d) ? `${d.slice(6)}-${d.slice(3, 5)}-${d.slice(0, 2)}` : d;
+            const valoreRiga = leggiImporto(i);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || data > OGGI || !valoreRiga || !o || !c) return;
+            registraMovimento({ data, importo: valoreRiga, ordinante: o, causale: c }, operatoreId);
+            caricati += 1;
+        });
+        if (caricati) toast.success(`${caricati} movimenti caricati: il sistema propone gli abbinamenti`);
+        else toast.error('Nessun movimento valido: servono data;importo;ordinante;causale, una riga per movimento.');
+    };
+
     return (
         <Card>
             <CardHeader className="pb-3">
@@ -101,6 +120,10 @@ export const NuovoMovimento = ({ iniziale }) => {
                 </div>
                 {errori.map(e => <p key={e} className="text-xs text-red-700">{e}</p>)}
                 <PulsanteFunzione funzioni={INCASSI} azione={AZIONE} disabled={!pronto} onEsegui={registra}>Registra il movimento</PulsanteFunzione>
+                <label className="mt-3 block text-sm text-muted-foreground">
+                    Oppure carica l’estratto conto (CSV: data;importo;ordinante;causale)
+                    <input type="file" accept=".csv,.txt" onChange={caricaFile} className="mt-1 block text-sm" />
+                </label>
             </CardContent>
         </Card>
     );

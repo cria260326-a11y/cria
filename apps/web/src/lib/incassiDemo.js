@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { supabase, MODO_DEMO } from '@/lib/supabase';
 import { OGGI, CONTESTAZIONI } from '@/data/datiDemo';
 import { PRODOTTI, PARAMETRI, fmtEuro, nomeProdotto } from '@/data/catalogo';
 import { MOROSITA } from '@/data/pratiche';
@@ -6,12 +7,13 @@ import { FUNZIONI, nomeOperatore } from '@/data/operatori';
 import {
     REGOLE_CICLO, CONTESTAZIONI_INTERNE, DOCUMENTI_BANCARI, MOVIMENTI_CONTO, MOTIVI_CODA,
 } from '@/data/incassi';
+import { toast } from 'sonner';
 import { creaStoreDemo, nuovoIdDemo } from '@/lib/storeDemo';
 import { apriPraticaDaContestazione } from '@/lib/garanziaDemo';
 import { aggiungiGiorniLavorativi, giorniLavorativiTra, mancanoAlTermine } from '@/lib/calendario';
 import { contestazioneChiusa } from '@/lib/etichette';
 import { fmtData, nomeMese, meseSuccessivo } from '@/lib/formato';
-import { contrattiAttuali, trovaContrattoAttuale, useContratti } from '@/lib/contrattiFonte';
+import { contrattiAttuali, trovaContrattoAttuale, useContratti, caricaContratti } from '@/lib/contrattiFonte';
 import { contestazioniAttuali, useContestazioni, allaFormaDelleSchermate } from '@/lib/cicloFonte';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -359,7 +361,51 @@ export const proponiAbbinamento = (mov, movimenti) => {
     };
 };
 
+// ─── I movimenti dal database ─────────────────────────────────────────────────
+// Nel sistema vero i movimenti stanno in movimenti_banca (db/schema/60): finché non sono
+// arrivati, e nel modo demo, valgono quelli di prova.
+const EVENTO_MOVIMENTI = 'cria-movimenti';
+let movimentiDb = null;
+export const movimentiDalDatabase = () => movimentiDb !== null;
+
+export const caricaMovimenti = async () => {
+    if (MODO_DEMO) return null;
+    const { data, error } = await supabase.rpc('movimenti_visibili');
+    if (error) throw error;
+    movimentiDb = (data || []).map(r => ({
+        id: r.id, data: r.data, importo: Number(r.importo), ordinante: r.ordinante || '', causale: r.causale || '',
+        registrato: { il: r.registrato?.il || r.data },
+        esito: r.stato === 'da_abbinare' ? null : {
+            stato: r.stato,
+            ...(r.stato === 'non_abbinabile' ? { motivo: 'altro' } : { tipo: 'canone', contrattoId: r.contrattoId, mese: r.mese }),
+            da: r.da, il: r.il, nota: r.nota || null,
+        },
+    }));
+    window.dispatchEvent(new Event(EVENTO_MOVIMENTI));
+    return movimentiDb;
+};
+
+const useMovimentiDalDatabase = () => {
+    const [, ridisegna] = useState(0);
+    useEffect(() => {
+        if (MODO_DEMO) return undefined;
+        const aggiorna = () => ridisegna(n => n + 1);
+        window.addEventListener(EVENTO_MOVIMENTI, aggiorna);
+        if (movimentiDb === null) caricaMovimenti().catch(() => {});
+        return () => window.removeEventListener(EVENTO_MOVIMENTI, aggiorna);
+    }, []);
+    return movimentiDb;
+};
+
+const scriviMovimento = async (funzione, argomenti) => {
+    const { error } = await supabase.rpc(funzione, argomenti);
+    if (error) { toast.error('Non salvato: riprova.'); return false; }
+    await Promise.all([caricaMovimenti(), caricaContratti()]).catch(() => {});
+    return true;
+};
+
 const tuttiIMovimenti = (s) => {
+    if (movimentiDb !== null) return movimentiDb;
     const base = MOVIMENTI_CONTO.map(m => ({ ...m, esito: s.esiti[m.id] || m.esito, base: true }));
     const nuovi = s.nuovi.map(m => ({ ...m, esito: s.esiti[m.id] || null }));
     // Per data, i più recenti prima; a parità, quelli appena registrati.
@@ -369,6 +415,10 @@ const tuttiIMovimenti = (s) => {
 const cambiaRiconciliazione = (fn) => storeRiconciliazione.scrivi(fn(leggiRiconciliazione()));
 
 export const registraMovimento = ({ data, importo, ordinante, causale }, da) => {
+    if (movimentiDb !== null) {
+        scriviMovimento('registra_movimento_banca', { la_data: data, l_importo: importo, l_ordinante: ordinante, la_causale: causale });
+        return null;
+    }
     const mov = {
         id: nuovoIdDemo('mov'), data, importo: Math.round(importo * 100) / 100,
         ordinante: ordinante.trim().toUpperCase(), causale: causale.trim().toUpperCase(),
@@ -379,7 +429,16 @@ export const registraMovimento = ({ data, importo, ordinante, causale }, da) => 
 };
 
 // esito: { stato, tipo, contrattoId, mese | morositaId + rata, nota, motivo }
-export const registraEsito = (movId, esito, da) =>
+export const registraEsito = (movId, esito, da) => {
+    if (movimentiDb !== null && esito.stato === 'non_abbinabile') {
+        return scriviMovimento('segna_non_abbinabile', { il_movimento: movId, il_motivo: esito.motivo || null, la_nota: esito.nota || null });
+    }
+    if (movimentiDb !== null && esito.tipo === 'canone') {
+        return scriviMovimento('abbina_movimento', { il_movimento: movId, il_contratto: esito.contrattoId, il_mese: esito.mese, la_nota: esito.nota || null });
+    }
+    return registraEsitoLocale(movId, esito, da);
+};
+const registraEsitoLocale = (movId, esito, da) =>
     cambiaRiconciliazione(s => ({ ...s, esiti: { ...s.esiti, [movId]: { ...esito, da, il: OGGI } } }));
 
 export const ripristinaRiconciliazioneDemo = () => storeRiconciliazione.ripristina();
@@ -511,11 +570,12 @@ export const useCicloMensile = () => {
     const dalDatabase = useContestazioni();
     const statoContestazioni = useContestazioniDemo();
     const statoRiconciliazione = storeRiconciliazione.useStore();
+    const movimenti = useMovimentiDalDatabase();
     return useMemo(
         () => costruisci(statoContestazioni, { nuovi: [], esiti: {}, ...(statoRiconciliazione || {}) }),
         // Come in anagraficheDemo: «contratti» rifà il conto quando la fonte cambia.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [statoContestazioni, statoRiconciliazione, contratti, dalDatabase],
+        [statoContestazioni, statoRiconciliazione, contratti, dalDatabase, movimenti],
     );
 };
 
