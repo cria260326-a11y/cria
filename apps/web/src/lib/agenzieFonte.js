@@ -33,13 +33,23 @@ export const catenaContratto = async (token) => {
     if (error) throw error;
     return data || [];
 };
-export const registraContratto = async ({ nome, cognome, email, telefono, prodotto, valore, controfirma }) => {
-    const { data, error } = await supabase.rpc('agenzia_registra', {
-        il_nome: nome, il_cognome: cognome, la_email: email || '', il_telefono: telefono || '',
-        il_prodotto: prodotto, il_valore: valore === '' || valore == null ? null : Number(String(valore).replace(',', '.')), controfirma: !!controfirma,
+export const clientiAgenzia = async () => {
+    const { data, error } = await supabase.rpc('agenzia_clienti_elenco');
+    if (error) throw error;
+    return data || [];
+};
+
+// Il cliente si inserisce con i dati dell'iscrizione; il contratto nasce quando lui compra il prodotto.
+export const registraCliente = async ({ tipo, nome, cognome, ragione, piva, email, telefono }) => {
+    const { data, error } = await supabase.rpc('agenzia_registra_cliente', {
+        il_tipo: tipo, il_nome: nome || '', il_cognome: cognome || '', la_ragione: ragione || '',
+        la_piva: piva || '', la_email: email || '', il_telefono: telefono || '',
     });
-    if (error) return { ok: false, messaggio: /nome e cognome/i.test(error.message) ? 'Scrivi nome e cognome del cliente.' : /controfirma/i.test(error.message) ? 'Serve la controfirma.' : /telefono|email|unique|duplicate/i.test(error.message) ? 'Email o telefono già usati da un’altra persona.' : 'Non registrato: riprova.' };
-    return { ok: true, token: data };
+    if (error) {
+        const m = error.message || '';
+        return { ok: false, messaggio: /già iscritto/i.test(m) ? 'Questo cliente è già iscritto a CRIA.' : /email/i.test(m) && /serve/i.test(m) ? 'Scrivi l’email del cliente.' : /nome e cognome/i.test(m) ? 'Scrivi nome e cognome del cliente.' : /ragione/i.test(m) ? 'Scrivi la ragione sociale.' : /telefono|partita|unique|duplicate|check/i.test(m) ? 'Telefono o partita IVA non validi o già usati.' : 'Non registrato: riprova.' };
+    }
+    return { ok: true, id: data };
 };
 
 // Interrogazione del database — db/schema/69. Il consenso firmato si carica nella cartella dell'agenzia.
