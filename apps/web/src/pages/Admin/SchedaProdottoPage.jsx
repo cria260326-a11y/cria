@@ -19,7 +19,7 @@ import { nomeProdotto } from '@/data/catalogo';
 import {
     useProdotti, leggiModulo, moduloDa, creaProdotto, salvaProdotto, impostaFirma, cambiaAttivo, prezzoInBreve, nomeCompleto,
     etichettaTipo, perChi, annullaProgrammato, oggiProdotti, bonificoPronto, causaleCliente, formattaIbanGruppi, modelloDelCiclo,
-    TIPI_PRODOTTO, CLIENTI, INCASSO, SCELTE_SCALO, SCELTE_FIRMA, regoleDel, CAMPI_PREZZO, ETICHETTE_CAMPI, MODULO_NUOVO, PERCORSO_PRODOTTI,
+    TIPI_PRODOTTO, CLIENTI, INCASSO, SCELTE_SCALO, SCELTE_BONIFICO_PROPRIETARIO, SCELTE_FIRMA, regoleDel, CAMPI_PREZZO, ETICHETTE_CAMPI, MODULO_NUOVO, PERCORSO_PRODOTTI,
 } from '@/lib/prodottiDemo';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -112,7 +112,7 @@ const ModuloProdotto = ({ esistente, registro }) => {
     const delProprietario = m.cliente === 'proprietario';
     const quota = Boolean(esistente?.quota);
     const regole = regoleDel({ cliente: anteprima.cliente, tipo: m.tipo, incassa: anteprima.incassa, garanzia: anteprima.garanzia });
-    const haRegole = regole.scalo || regole.firma || regole.finestra || regole.indennizzo;
+    const haRegole = regole.scalo || regole.firma || regole.finestra || regole.indennizzo || regole.gestioneIncasso;
     const incluso = Boolean(esistente?.incluso);
     const aCria = m.incassa === 'cria' && m.tipo === 'percentuale_canone';
     const bonificoAnteprima = { ...anteprima.bonifico, iban: anteprima.bonifico.iban || (m.iban.trim() ? formattaIbanGruppi(m.iban) : null) };
@@ -296,6 +296,19 @@ const ModuloProdotto = ({ esistente, registro }) => {
                                     <Campo id="finestraSegnalazione" etichetta="Finestra di segnalazione" errore={errori.finestraSegnalazione} nota="Giorni a disposizione del proprietario per segnalare il canone del mese. Oltre, il mese risulta «non rilevato».">
                                         <div className="flex items-center gap-2">
                                             <Input {...campo('finestraSegnalazione')} inputMode="numeric" className="max-w-[6rem]" />
+                                            <span className="text-sm text-muted-foreground">giorni</span>
+                                        </div>
+                                    </Campo>
+                                )}
+                                {regole.gestioneIncasso && (
+                                    <Campo id="bonificoProprietario" etichetta="Quando parte il bonifico al proprietario" nota="Si può togliere la scelta cliccando di nuovo.">
+                                        <Scelta id="bonificoProprietario" opzioni={SCELTE_BONIFICO_PROPRIETARIO} valore={m.bonificoProprietario} onScegli={v => cambia('bonificoProprietario', m.bonificoProprietario === v ? '' : v)} />
+                                    </Campo>
+                                )}
+                                {regole.gestioneIncasso && (
+                                    <Campo id="giorniRitardoIncasso" etichetta="Giorni di ritardo prima del credit manager" errore={errori.giorniRitardoIncasso} nota="Se il canone non è rientrato dopo questi giorni dalla scadenza, passa da solo al credit manager per il recupero. Vuoto: non passa.">
+                                        <div className="flex items-center gap-2">
+                                            <Input {...campo('giorniRitardoIncasso')} inputMode="numeric" className="max-w-[6rem]" />
                                             <span className="text-sm text-muted-foreground">giorni</span>
                                         </div>
                                     </Campo>

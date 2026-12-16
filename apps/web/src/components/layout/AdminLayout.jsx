@@ -2,7 +2,7 @@ import React from 'react';
 import {
     LayoutDashboard, CalendarClock, Users, GitMerge, Home, ClipboardList, Bell, Scale, CreditCard,
     ArrowLeftRight, ShieldAlert, HandCoins, Umbrella, Banknote, Percent, Calculator, Mail, Smartphone,
-    MessageSquare, HelpCircle, Package, ShoppingCart, UserCog, Settings, Type, Gauge, ListChecks, ShieldCheck, Workflow, Receipt, Truck, Wallet, FolderOpen, Briefcase,
+    MessageSquare, HelpCircle, Package, ShoppingCart, UserCog, Settings, Type, Gauge, ListChecks, ShieldCheck, Workflow, Receipt, Truck, Wallet, FolderOpen, Briefcase, Undo2,
 } from 'lucide-react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { FUNZIONI, REPARTI } from '@/data/operatori';
@@ -44,6 +44,7 @@ const NAV_GROUPS = [
             { label: 'Contestazioni', path: '/dashboard/admin/contestazioni', icon: Scale },
             { label: 'Pagamenti', path: '/dashboard/admin/pagamenti', icon: CreditCard },
             { label: 'Riconciliazione', path: '/dashboard/admin/riconciliazione', icon: ArrowLeftRight },
+            { label: 'Rientro dei canoni', path: '/dashboard/admin/rientro-canoni', icon: Undo2 },
         ],
     },
     {
