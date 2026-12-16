@@ -103,6 +103,10 @@ import RientroCanoniPage from '@/pages/Admin/RientroCanoniPage';
 import AmministrazionePage from '@/pages/Admin/AmministrazionePage';
 import CompensiCommercialiPage from '@/pages/Admin/CompensiCommercialiPage';
 import AgenziePage from '@/pages/Admin/AgenziePage';
+import SupervisioneAvvocatoAdminPage from '@/pages/Admin/SupervisioneAvvocatoAdminPage';
+import CompensiAvvocatiPage from '@/pages/Admin/CompensiAvvocatiPage';
+import AccordiAvvocatoPage from '@/pages/Avvocato/AccordiAvvocatoPage';
+import SupervisioneAvvocatoPage from '@/pages/Avvocato/SupervisioneAvvocatoPage';
 import RicevuteP7Page from '@/pages/Admin/RicevuteP7Page';
 import RicevutePage from '@/pages/Inquilino/RicevutePage';
 import AgenziaLayout from '@/components/layout/AgenziaLayout';
@@ -271,6 +275,8 @@ function App() {
                <Route path="/dashboard/admin/indennizzi" element={<AdminLayout><IndennizziPage /></AdminLayout>} />
                <Route path="/dashboard/admin/riassicurazione" element={<AdminLayout><RiassicurazionePage /></AdminLayout>} />
                <Route path="/dashboard/admin/agenzie" element={<AdminLayout><AgenziePage /></AdminLayout>} />
+               <Route path="/dashboard/admin/supervisione-avvocato" element={<AdminLayout><SupervisioneAvvocatoAdminPage /></AdminLayout>} />
+               <Route path="/dashboard/admin/compensi-avvocati" element={<AdminLayout><CompensiAvvocatiPage /></AdminLayout>} />
                <Route path="/dashboard/admin/ricevute-p7" element={<AdminLayout><RicevuteP7Page /></AdminLayout>} />
                <Route path="/dashboard/admin/compensi-commerciali" element={<AdminLayout><CompensiCommercialiPage /></AdminLayout>} />
                <Route path="/dashboard/admin/amministrazione/:registro" element={<AdminLayout><AmministrazionePage /></AdminLayout>} />
@@ -313,6 +319,8 @@ function App() {
                <Route path="/dashboard/avvocato" element={<AvvocatoLayout><AvvocatoDashboard /></AvvocatoLayout>} />
                <Route path="/dashboard/avvocato/coda" element={<AvvocatoLayout><CodaLavoroPage /></AvvocatoLayout>} />
                <Route path="/dashboard/avvocato/sfratti" element={<AvvocatoLayout><SfrattiPage /></AvvocatoLayout>} />
+               <Route path="/dashboard/avvocato/accordi" element={<AvvocatoLayout><AccordiAvvocatoPage /></AvvocatoLayout>} />
+               <Route path="/dashboard/avvocato/supervisione" element={<AvvocatoLayout><SupervisioneAvvocatoPage /></AvvocatoLayout>} />
                <Route path="/dashboard/avvocato/clienti" element={<AvvocatoLayout><ClientiAssegnatiPage /></AvvocatoLayout>} />
                <Route path="/dashboard/avvocato/clienti/:id" element={<AvvocatoLayout><SchedaClienteAvvocatoPage /></AvvocatoLayout>} />
                <Route path="/dashboard/avvocato/scadenze" element={<AvvocatoLayout><ScadenzeAvvocatoPage /></AvvocatoLayout>} />
