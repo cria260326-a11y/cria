@@ -36,13 +36,14 @@ Deno.serve(async (req) => {
         const ai = await fetch('https://api.anthropic.com/v1/messages', {
             method: 'POST',
             headers: { 'x-api-key': Deno.env.get('ANTHROPIC_API_KEY')!, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-            body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 500, messages: [{ role: 'user', content: [blocco, { type: 'text', text: ISTRUZIONI }] }] }),
+            body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 1000, messages: [{ role: 'user', content: [blocco, { type: 'text', text: ISTRUZIONI }] }] }),
         });
         if (!ai.ok) { console.error('anthropic', ai.status, await ai.text()); return risposta({ errore: 'Lettura non riuscita' }, 502); }
-        const testo = (await ai.json()).content?.[0]?.text || '';
+        const corpo = await ai.json();
+        const testo = (corpo.content || []).filter((b: any) => b.type === 'text').map((b: any) => b.text).join('\n');
         const m = testo.match(/\{[\s\S]*\}/);
-        let lettura: Record<string, unknown> = { leggibile: false, certezza: 0 };
-        try { if (m) lettura = JSON.parse(m[0]); } catch (_) { /* resta non leggibile */ }
+        let lettura: Record<string, unknown> = { leggibile: false, certezza: 0, grezzo: testo.slice(0, 600), stop: corpo.stop_reason };
+        try { if (m) lettura = JSON.parse(m[0]); } catch (_) { /* resta non leggibile, con la risposta grezza */ }
 
         const { data: esito, error: e2 } = await servizio.rpc('p7_esito_lettura', { la_ricevuta: id, la_lettura: lettura });
         if (e2) { console.error('esito', e2); return risposta({ errore: 'Esito non registrato' }, 500); }
