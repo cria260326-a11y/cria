@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { supabase, MODO_DEMO } from '@/lib/supabase';
 import { Helmet } from 'react-helmet';
 import { toast } from 'sonner';
 import { Card, CardContent } from '@/components/ui/card';
@@ -29,6 +30,33 @@ const ESEMPI = [
     { etichetta: 'codice con un carattere sbagliato', dati: { data: OGGI, importo: '1.100,00', ordinante: 'COLOMBO DAVIDE', causale: 'CRIA-7Q4K-2M9B OTTOBRE' } },
     { etichetta: 'canone di un contratto dove incassa il proprietario', dati: { data: OGGI, importo: '1.400,00', ordinante: 'ROSSI MARIO', causale: 'CRIA-9WEN-4RB2 OTTOBRE' } },
 ];
+
+// L'interruttore sta in impostazioni: spento, ogni abbinamento lo conferma chi lavora gli incassi.
+// Acceso, quando ci sarà il collegamento alla banca, i casi certi si abbineranno da soli.
+const InterruttoreAbbinamento = () => {
+    const [attivo, setAttivo] = useState(null);
+    useEffect(() => {
+        supabase.from('impostazioni').select('valore').eq('chiave', 'abbinamento_senza_conferma').maybeSingle()
+            .then(({ data }) => setAttivo(data?.valore === true));
+    }, []);
+    if (attivo === null) return null;
+    const cambia = async () => {
+        const nuovo = !attivo;
+        const { error } = await supabase.rpc('imposta_abbinamento_senza_conferma', { attivo: nuovo });
+        if (error) return toast.error('Non salvato: riprova.');
+        setAttivo(nuovo);
+        toast.success(nuovo ? 'Abbinamento senza conferma acceso.' : 'Abbinamento senza conferma spento.');
+    };
+    return (
+        <Card><CardContent className="p-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+            <div>
+                <p className="font-medium">Abbinamento senza conferma: {attivo ? 'acceso' : 'spento'}</p>
+                <p className="text-muted-foreground">{attivo ? 'I casi certi si abbineranno da soli, appena ci sarà il collegamento con la banca.' : 'Ogni abbinamento lo conferma chi lavora gli incassi.'}</p>
+            </div>
+            <button type="button" onClick={cambia} className="rounded-md border border-input px-3 py-1.5 font-medium hover:bg-muted">{attivo ? 'Spegni' : 'Accendi'}</button>
+        </CardContent></Card>
+    );
+};
 
 const RiconciliazionePage = () => {
     const dati = useCicloMensile();
@@ -77,6 +105,8 @@ const RiconciliazionePage = () => {
                 <Numero etichetta="Non abbinabili" valore={nonAbbinabili.length} nota="da restituire" />
                 <Numero etichetta="Incassato nel mese" valore={fmtEuro(incassato, 2)} tono="buono" />
             </div>
+
+            {!MODO_DEMO && operatore?.funzione === 'admin' && <InterruttoreAbbinamento />}
 
             {soloNumeri ? (
                 <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">I movimenti li vede chi lavora gli incassi, la tesoreria e l’amministrazione.</CardContent></Card>
