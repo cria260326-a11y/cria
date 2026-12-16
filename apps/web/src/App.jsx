@@ -103,6 +103,8 @@ import RientroCanoniPage from '@/pages/Admin/RientroCanoniPage';
 import AmministrazionePage from '@/pages/Admin/AmministrazionePage';
 import CompensiCommercialiPage from '@/pages/Admin/CompensiCommercialiPage';
 import AgenziePage from '@/pages/Admin/AgenziePage';
+import RicevuteP7Page from '@/pages/Admin/RicevuteP7Page';
+import RicevutePage from '@/pages/Inquilino/RicevutePage';
 import AgenziaLayout from '@/components/layout/AgenziaLayout';
 import AgenziaDashboard from '@/pages/Agenzia/AgenziaDashboard';
 import AgenziaContrattiPage from '@/pages/Agenzia/AgenziaContrattiPage';
@@ -269,6 +271,7 @@ function App() {
                <Route path="/dashboard/admin/indennizzi" element={<AdminLayout><IndennizziPage /></AdminLayout>} />
                <Route path="/dashboard/admin/riassicurazione" element={<AdminLayout><RiassicurazionePage /></AdminLayout>} />
                <Route path="/dashboard/admin/agenzie" element={<AdminLayout><AgenziePage /></AdminLayout>} />
+               <Route path="/dashboard/admin/ricevute-p7" element={<AdminLayout><RicevuteP7Page /></AdminLayout>} />
                <Route path="/dashboard/admin/compensi-commerciali" element={<AdminLayout><CompensiCommercialiPage /></AdminLayout>} />
                <Route path="/dashboard/admin/amministrazione/:registro" element={<AdminLayout><AmministrazionePage /></AdminLayout>} />
                <Route path="/dashboard/admin/rientro-canoni" element={<AdminLayout><RientroCanoniPage /></AdminLayout>} />
@@ -296,6 +299,7 @@ function App() {
                <Route path="/dashboard/inquilino" element={<InquilinoLayout><TenantDashboard /></InquilinoLayout>} />
                <Route path="/dashboard/inquilino/contratto" element={<InquilinoLayout><ContrattoInquilinoPage /></InquilinoLayout>} />
                <Route path="/dashboard/inquilino/pagamenti" element={<InquilinoLayout><PagamentiInquilinoPage /></InquilinoLayout>} />
+               <Route path="/dashboard/inquilino/ricevute" element={<InquilinoLayout><RicevutePage /></InquilinoLayout>} />
                <Route path="/dashboard/inquilino/segnalazioni" element={<InquilinoLayout><SegnalazioniInquilinoPage /></InquilinoLayout>} />
                <Route path="/dashboard/inquilino/contestazioni" element={<InquilinoLayout><ContestazionePageInquilino /></InquilinoLayout>} />
                <Route path="/dashboard/inquilino/contestazioni/:id" element={<InquilinoLayout><ContestazionePageInquilino /></InquilinoLayout>} />
