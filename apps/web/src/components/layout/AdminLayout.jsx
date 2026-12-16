@@ -2,7 +2,7 @@ import React from 'react';
 import {
     LayoutDashboard, CalendarClock, Users, GitMerge, Home, ClipboardList, Bell, Scale, CreditCard,
     ArrowLeftRight, ShieldAlert, HandCoins, Umbrella, Banknote, Percent, Calculator, Mail, Smartphone,
-    MessageSquare, HelpCircle, Package, ShoppingCart, UserCog, Settings, Type, Gauge, ListChecks, ShieldCheck, Workflow,
+    MessageSquare, HelpCircle, Package, ShoppingCart, UserCog, Settings, Type, Gauge, ListChecks, ShieldCheck, Workflow, Receipt, Truck, Wallet, FolderOpen, Briefcase,
 } from 'lucide-react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { FUNZIONI, REPARTI } from '@/data/operatori';
@@ -55,6 +55,17 @@ const NAV_GROUPS = [
         ],
     },
     {
+        label: 'Amministrazione',
+        soloFunzioni: ['admin', 'resp_amministrativo', 'amministrazione', 'commercialista', 'it'],
+        items: [
+            { label: 'Fatture', path: '/dashboard/admin/amministrazione/fatture', icon: Receipt },
+            { label: 'Fornitori e contratti', path: '/dashboard/admin/amministrazione/fornitori', icon: Truck },
+            { label: 'Note spese', path: '/dashboard/admin/amministrazione/noteSpese', icon: Wallet },
+            { label: 'Documenti e scadenze', path: '/dashboard/admin/amministrazione/documenti', icon: FolderOpen },
+            { label: 'Professionisti esterni', path: '/dashboard/admin/amministrazione/professionisti', icon: Briefcase },
+        ],
+    },
+    {
         label: 'Tesoreria e conti',
         items: [
             { label: 'Bonifici in uscita', path: '/dashboard/admin/bonifici', icon: Banknote },
@@ -103,6 +114,7 @@ const FunzioneInTestata = ({ operatore }) => (
 
 // Le voci che non sono di chi guarda non compaiono nel menu.
 const menuPer = (operatore) => NAV_GROUPS
+    .filter(g => !g.soloFunzioni || g.soloFunzioni.includes(operatore?.funzione))
     .map(g => ({ ...g, items: g.items.filter(v => (!v.soloAdmin || operatore?.funzione === 'admin') && (!v.soloFunzioni || v.soloFunzioni.includes(operatore?.funzione))) }))
     .filter(g => g.items.length > 0);
 

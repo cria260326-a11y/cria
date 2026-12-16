@@ -19,7 +19,7 @@ export const INCOMPATIBILITA = [
 ];
 
 // Tutte le funzioni che lavorano sui casi: fuori restano direzione, DPO e prodotto.
-const OPERATIVE = ['responsabile_operativo', 'istruttoria', 'incassi', 'assistenza', 'archivio', 'gestore_pratica', 'indennizzi', 'tesoreria', 'resp_amministrativo', 'resp_legale'];
+const OPERATIVE = ['responsabile_operativo', 'istruttoria', 'incassi', 'assistenza', 'archivio', 'gestore_pratica', 'indennizzi', 'tesoreria', 'resp_amministrativo', 'amministrazione', 'resp_legale'];
 
 /**
  * Le azioni sensibili.
