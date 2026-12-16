@@ -102,6 +102,7 @@ import ScadenzePage from '@/pages/Admin/ScadenzePage';
 import RientroCanoniPage from '@/pages/Admin/RientroCanoniPage';
 import AmministrazionePage from '@/pages/Admin/AmministrazionePage';
 import CompensiCommercialiPage from '@/pages/Admin/CompensiCommercialiPage';
+import AgenziePage from '@/pages/Admin/AgenziePage';
 import NotifichePage from '@/pages/Admin/NotifichePage';
 import TestiPage from '@/pages/Admin/TestiPage';
 import VisibilitaPage from '@/pages/Admin/VisibilitaPage';
@@ -263,6 +264,7 @@ function App() {
                <Route path="/dashboard/admin/morosita/:id" element={<AdminLayout><SchedaMorositaAdminPage /></AdminLayout>} />
                <Route path="/dashboard/admin/indennizzi" element={<AdminLayout><IndennizziPage /></AdminLayout>} />
                <Route path="/dashboard/admin/riassicurazione" element={<AdminLayout><RiassicurazionePage /></AdminLayout>} />
+               <Route path="/dashboard/admin/agenzie" element={<AdminLayout><AgenziePage /></AdminLayout>} />
                <Route path="/dashboard/admin/compensi-commerciali" element={<AdminLayout><CompensiCommercialiPage /></AdminLayout>} />
                <Route path="/dashboard/admin/amministrazione/:registro" element={<AdminLayout><AmministrazionePage /></AdminLayout>} />
                <Route path="/dashboard/admin/rientro-canoni" element={<AdminLayout><RientroCanoniPage /></AdminLayout>} />
@@ -314,6 +316,7 @@ function App() {
                <Route path="/dashboard/commerciale/clienti" element={<CommercialeLayout><MieiClientiPage /></CommercialeLayout>} />
                <Route path="/dashboard/commerciale/clienti/:id" element={<CommercialeLayout><SchedaClienteCommercialePage /></CommercialeLayout>} />
                <Route path="/dashboard/commerciale/contratti" element={<CommercialeLayout><ContrattiCommercialePage /></CommercialeLayout>} />
+               <Route path="/dashboard/commerciale/agenzie" element={<CommercialeLayout><AgenziePage /></CommercialeLayout>} />
                <Route path="/dashboard/commerciale/provvigioni" element={<CommercialeLayout><ProvvigioniCommercialePage /></CommercialeLayout>} />
                <Route path="/dashboard/commerciale/assistenza" element={<CommercialeLayout><AssistenzaCommercialePage /></CommercialeLayout>} />
                <Route path="/dashboard/commerciale/profilo" element={<CommercialeLayout><ProfiloCommercialePage /></CommercialeLayout>} />
