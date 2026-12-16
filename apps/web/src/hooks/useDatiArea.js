@@ -43,12 +43,15 @@ export const useDatiProprietario = () => {
     }, [persona, esiti, tutti, documenti, dalDatabase]);
 };
 
-// Le ricevute P7 già pagate valgono come mesi pagati, se il mese non c'è già fra quelli dei contratti.
-const mesiDaRicevute = (ricevute, mesiGia) => {
-    const gia = new Set(mesiGia.map(m => m.mese));
-    return ricevute
-        .filter(r => r.stato === 'pagato' && r.pagatoIl && !gia.has(r.mese))
+// Le ricevute P7 già pagate valgono come mesi pagati: sostituiscono un mese non segnalato dal proprietario
+// e riempiono un mese assente. Un mese già segnalato dal proprietario (pagato, insoluto, contestato) non cambia.
+const unisciRicevute = (mesi, ricevute) => {
+    const segnalati = new Set(mesi.filter(m => m.stato !== 'non_rilevato').map(m => m.mese));
+    const nuovi = ricevute
+        .filter(r => r.stato === 'pagato' && r.pagatoIl && !segnalati.has(r.mese))
         .map(r => ({ mese: r.mese, stato: 'pagato', giorno: Number(String(r.pagatoIl).slice(8, 10)) || 1 }));
+    const sostituiti = new Set(nuovi.map(n => n.mese));
+    return [...mesi.filter(m => !(m.stato === 'non_rilevato' && sostituiti.has(m.mese))), ...nuovi];
 };
 
 export const useDatiInquilino = () => {
@@ -70,7 +73,7 @@ export const useDatiInquilino = () => {
             persona,
             contratti,
             // Il semaforo della persona, non del singolo contratto (documento §13.3).
-            analisiPersona: (() => { const mesi = contratti.flatMap(c => c.mesi); return analizzaMesi([...mesi, ...mesiDaRicevute(ricevuteP7, mesi)]); })(),
+            analisiPersona: (() => { const mesi = contratti.flatMap(c => c.mesi); return analizzaMesi(unisciRicevute(mesi, ricevuteP7)); })(),
             contestazioni: contestazioniDi(contratti, dalDatabase, esiti),
             documenti: documentiDellaPersona(documenti, persona?.id, contratti),
         };
