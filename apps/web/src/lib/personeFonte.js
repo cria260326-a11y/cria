@@ -42,7 +42,7 @@ export const ETICHETTE_CAMPI = {
 
 // Cosa fa una persona in CRIA → l'area da cui guarda.
 const AREA_DEL_RUOLO = {
-    admin: 'admin', interno: 'admin', proprietario: 'locatore', inquilino: 'inquilino', cliente: 'cliente', commerciale: 'commerciale', avvocato: 'avvocato',
+    admin: 'admin', interno: 'admin', proprietario: 'locatore', inquilino: 'inquilino', cliente: 'cliente', commerciale: 'commerciale', agenzia: 'agenzia', avvocato: 'avvocato',
 };
 
 /** Da una riga del database (con i suoi ruoli) alla persona come la usano le pagine. */
@@ -120,8 +120,13 @@ export const caricaMiaPersona = async (utenteId) => {
     const { data: riga, error } = await supabase.from('persone').select('*').eq('utente_id', utenteId).maybeSingle();
     if (error) throw error;
     if (!riga) return null;
-    const { data: ruoli, error: e2 } = await supabase.from('ruoli').select('ruolo, funzione').eq('persona_id', riga.id);
+    let { data: ruoli, error: e2 } = await supabase.from('ruoli').select('ruolo, funzione').eq('persona_id', riga.id);
     if (e2) throw e2;
+    // Chi si è iscritto come agenzia e ha una convenzione attiva viene collegato da solo.
+    if (riga.tipo_account === 'agenzia' && !(ruoli || []).some(r => r.ruolo === 'agenzia')) {
+        const { data: collegata } = await supabase.rpc('agenzia_collega');
+        if (collegata) ({ data: ruoli } = await supabase.from('ruoli').select('ruolo, funzione').eq('persona_id', riga.id));
+    }
     return personaDaRiga(riga, ruoli || []);
 };
 

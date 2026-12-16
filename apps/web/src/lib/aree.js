@@ -1,4 +1,4 @@
-import { Home, KeyRound, Search, Briefcase, Scale, Shield } from 'lucide-react';
+import { Home, KeyRound, Search, Briefcase, Scale, Shield, Building2 } from 'lucide-react';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // AREE DELLA PIATTAFORMA
@@ -37,6 +37,13 @@ export const AREE = {
         profilo: '/dashboard/commerciale/profilo',
         icona: Briefcase,
     },
+    agenzia: {
+        etichetta: 'Agenzia',
+        cappello: 'Area agenzia',
+        home: '/dashboard/agenzia',
+        profilo: '/profilo',
+        icona: Building2,
+    },
     avvocato: {
         etichetta: 'Avvocato',
         cappello: 'Area legale',
@@ -54,7 +61,7 @@ export const AREE = {
 };
 
 // Ordine in cui le aree compaiono nel selettore.
-export const ORDINE_AREE = ['locatore', 'inquilino', 'cliente', 'commerciale', 'avvocato', 'admin'];
+export const ORDINE_AREE = ['locatore', 'inquilino', 'cliente', 'commerciale', 'agenzia', 'avvocato', 'admin'];
 
 // Il verso della posizione decide l'area. Coobbligato, garante e delegato non
 // hanno ancora un'area progettata: finché non c'è, non compaiono nel selettore.

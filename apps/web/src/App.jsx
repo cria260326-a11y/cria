@@ -103,6 +103,9 @@ import RientroCanoniPage from '@/pages/Admin/RientroCanoniPage';
 import AmministrazionePage from '@/pages/Admin/AmministrazionePage';
 import CompensiCommercialiPage from '@/pages/Admin/CompensiCommercialiPage';
 import AgenziePage from '@/pages/Admin/AgenziePage';
+import AgenziaLayout from '@/components/layout/AgenziaLayout';
+import AgenziaDashboard from '@/pages/Agenzia/AgenziaDashboard';
+import AgenziaContrattiPage from '@/pages/Agenzia/AgenziaContrattiPage';
 import NotifichePage from '@/pages/Admin/NotifichePage';
 import TestiPage from '@/pages/Admin/TestiPage';
 import VisibilitaPage from '@/pages/Admin/VisibilitaPage';
@@ -312,6 +315,8 @@ function App() {
                <Route path="/dashboard/avvocato/profilo" element={<AvvocatoLayout><ProfiloAvvocatoPage /></AvvocatoLayout>} />
 
                {/* ─── COMMERCIALE ─────────────────────────────────────────────── */}
+               <Route path="/dashboard/agenzia" element={<AgenziaLayout><AgenziaDashboard /></AgenziaLayout>} />
+               <Route path="/dashboard/agenzia/contratti" element={<AgenziaLayout><AgenziaContrattiPage /></AgenziaLayout>} />
                <Route path="/dashboard/commerciale" element={<CommercialeLayout><CommercialeDashboard /></CommercialeLayout>} />
                <Route path="/dashboard/commerciale/clienti" element={<CommercialeLayout><MieiClientiPage /></CommercialeLayout>} />
                <Route path="/dashboard/commerciale/clienti/:id" element={<CommercialeLayout><SchedaClienteCommercialePage /></CommercialeLayout>} />
