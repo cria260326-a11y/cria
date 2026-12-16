@@ -19,8 +19,9 @@ Deno.serve(async (req) => {
         const { data: u } = await utente.auth.getUser();
         if (!u?.user) return risposta({ errore: 'Accesso richiesto' }, 401);
 
-        const { data: r } = await servizio.from('ricevute_p7').select('id, percorso, persone!inner(utente_id)').eq('id', id).single();
-        if (!r || (r as any).persone.utente_id !== u.user.id) return risposta({ errore: 'Non trovata' }, 404);
+        const { data: r } = await servizio.from('ricevute_p7').select('id, percorso, persona_id').eq('id', id).maybeSingle();
+        const { data: p } = r ? await servizio.from('persone').select('utente_id').eq('id', r.persona_id).maybeSingle() : { data: null };
+        if (!r || !p || p.utente_id !== u.user.id) return risposta({ errore: 'Non trovata' }, 404);
 
         const { data: file, error: e1 } = await servizio.storage.from('documenti').download(r.percorso);
         if (e1 || !file) return risposta({ errore: 'File non trovato' }, 404);
@@ -37,16 +38,17 @@ Deno.serve(async (req) => {
             headers: { 'x-api-key': Deno.env.get('ANTHROPIC_API_KEY')!, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
             body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 500, messages: [{ role: 'user', content: [blocco, { type: 'text', text: ISTRUZIONI }] }] }),
         });
-        if (!ai.ok) return risposta({ errore: 'Lettura non riuscita' }, 502);
+        if (!ai.ok) { console.error('anthropic', ai.status, await ai.text()); return risposta({ errore: 'Lettura non riuscita' }, 502); }
         const testo = (await ai.json()).content?.[0]?.text || '';
         const m = testo.match(/\{[\s\S]*\}/);
         let lettura: Record<string, unknown> = { leggibile: false, certezza: 0 };
         try { if (m) lettura = JSON.parse(m[0]); } catch (_) { /* resta non leggibile */ }
 
         const { data: esito, error: e2 } = await servizio.rpc('p7_esito_lettura', { la_ricevuta: id, la_lettura: lettura });
-        if (e2) return risposta({ errore: 'Esito non registrato' }, 500);
+        if (e2) { console.error('esito', e2); return risposta({ errore: 'Esito non registrato' }, 500); }
         return risposta({ esito });
-    } catch (_) {
-        return risposta({ errore: 'Errore' }, 500);
+    } catch (e) {
+        console.error('p7-leggi-ricevuta', e);
+        return risposta({ errore: 'Errore', dettaglio: String((e as Error)?.message || e) }, 500);
     }
 });
