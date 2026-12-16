@@ -98,13 +98,13 @@ export const MODELLI_EMAIL = {
     contestazione_aperta: { nome: 'Contestazione aperta', a: 'Proprietario e inquilino', automatico: true, quando: 'All’apertura, a entrambe le parti' },
     contestazione_aggiornata: { nome: 'Contestazione: aggiornamento', a: 'Proprietario e inquilino', automatico: true, quando: 'A ogni cambio di stato, a entrambe le parti' },
     contestazione_decisa: { nome: 'Contestazione decisa', a: 'Proprietario e inquilino', automatico: true, quando: 'Alla decisione di CRIA, a entrambe le parti' },
-    quota_ricevuta: { nome: 'Quota di iscrizione ricevuta', a: 'Proprietario', automatico: true, quando: 'All’avvio della pratica' },
+    quota_ricevuta: { nome: 'Istruttoria ricevuta', a: 'Proprietario', automatico: true, quando: 'All’avvio della pratica' },
     invito_candidato: { nome: 'Invito al candidato', a: 'Candidato inquilino', automatico: true, quando: 'Quando il proprietario lo invita: il link personale va anche per SMS' },
     verifica_conclusa: { nome: 'Verifica conclusa: il prezzo è pronto', a: 'Proprietario', automatico: true, quando: 'Alla delibera' },
     pagamento_ricevuto: { nome: 'Pagamento ricevuto', a: 'Proprietario', automatico: true, quando: 'Al pagamento, quando il prezzo si congela' },
     contratto_firmato: { nome: 'Contratto di servizio firmato', a: 'Proprietario', automatico: true, quando: 'Alla firma' },
-    verifica_richiesta: { nome: 'CRIA Verifica: richiesta ricevuta', a: 'Cliente', automatico: true, quando: 'Al pagamento della richiesta' },
-    verifica_esito_pronto: { nome: 'CRIA Verifica: risultato pronto', a: 'Cliente', automatico: true, quando: 'Quando l’esito è pronto', nota: 'Non contiene l’esito: dice solo di accedere' },
+    verifica_richiesta: { nome: 'Interrogazione del database: richiesta ricevuta', a: 'Cliente', automatico: true, quando: 'Al pagamento della richiesta' },
+    verifica_esito_pronto: { nome: 'Interrogazione del database: risultato pronto', a: 'Cliente', automatico: true, quando: 'Quando l’esito è pronto', nota: 'Non contiene l’esito: dice solo di accedere' },
     autocandidatura_avviata: { nome: 'Autocandidatura avviata', a: 'Inquilino', automatico: true, quando: 'Al pagamento' },
     referenza_richiesta: { nome: 'Richiesta di referenza', a: 'Precedente proprietario', automatico: true, quando: 'Solo se l’inquilino la chiede, al recapito del contratto' },
     morosita_aperta: { nome: 'Pratica di morosità aperta', a: 'Proprietario', automatico: true, quando: 'Il giorno dopo la chiusura del mese senza incasso' },
@@ -323,7 +323,7 @@ const emailDellePratiche = (pratiche) => pratiche.flatMap(p => {
     if (p.quotaPagataIl) {
         out.push(email(`em-quota-${p.id}`, 'quota_ricevuta', proprietario, {
             il: p.quotaPagataIl,
-            oggetto: `Quota di iscrizione ricevuta · ${via}`,
+            oggetto: `Istruttoria ricevuta · ${via}`,
             testo: `${saluto(proprietario)} abbiamo ricevuto il pagamento dell’istruttoria per ${via}. Ora servono i documenti: i tuoi, e quelli del candidato, che li carica dal suo link personale.`,
             stato: 'aperta',
             contesto,
@@ -376,10 +376,10 @@ const emailDelleVerifiche = (verifiche) => verifiche.flatMap(v => {
     const cliente = personaComeDestinatario(v.personaId, 'Cliente');
     if (!cliente) return [];
     const chi = nomeCandidato(v.soggetto);
-    const contesto = `CRIA Verifica · ${chi}`;
+    const contesto = `Interrogazione del database · ${chi}`;
     const out = [email(`em-ver-${v.id}`, 'verifica_richiesta', cliente, {
         il: v.richiestaIl,
-        oggetto: 'CRIA Verifica: richiesta ricevuta',
+        oggetto: 'Interrogazione del database: richiesta ricevuta',
         testo: `${saluto(cliente)} abbiamo ricevuto la tua richiesta su ${chi}. Il risultato arriva entro ${ilData(esitoEntro(v))}: ti avvisiamo per email e lo leggi in piattaforma.`,
         stato: 'aperta',
         contesto,
@@ -387,7 +387,7 @@ const emailDelleVerifiche = (verifiche) => verifiche.flatMap(v => {
     if (v.esito?.il) {
         out.push(email(`em-esito-${v.id}`, 'verifica_esito_pronto', cliente, {
             il: v.esito.il,
-            oggetto: 'CRIA Verifica: il risultato è pronto',
+            oggetto: 'Interrogazione del database: il risultato è pronto',
             testo: `${saluto(cliente)} il risultato della verifica su ${chi} è pronto. Per leggerlo accedi a CRIA: il risultato non viaggia per email.`,
             stato: 'aperta',
             contesto,

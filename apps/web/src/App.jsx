@@ -56,7 +56,7 @@ import FirmaPage from '@/pages/Onboarding/FirmaPage';
 import RichiedeAccesso from '@/components/accesso/RichiedeAccesso';
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   CLIENTE (P3 — CRIA Verifica)
+   CLIENTE (P3 — Interrogazione del database)
    ═══════════════════════════════════════════════════════════════════════════ */
 import ClienteLayout from '@/components/layout/ClienteLayout';
 import ClienteDashboard from '@/pages/Cliente/ClienteDashboard';

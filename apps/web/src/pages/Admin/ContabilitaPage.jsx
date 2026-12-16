@@ -43,7 +43,7 @@ const plurale = (n, uno, tanti) => `${n} ${n === 1 ? uno : tanti}`;
 const DA_CHIARIRE = [
     'IVA su quote, commissioni e interrogazioni: aliquote e momento della fattura.',
     'Le quote annuali pagate in anticipo: ricavo di competenza un dodicesimo al mese, come qui, oppure tutto all’incasso.',
-    'Il credito di CRIA Verifica scalato da un acquisto: sconto sul prodotto o rimborso dell’interrogazione.',
+    'Il credito di Interrogazione del database scalato da un acquisto: sconto sul prodotto o rimborso dell’interrogazione.',
     'I canoni del P2: su un conto separato, intestato a chi, e in quanti giorni si girano al proprietario.',
     'Il premio ceduto: si versa ogni mese o col rendiconto trimestrale al riassicuratore.',
     'L’indennizzo pagato dalla garanzia: costo di CRIA o somma recuperata dal riassicuratore, e in che misura.',
@@ -153,7 +153,7 @@ const ContabilitaPage = () => {
                         nota={`${premio.quota}% delle commissioni con garanzia`} />
                     <Contatore icona={Banknote} colore="bg-emerald-600" etichetta="Canoni da girare ai proprietari" valore={euro(totaleP2.daGirare)}
                         nota={`Incassati ${euro(totaleP2.incassato)} nel mese col P2`} />
-                    <Contatore icona={Wallet} colore="bg-amber-500" etichetta="Crediti CRIA Verifica aperti" valore={euro(crediti.disponibili.importo)}
+                    <Contatore icona={Wallet} colore="bg-amber-500" etichetta="Crediti Interrogazione del database aperti" valore={euro(crediti.disponibili.importo)}
                         nota={`${crediti.disponibili.n} da scalare entro ${PRODOTTI.P4.scalabileEntroGiorni} giorni`} />
                 </div>
 
@@ -262,7 +262,7 @@ const ContabilitaPage = () => {
                         <div className="mt-3"><Collegamento to="/dashboard/admin/bonifici">Bonifici in uscita</Collegamento></div>
                     </Riquadro>
 
-                    <Riquadro icona={Wallet} titolo="Crediti di CRIA Verifica"
+                    <Riquadro icona={Wallet} titolo="Crediti di Interrogazione del database"
                         sottotitolo={`I ${fmtEuro(PRODOTTI.P4.prezzo)} si scalano dal primo acquisto dello stesso account entro ${PRODOTTI.P4.scalabileEntroGiorni} giorni, uno per acquisto: finché il credito è aperto, è uno sconto che il cliente può ancora chiedere.`}>
                         <div className="divide-y divide-border">
                             <Riga etichetta="Aperti" nota={`${crediti.disponibili.n} · al ${fmtData(OGGI)}`} valore={euro(crediti.disponibili.importo)} forte />

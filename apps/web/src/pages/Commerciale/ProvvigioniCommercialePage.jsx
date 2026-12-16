@@ -12,15 +12,15 @@ import { useCommercialeDb } from '@/lib/commercialeFonte';
 import { MODO_DEMO } from '@/lib/supabase';
 
 const PROVVIGIONI_MOCK = [
-    { id: 1, data: '2026-05-03', motivo: 'Vendita CRIA Gestione', cliente: 'Sara Conti', importo: 50, stato: 'maturato' },
-    { id: 2, data: '2026-05-02', motivo: 'Vendita CRIA Completo', cliente: 'Marco Esposito', importo: 100, stato: 'maturato' },
-    { id: 3, data: '2026-05-01', motivo: 'Vendita CRIA Gestione', cliente: 'Chiara Lombardi', importo: 30, stato: 'maturato' },
-    { id: 4, data: '2026-04-30', motivo: 'Vendita CRIA Gestione', cliente: 'Luca Romano', importo: 30, stato: 'pagato', dataPagamento: '2026-04-30' },
-    { id: 5, data: '2026-04-28', motivo: 'Vendita CRIA Gestione', cliente: 'Sofia Martini', importo: 30, stato: 'pagato', dataPagamento: '2026-04-30' },
-    { id: 6, data: '2026-04-15', motivo: 'Vendita CRIA Completo', cliente: 'Marco Bianchi', importo: 100, stato: 'pagato', dataPagamento: '2026-04-30' },
-    { id: 7, data: '2026-04-10', motivo: 'Rinnovo CRIA Gestione', cliente: 'Marco Bianchi', importo: 60, stato: 'pagato', dataPagamento: '2026-04-30' },
-    { id: 8, data: '2026-03-28', motivo: 'Vendita CRIA Gestione', cliente: 'Studio Conti', importo: 80, stato: 'pagato', dataPagamento: '2026-03-31' },
-    { id: 9, data: '2026-03-15', motivo: 'Vendita CRIA Completo', cliente: 'Elena Greco', importo: 100, stato: 'pagato', dataPagamento: '2026-03-31' },
+    { id: 1, data: '2026-05-03', motivo: 'Vendita Gestione finanziaria del proprietario', cliente: 'Sara Conti', importo: 50, stato: 'maturato' },
+    { id: 2, data: '2026-05-02', motivo: 'Vendita Gestione finanziaria di CRIA', cliente: 'Marco Esposito', importo: 100, stato: 'maturato' },
+    { id: 3, data: '2026-05-01', motivo: 'Vendita Gestione finanziaria del proprietario', cliente: 'Chiara Lombardi', importo: 30, stato: 'maturato' },
+    { id: 4, data: '2026-04-30', motivo: 'Vendita Gestione finanziaria del proprietario', cliente: 'Luca Romano', importo: 30, stato: 'pagato', dataPagamento: '2026-04-30' },
+    { id: 5, data: '2026-04-28', motivo: 'Vendita Gestione finanziaria del proprietario', cliente: 'Sofia Martini', importo: 30, stato: 'pagato', dataPagamento: '2026-04-30' },
+    { id: 6, data: '2026-04-15', motivo: 'Vendita Gestione finanziaria di CRIA', cliente: 'Marco Bianchi', importo: 100, stato: 'pagato', dataPagamento: '2026-04-30' },
+    { id: 7, data: '2026-04-10', motivo: 'Rinnovo Gestione finanziaria del proprietario', cliente: 'Marco Bianchi', importo: 60, stato: 'pagato', dataPagamento: '2026-04-30' },
+    { id: 8, data: '2026-03-28', motivo: 'Vendita Gestione finanziaria del proprietario', cliente: 'Studio Conti', importo: 80, stato: 'pagato', dataPagamento: '2026-03-31' },
+    { id: 9, data: '2026-03-15', motivo: 'Vendita Gestione finanziaria di CRIA', cliente: 'Elena Greco', importo: 100, stato: 'pagato', dataPagamento: '2026-03-31' },
 ];
 
 const fmtEur = (n) => `€ ${n.toLocaleString('it-IT')}`;

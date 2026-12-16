@@ -32,30 +32,30 @@ const STORICO_AZIONI = [
 const PROVVIGIONI_MOCK = {
     4: {
         maturate: 180, prelevabili: 130, inAttesa: 80, pagate: 340, lista: [
-            { id: 1, data: '2026-04-01', cliente: 'Marco Bianchi', prodotto: 'CRIA Gestione', importo: 50, stato: 'maturata' },
-            { id: 2, data: '2026-04-05', cliente: 'Giulia Neri', prodotto: 'CRIA Gestione', importo: 50, stato: 'maturata' },
-            { id: 3, data: '2026-03-10', cliente: 'Luca Ferrari', prodotto: 'CRIA Gestione', importo: 80, stato: 'in attesa' },
-            { id: 4, data: '2026-03-05', cliente: 'Davide Ricci', prodotto: 'CRIA Gestione', importo: 50, stato: 'pagata' },
-            { id: 5, data: '2026-03-10', cliente: 'Elena Vitali', prodotto: 'CRIA Completo', importo: 80, stato: 'pagata' },
-            { id: 6, data: '2026-02-10', cliente: 'Marco Bianchi', prodotto: 'CRIA Gestione', importo: 50, stato: 'pagata' },
+            { id: 1, data: '2026-04-01', cliente: 'Marco Bianchi', prodotto: 'Gestione finanziaria del proprietario', importo: 50, stato: 'maturata' },
+            { id: 2, data: '2026-04-05', cliente: 'Giulia Neri', prodotto: 'Gestione finanziaria del proprietario', importo: 50, stato: 'maturata' },
+            { id: 3, data: '2026-03-10', cliente: 'Luca Ferrari', prodotto: 'Gestione finanziaria del proprietario', importo: 80, stato: 'in attesa' },
+            { id: 4, data: '2026-03-05', cliente: 'Davide Ricci', prodotto: 'Gestione finanziaria del proprietario', importo: 50, stato: 'pagata' },
+            { id: 5, data: '2026-03-10', cliente: 'Elena Vitali', prodotto: 'Gestione finanziaria di CRIA', importo: 80, stato: 'pagata' },
+            { id: 6, data: '2026-02-10', cliente: 'Marco Bianchi', prodotto: 'Gestione finanziaria del proprietario', importo: 50, stato: 'pagata' },
         ]
     },
     5: {
         maturate: 80, prelevabili: 80, inAttesa: 0, pagate: 579, lista: [
-            { id: 1, data: '2026-04-02', cliente: 'Sara Conti', prodotto: 'CRIA Completo', importo: 80, stato: 'maturata' },
-            { id: 2, data: '2026-02-18', cliente: 'Giorgio Esposito', prodotto: 'CRIA Completo', importo: 80, stato: 'pagata' },
+            { id: 1, data: '2026-04-02', cliente: 'Sara Conti', prodotto: 'Gestione finanziaria di CRIA', importo: 80, stato: 'maturata' },
+            { id: 2, data: '2026-02-18', cliente: 'Giorgio Esposito', prodotto: 'Gestione finanziaria di CRIA', importo: 80, stato: 'pagata' },
         ]
     },
     8: {
         maturate: 230, prelevabili: 80, inAttesa: 150, pagate: 310, lista: [
-            { id: 1, data: '2026-04-01', cliente: 'Marco Bianchi', prodotto: 'CRIA Gestione', importo: 80, stato: 'maturata' },
-            { id: 2, data: '2026-04-02', cliente: 'Sara Conti', prodotto: 'CRIA Completo', importo: 150, stato: 'in attesa' },
-            { id: 3, data: '2026-03-05', cliente: 'Davide Ricci', prodotto: 'CRIA Gestione', importo: 80, stato: 'pagata' },
+            { id: 1, data: '2026-04-01', cliente: 'Marco Bianchi', prodotto: 'Gestione finanziaria del proprietario', importo: 80, stato: 'maturata' },
+            { id: 2, data: '2026-04-02', cliente: 'Sara Conti', prodotto: 'Gestione finanziaria di CRIA', importo: 150, stato: 'in attesa' },
+            { id: 3, data: '2026-03-05', cliente: 'Davide Ricci', prodotto: 'Gestione finanziaria del proprietario', importo: 80, stato: 'pagata' },
         ]
     },
     9: {
         maturate: 0, prelevabili: 0, inAttesa: 0, pagate: 150, lista: [
-            { id: 1, data: '2026-03-10', cliente: 'Elena Vitali', prodotto: 'CRIA Completo', importo: 150, stato: 'pagata' },
+            { id: 1, data: '2026-03-10', cliente: 'Elena Vitali', prodotto: 'Gestione finanziaria di CRIA', importo: 150, stato: 'pagata' },
         ]
     },
 };

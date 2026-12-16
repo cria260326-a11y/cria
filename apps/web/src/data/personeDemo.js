@@ -110,7 +110,7 @@ export const PERSONE_DEMO = [
         emailVerificata: true,
         statoIdentita: 'verificato',
         fatturazione: { intestatario: 'Elena Greco', codiceFiscale: 'GRCLNE88C41F839A', paese: 'Italia', indirizzo: 'Via Chiaia 118', cap: '80132', citta: 'Napoli', provincia: 'NA' },
-        descrizione: 'Cliente di CRIA Verifica, nessun contratto',
+        descrizione: 'Cliente di Interrogazione del database, nessun contratto',
         posizioni: [],
         aree: ['cliente'],
     },

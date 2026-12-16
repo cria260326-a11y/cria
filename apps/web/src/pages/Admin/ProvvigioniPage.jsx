@@ -13,18 +13,18 @@ import { toast } from 'sonner';
 
 // ─── Dati mock provvigioni ─────────────────────────────────────────────────────
 const PROVVIGIONI = [
-    { id: 1, data: '2026-04-01', beneficiario: 'Luca Verdi', ruolo: 'commerciale', cliente: 'Marco Bianchi', prodotto: 'CRIA Gestione', importoProvv: 50, stato: 'maturata' },
-    { id: 2, data: '2026-04-02', beneficiario: 'Sara Galli', ruolo: 'commerciale', cliente: 'Sara Conti', prodotto: 'CRIA Completo', importoProvv: 80, stato: 'in attesa' },
-    { id: 3, data: '2026-04-03', beneficiario: 'Marco Fontana', ruolo: 'commerciale', cliente: 'Luca Ferrari', prodotto: 'CRIA Verifica', importoProvv: 10, stato: 'maturata' },
-    { id: 4, data: '2026-04-05', beneficiario: 'Luca Verdi', ruolo: 'commerciale', cliente: 'Giulia Neri', prodotto: 'CRIA Gestione', importoProvv: 50, stato: 'maturata' },
-    { id: 5, data: '2026-04-01', beneficiario: 'Avv. Paolo Conti', ruolo: 'avvocato', cliente: 'Marco Bianchi', prodotto: 'CRIA Gestione', importoProvv: 80, stato: 'maturata' },
-    { id: 6, data: '2026-04-02', beneficiario: 'Avv. Maria Romano', ruolo: 'avvocato', cliente: 'Sara Conti', prodotto: 'CRIA Completo', importoProvv: 150, stato: 'in attesa' },
-    { id: 7, data: '2026-03-05', beneficiario: 'Marco Fontana', ruolo: 'commerciale', cliente: 'Davide Ricci', prodotto: 'CRIA Gestione', importoProvv: 50, stato: 'pagata' },
-    { id: 8, data: '2026-03-10', beneficiario: 'Luca Verdi', ruolo: 'commerciale', cliente: 'Elena Vitali', prodotto: 'CRIA Completo', importoProvv: 80, stato: 'pagata' },
-    { id: 9, data: '2026-03-05', beneficiario: 'Avv. Paolo Conti', ruolo: 'avvocato', cliente: 'Davide Ricci', prodotto: 'CRIA Gestione', importoProvv: 80, stato: 'pagata' },
-    { id: 10, data: '2026-03-10', beneficiario: 'Avv. Maria Romano', ruolo: 'avvocato', cliente: 'Elena Vitali', prodotto: 'CRIA Completo', importoProvv: 150, stato: 'pagata' },
-    { id: 11, data: '2026-02-18', beneficiario: 'Sara Galli', ruolo: 'commerciale', cliente: 'Giorgio Esposito', prodotto: 'CRIA Completo', importoProvv: 80, stato: 'pagata' },
-    { id: 12, data: '2026-02-18', beneficiario: 'Avv. Carlo Ferrara', ruolo: 'avvocato', cliente: 'Giorgio Esposito', prodotto: 'CRIA Completo', importoProvv: 150, stato: 'pagata' },
+    { id: 1, data: '2026-04-01', beneficiario: 'Luca Verdi', ruolo: 'commerciale', cliente: 'Marco Bianchi', prodotto: 'Gestione finanziaria del proprietario', importoProvv: 50, stato: 'maturata' },
+    { id: 2, data: '2026-04-02', beneficiario: 'Sara Galli', ruolo: 'commerciale', cliente: 'Sara Conti', prodotto: 'Gestione finanziaria di CRIA', importoProvv: 80, stato: 'in attesa' },
+    { id: 3, data: '2026-04-03', beneficiario: 'Marco Fontana', ruolo: 'commerciale', cliente: 'Luca Ferrari', prodotto: 'Interrogazione del database', importoProvv: 10, stato: 'maturata' },
+    { id: 4, data: '2026-04-05', beneficiario: 'Luca Verdi', ruolo: 'commerciale', cliente: 'Giulia Neri', prodotto: 'Gestione finanziaria del proprietario', importoProvv: 50, stato: 'maturata' },
+    { id: 5, data: '2026-04-01', beneficiario: 'Avv. Paolo Conti', ruolo: 'avvocato', cliente: 'Marco Bianchi', prodotto: 'Gestione finanziaria del proprietario', importoProvv: 80, stato: 'maturata' },
+    { id: 6, data: '2026-04-02', beneficiario: 'Avv. Maria Romano', ruolo: 'avvocato', cliente: 'Sara Conti', prodotto: 'Gestione finanziaria di CRIA', importoProvv: 150, stato: 'in attesa' },
+    { id: 7, data: '2026-03-05', beneficiario: 'Marco Fontana', ruolo: 'commerciale', cliente: 'Davide Ricci', prodotto: 'Gestione finanziaria del proprietario', importoProvv: 50, stato: 'pagata' },
+    { id: 8, data: '2026-03-10', beneficiario: 'Luca Verdi', ruolo: 'commerciale', cliente: 'Elena Vitali', prodotto: 'Gestione finanziaria di CRIA', importoProvv: 80, stato: 'pagata' },
+    { id: 9, data: '2026-03-05', beneficiario: 'Avv. Paolo Conti', ruolo: 'avvocato', cliente: 'Davide Ricci', prodotto: 'Gestione finanziaria del proprietario', importoProvv: 80, stato: 'pagata' },
+    { id: 10, data: '2026-03-10', beneficiario: 'Avv. Maria Romano', ruolo: 'avvocato', cliente: 'Elena Vitali', prodotto: 'Gestione finanziaria di CRIA', importoProvv: 150, stato: 'pagata' },
+    { id: 11, data: '2026-02-18', beneficiario: 'Sara Galli', ruolo: 'commerciale', cliente: 'Giorgio Esposito', prodotto: 'Gestione finanziaria di CRIA', importoProvv: 80, stato: 'pagata' },
+    { id: 12, data: '2026-02-18', beneficiario: 'Avv. Carlo Ferrara', ruolo: 'avvocato', cliente: 'Giorgio Esposito', prodotto: 'Gestione finanziaria di CRIA', importoProvv: 150, stato: 'pagata' },
 ];
 
 // ─── Dati mock richieste pagamento ────────────────────────────────────────────
