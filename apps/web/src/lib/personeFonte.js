@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase, MODO_DEMO } from '@/lib/supabase';
 import { PERSONE_DEMO, trovaPersonaDemo } from '@/data/personeDemo';
-import { trovaOperatore } from '@/data/operatori';
+import { trovaOperatore, registraOperatore } from '@/data/operatori';
 import { creaStoreDemo } from '@/lib/storeDemo';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -77,7 +77,7 @@ export const personaDaRiga = (riga, ruoli = []) => {
         ruoli: ruoli.map(r => r.ruolo),
         admin,
         funzione: admin ? 'admin' : interno?.funzione || null,
-        operatoreId: admin ? 'admin' : interno ? riga.codice_demo : null,
+        operatoreId: admin ? 'admin' : interno ? (riga.codice_demo || registraOperatore({ id: riga.id, nome: riga.nome || '', cognome: riga.cognome || '', email: riga.email, funzione: interno.funzione, responsabile: interno.responsabile || null })) : null,
         descrizione: demo?.descrizione || null,
     };
 };
