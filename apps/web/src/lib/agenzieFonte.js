@@ -41,3 +41,23 @@ export const registraContratto = async ({ nome, cognome, email, telefono, prodot
     if (error) return { ok: false, messaggio: /nome e cognome/i.test(error.message) ? 'Scrivi nome e cognome del cliente.' : /controfirma/i.test(error.message) ? 'Serve la controfirma.' : /telefono|email|unique|duplicate/i.test(error.message) ? 'Email o telefono già usati da un’altra persona.' : 'Non registrato: riprova.' };
     return { ok: true, token: data };
 };
+
+// Interrogazione del database — db/schema/69. Il consenso firmato si carica nella cartella dell'agenzia.
+export const interrogazioniAgenzia = async () => {
+    const { data, error } = await supabase.rpc('agenzia_interrogazioni_elenco');
+    if (error) throw error;
+    return data || [];
+};
+export const interrogaDatabase = async (cartella, cf, file) => {
+    if (!cartella) return { ok: false, messaggio: 'Serve l’accesso.' };
+    if (!file) return { ok: false, messaggio: 'Carica il consenso firmato.' };
+    const percorso = `${cartella}/consensi/${crypto.randomUUID()}-${file.name.replace(/[^A-Za-z0-9._-]/g, '_')}`;
+    const { error: e1 } = await supabase.storage.from('documenti').upload(percorso, file, { contentType: file.type || 'application/octet-stream', upsert: false });
+    if (e1) return { ok: false, messaggio: 'Il consenso non è stato caricato: riprova.' };
+    const { data, error } = await supabase.rpc('agenzia_interroga', { il_cf: cf, il_consenso: percorso });
+    if (error) {
+        await supabase.storage.from('documenti').remove([percorso]);
+        return { ok: false, messaggio: /abbonamento/i.test(error.message) ? 'L’abbonamento non è attivo: contatta CRIA.' : /fiscale/i.test(error.message) ? 'Codice fiscale non valido.' : 'Ricerca non riuscita: riprova.' };
+    }
+    return { ok: true, esito: data };
+};
