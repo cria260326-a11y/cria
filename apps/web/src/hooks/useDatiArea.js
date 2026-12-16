@@ -1,10 +1,12 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext.jsx';
 import { contestazioniDeiContratti } from '@/data/datiDemo';
 import { useDocumenti, documentiDellaPersona } from '@/lib/documentiFonte';
 import { useContestazioni, allaFormaDelleSchermate } from '@/lib/cicloFonte';
 import { useContratti, contrattiPerVerso } from '@/lib/contrattiFonte';
 import { analizzaMesi } from '@/lib/semaforo';
+import { MODO_DEMO } from '@/lib/supabase';
+import { mieRicevute } from '@/lib/p7Fonte';
 import { useContestazioniDemo, applicaContestazioniAlContratto, applicaEsitoContestazione } from '@/lib/incassiDemo';
 
 // Ogni pagina delle aree legge da qui: i contratti della persona collegata,
@@ -41,8 +43,23 @@ export const useDatiProprietario = () => {
     }, [persona, esiti, tutti, documenti, dalDatabase]);
 };
 
+// Le ricevute P7 già pagate valgono come mesi pagati, se il mese non c'è già fra quelli dei contratti.
+const mesiDaRicevute = (ricevute, mesiGia) => {
+    const gia = new Set(mesiGia.map(m => m.mese));
+    return ricevute
+        .filter(r => r.stato === 'pagato' && r.pagatoIl && !gia.has(r.mese))
+        .map(r => ({ mese: r.mese, stato: 'pagato', giorno: Number(String(r.pagatoIl).slice(8, 10)) || 1 }));
+};
+
 export const useDatiInquilino = () => {
     const { persona } = useAuth();
+    const [ricevuteP7, setRicevuteP7] = useState([]);
+    useEffect(() => {
+        if (MODO_DEMO || !persona) return;
+        let vivo = true;
+        mieRicevute().then(r => { if (vivo) setRicevuteP7(r); }).catch(() => {});
+        return () => { vivo = false; };
+    }, [persona]);
     const esiti = useContestazioniDemo();
     const tutti = useContratti();
     const documenti = useDocumenti();
@@ -53,9 +70,9 @@ export const useDatiInquilino = () => {
             persona,
             contratti,
             // Il semaforo della persona, non del singolo contratto (documento §13.3).
-            analisiPersona: analizzaMesi(contratti.flatMap(c => c.mesi)),
+            analisiPersona: (() => { const mesi = contratti.flatMap(c => c.mesi); return analizzaMesi([...mesi, ...mesiDaRicevute(ricevuteP7, mesi)]); })(),
             contestazioni: contestazioniDi(contratti, dalDatabase, esiti),
             documenti: documentiDellaPersona(documenti, persona?.id, contratti),
         };
-    }, [persona, esiti, tutti, documenti, dalDatabase]);
+    }, [persona, esiti, tutti, documenti, dalDatabase, ricevuteP7]);
 };
