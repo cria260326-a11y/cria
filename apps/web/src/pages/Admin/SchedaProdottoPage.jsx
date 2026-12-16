@@ -19,7 +19,7 @@ import { nomeProdotto } from '@/data/catalogo';
 import {
     useProdotti, leggiModulo, moduloDa, creaProdotto, salvaProdotto, impostaFirma, cambiaAttivo, prezzoInBreve, nomeCompleto,
     etichettaTipo, perChi, annullaProgrammato, oggiProdotti, bonificoPronto, causaleCliente, formattaIbanGruppi, modelloDelCiclo,
-    TIPI_PRODOTTO, CLIENTI, INCASSO, SCELTE_SCALO, SCELTE_BONIFICO_PROPRIETARIO, SCELTE_FIRMA, regoleDel, CAMPI_PREZZO, ETICHETTE_CAMPI, MODULO_NUOVO, PERCORSO_PRODOTTI,
+    TIPI_PRODOTTO, CLIENTI, INCASSO, SCELTE_SCALO, SCELTE_BONIFICO_PROPRIETARIO, SCELTE_INDENNIZZO_ANTICIPATO, SCELTE_FIRMA, regoleDel, CAMPI_PREZZO, ETICHETTE_CAMPI, MODULO_NUOVO, PERCORSO_PRODOTTI,
 } from '@/lib/prodottiDemo';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -311,6 +311,11 @@ const ModuloProdotto = ({ esistente, registro }) => {
                                             <Input {...campo('giorniRitardoIncasso')} inputMode="numeric" className="max-w-[6rem]" />
                                             <span className="text-sm text-muted-foreground">giorni</span>
                                         </div>
+                                    </Campo>
+                                )}
+                                {regole.gestioneIncasso && (
+                                    <Campo id="indennizzoAnticipato" etichetta="Indennizzo per il canone in ritardo" nota="Vale quando il canone passa al credit manager prima della chiusura del mese. Si può togliere la scelta cliccando di nuovo.">
+                                        <Scelta id="indennizzoAnticipato" opzioni={SCELTE_INDENNIZZO_ANTICIPATO} valore={m.indennizzoAnticipato} onScegli={v => cambia('indennizzoAnticipato', m.indennizzoAnticipato === v ? '' : v)} />
                                     </Campo>
                                 )}
                                 {regole.indennizzo && (

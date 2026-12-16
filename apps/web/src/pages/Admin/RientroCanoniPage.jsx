@@ -4,7 +4,10 @@ import { Link } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import IntestazionePagina from '@/components/aree/IntestazionePagina';
 import { useCicloMensile, canoneDelMese, MESE_CORRENTE } from '@/lib/incassiDemo';
-import { useProdotti } from '@/lib/prodottiDemo';
+import { useProdotti, regoleDel } from '@/lib/prodottiDemo';
+import { useGaranzia, apriPraticaPerRitardo } from '@/lib/garanziaDemo';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 import { OGGI } from '@/data/datiDemo';
 import { fmtEuro } from '@/data/catalogo';
 import { fmtData, giorniTra, aggiungiGiorni, nomeMese } from '@/lib/formato';
@@ -38,6 +41,7 @@ const bonificoDel = (prodotto, r, scadenza) => {
 const RientroCanoniPage = () => {
     const dati = useCicloMensile();
     const { trova } = useProdotti();
+    const { pratiche } = useGaranzia();
     const righe = dati.contratti
         .map(c => canoneDelMese(c, MESE_CORRENTE, dati.movimenti))
         .filter(r => r.cria && r.stato !== 'fuori');
@@ -48,9 +52,21 @@ const RientroCanoniPage = () => {
         const ritardo = r.stato === 'ricevuto' ? 0 : Math.max(0, giorniTra(scadenza, OGGI));
         const limite = prodotto?.giorniRitardoIncasso ?? null;
         const passato = r.stato !== 'ricevuto' && limite != null && ritardo >= limite;
-        return { r, prodotto, ritardo, limite, passato, bonifico: bonificoDel(prodotto, r, scadenza) };
+        const pratica = pratiche.find(p => p.contrattoId === r.contratto.id && p.mesi.includes(MESE_CORRENTE)) || null;
+        return { r, prodotto, ritardo, limite, passato, pratica, bonifico: bonificoDel(prodotto, r, scadenza) };
     });
     const inRitardo = lette.filter(x => x.r.stato !== 'ricevuto');
+    const daPassare = lette.filter(x => x.passato && !x.pratica);
+
+    // Nel database lo fa da solo ogni giorno; qui, nei mockup, lo fa questo pulsante.
+    const passaOra = () => {
+        let aperte = 0;
+        daPassare.forEach(({ r, prodotto }) => {
+            const conIndennizzo = prodotto?.indennizzoAnticipato === 'subito' && regoleDel(prodotto).indennizzo;
+            if (apriPraticaPerRitardo(r.contratto.id, MESE_CORRENTE, { conIndennizzo }).ok) aperte += 1;
+        });
+        toast.success(`${aperte} pratiche aperte per il credit manager`);
+    };
 
     return (
         <div className="space-y-6">
@@ -64,8 +80,14 @@ const RientroCanoniPage = () => {
                 <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Canoni da rientrare</p><p className="text-2xl font-bold">{inRitardo.length}</p></CardContent></Card>
                 <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Passati al credit manager</p><p className="text-2xl font-bold">{lette.filter(x => x.passato).length}</p></CardContent></Card>
             </div>
+            {daPassare.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm">
+                    <span>{daPassare.length} canoni hanno superato i giorni impostati e non hanno ancora la pratica.</span>
+                    <Button size="sm" onClick={passaOra}>Passa al credit manager</Button>
+                </div>
+            )}
             <div className="space-y-2.5">
-                {lette.map(({ r, ritardo, limite, passato, bonifico }) => {
+                {lette.map(({ r, ritardo, limite, passato, pratica, bonifico }) => {
                     const c = r.contratto;
                     return (
                         <div key={c.id} className="rounded-xl border border-border bg-card p-4 space-y-2">
@@ -80,8 +102,9 @@ const RientroCanoniPage = () => {
                             </div>
                             <div className="flex flex-wrap items-center gap-2 text-sm">
                                 <Etichetta tono={bonifico.tono}>{bonifico.testo}</Etichetta>
+                                {r.stato === 'ricevuto' && pratica && <Etichetta tono="giallo">Canone rientrato, pratica ancora aperta: la chiude il credit manager</Etichetta>}
                                 {r.stato !== 'ricevuto' && (passato
-                                    ? <Etichetta tono="rosso">Passato al credit manager: {limite} giorni superati{r.morosita ? ' · ' : ''}{r.morosita && <Link to={`/dashboard/admin/morosita/${r.morosita.id}`} className="underline">apri la pratica</Link>}</Etichetta>
+                                    ? <Etichetta tono="rosso">Passato al credit manager: {limite} giorni superati{pratica ? ' · ' : ' · pratica da aprire'}{pratica && <Link to={`/dashboard/admin/morosita/${pratica.id}`} className="underline">apri la pratica</Link>}</Etichetta>
                                     : <Etichetta tono="grigio">{limite == null ? 'Giorni di ritardo non impostati: non passa da solo' : `Passa al credit manager dopo ${limite} giorni`}</Etichetta>)}
                             </div>
                         </div>
