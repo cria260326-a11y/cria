@@ -68,6 +68,8 @@ const NAV_GROUPS = [
             { label: 'Note spese', path: '/dashboard/admin/amministrazione/noteSpese', icon: Wallet },
             { label: 'Documenti e scadenze', path: '/dashboard/admin/amministrazione/documenti', icon: FolderOpen },
             { label: 'Professionisti esterni', path: '/dashboard/admin/amministrazione/professionisti', icon: Briefcase },
+            { label: 'Documenti legali', path: '/dashboard/admin/documenti-legali', icon: FolderOpen, soloFunzioni: ['admin', 'resp_legale', 'resp_amministrativo', 'amministrazione'] },
+            { label: 'Pratiche extra', path: '/dashboard/admin/pratiche-extra', icon: Scale, soloFunzioni: ['admin', 'resp_legale', 'resp_amministrativo', 'amministrazione'] },
             { label: 'Regole dei colori', path: '/dashboard/admin/regole-colori', icon: ShieldAlert, soloFunzioni: ['admin', 'resp_amministrativo', 'amministrazione'] },
         ],
     },

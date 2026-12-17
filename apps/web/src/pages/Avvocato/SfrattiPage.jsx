@@ -69,12 +69,12 @@ const SfrattiPage = () => {
     const pratiche = usePraticheAvvocato(personaId);
     return (
         <>
-            <Helmet><title>Sfratti - CRIA</title></Helmet>
+            <Helmet><title>Pratiche rosse - CRIA</title></Helmet>
             <div className="space-y-4 max-w-3xl">
                 <Card>
                     <CardHeader className="pb-2">
-                        <CardTitle className="flex items-center gap-2 text-base"><Gavel className="w-5 h-5" /> Sfratti</CardTitle>
-                        <p className="text-xs text-muted-foreground">Le pratiche rosse che la responsabile legale ti ha affidato. Inserisci le tappe man mano; l’esito chiude la pratica.</p>
+                        <CardTitle className="flex items-center gap-2 text-base"><Gavel className="w-5 h-5" /> Pratiche rosse</CardTitle>
+                        <p className="text-xs text-muted-foreground">Sfratti e accordi violati affidati a te dalla responsabile legale. Inserisci le tappe man mano; l’esito chiude la pratica.</p>
                     </CardHeader>
                 </Card>
                 {pratiche.length === 0 && <p className="text-sm text-muted-foreground">Nessuna pratica affidata al momento.</p>}
