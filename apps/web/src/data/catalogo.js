@@ -12,7 +12,7 @@ export const PRODOTTI = {
         codice: 'P0',
         nome: 'Istruttoria',
         perChi: 'proprietario',
-        prezzo: 47,             // provvisorio: si cambia dalla scheda prodotto
+        prezzo: 49,             // come nel database: si cambia dalla scheda prodotto
         scalaDalProdotto: true,
         sintesi: 'Si paga sempre. Se è accettata, si scala dal prodotto che scegli (Gestione finanziaria del proprietario o di CRIA). Se è respinta, il contratto parte con la sola segnalazione.',
     },
@@ -51,7 +51,7 @@ export const PRODOTTI = {
         codice: 'P4',
         nome: 'Interrogazione del database',
         perChi: 'chi sta per affittare',
-        prezzo: 47,             // provvisorio, come nel database
+        prezzo: 49,             // come nel database
         oreEsito: 48,
         scalabileEntroGiorni: 30,
         sintesi: 'Un’interrogazione sul candidato: semaforo e sintesi, oppure «non abbiamo informazioni».',
@@ -60,7 +60,7 @@ export const PRODOTTI = {
         codice: 'P5',
         nome: 'Segnalazione diretta',
         perChi: 'proprietario',
-        prezzoAnnuo: 47,        // provvisorio, come nel database
+        prezzoAnnuo: 49,        // come nel database
         garanzia: false,
         incassa: 'proprietario',
         sintesi: 'Segnali i pagamenti e costruisci lo storico dell’inquilino. Senza garanzia, senza istruttoria.',
@@ -69,14 +69,14 @@ export const PRODOTTI = {
         codice: 'P6',
         nome: 'Abbonamento agenzie',
         perChi: 'agenzia immobiliare',
-        prezzoMensile: null,
+        prezzoMensile: 100,
         sintesi: 'Abbonamento per interrogare il database mentre selezioni i candidati dei tuoi annunci.',
     },
     P7: {
         codice: 'P7',
         nome: 'Autocandidatura',
         perChi: 'inquilino senza storico CRIA',
-        prezzoMensile: null,
+        prezzoMensile: 49,
         sintesi: 'Abbonamento: carichi ogni mese la ricevuta dell’affitto e il sistema la legge da solo.',
     },
 };
