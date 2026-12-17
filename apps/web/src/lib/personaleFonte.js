@@ -74,4 +74,9 @@ export const urlDocumentoDipendente = async (percorso) => {
     const { data, error } = await supabase.storage.from('personale').createSignedUrl(percorso, 300);
     return error ? null : data.signedUrl;
 };
-export const togliDocumentoDipendente = async (id) => esito((await supabase.rpc('dipendente_documento_togli', { l_id: id })).error, 'Non tolto.');
+export const togliDocumentoDipendente = async (id) => {
+    const { data: percorso, error } = await supabase.rpc('dipendente_documento_togli', { l_id: id });
+    if (error) return esito(error, 'Non tolto.');
+    if (percorso) await supabase.storage.from('personale').remove([percorso]);
+    return esito(null, 'Non tolto.');
+};
