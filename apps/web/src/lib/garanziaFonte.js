@@ -146,6 +146,43 @@ export const impostaAssegnazioneDb = async (modo, gestore) => {
     return { ok: true };
 };
 
+// Le regole dei colori della pratica: stanno in `impostazioni`, le cambia l'Amministrazione.
+export const EVENTO_REGOLE_STATO = 'cria-regole-stato';
+export const leggiRegoleStatoDb = async () => {
+    const { data, error } = await supabase.from('impostazioni').select('valore').eq('chiave', 'regole_stato_pratica').maybeSingle();
+    if (error || !data) return null;
+    return { toleranzaRata: Number(data.valore?.toleranzaRata), rateSaltatePerRosso: Number(data.valore?.rateSaltatePerRosso) };
+};
+
+export const impostaRegoleStatoDb = async (toleranzaRata, rateSaltatePerRosso) => {
+    const { error } = await supabase.rpc('imposta_regole_stato_pratica', { la_tolleranza: toleranzaRata, le_rate: rateSaltatePerRosso });
+    if (error) return { ok: false, messaggio: 'Le regole non sono state salvate: riprova.' };
+    window.dispatchEvent(new Event(EVENTO_REGOLE_STATO));
+    return { ok: true };
+};
+
+// Le correzioni al colore della pratica: l'ultima di ogni pratica la leggono tutti gli interni (serve a calcolare il colore),
+// il registro completo con i motivi Amministrazione e Responsabile Clienti.
+export const EVENTO_CORREZIONI_COLORE = 'cria-correzioni-colore';
+export const leggiCorrezioniAttiveDb = async () => {
+    const { data, error } = await supabase.rpc('correzioni_colore_attive');
+    return error ? null : (data || {});
+};
+
+export const leggiRegistroCorrezioniDb = async () => {
+    const { data, error } = await supabase.rpc('registro_correzioni_colore');
+    return error ? null : (data || []);
+};
+
+export const correggiColoreDb = async (morositaId, colore, motivo, coloreAttuale, automatico) => {
+    const { error } = await supabase.rpc('correggi_colore_pratica', {
+        la_morosita: morositaId, il_colore: colore, il_motivo: motivo, il_colore_attuale: coloreAttuale, l_automatico: automatico,
+    });
+    if (error) return { ok: false, messaggio: 'La correzione non è stata registrata: riprova.' };
+    window.dispatchEvent(new Event(EVENTO_CORREZIONI_COLORE));
+    return { ok: true };
+};
+
 // Le richieste al credit manager stanno nella pratica (dati.richieste): la scrittura rilegge tutto.
 export const chiediCreditManagerDb = async (morositaId, testo) => {
     const { error } = await supabase.rpc('chiedi_credit_manager', { la_morosita: morositaId, il_testo: testo });

@@ -10,7 +10,7 @@ import { nomeOperatore } from '@/data/operatori';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import { chiediCreditManager, ilGiorno, rispondiCreditManager, useGaranzia } from '@/lib/garanziaDemo';
 
-// L'operatore che segue il cliente scrive al credit manager cosa è successo e cosa gli serve;
+// Il gestore pratiche che segue il cliente scrive al credit manager cosa è successo e cosa gli serve;
 // il credit manager risponde con un'indicazione libera, pratica per pratica.
 const RichiestaCreditManager = ({ pratica }) => {
     const { operatoreId, operatore } = useOperatoreAttivo();
@@ -32,7 +32,7 @@ const RichiestaCreditManager = ({ pratica }) => {
         <Card>
             <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base"><MessageSquareReply className="w-5 h-5" /> Credit manager</CardTitle>
-                <p className="text-xs text-muted-foreground">L’operatore segue il cliente e chiede come affrontare il caso; il credit manager risponde con un’indicazione libera.</p>
+                <p className="text-xs text-muted-foreground">Il gestore pratiche segue il cliente e chiede come affrontare il caso; il credit manager risponde con un’indicazione libera.</p>
             </CardHeader>
             <CardContent className="space-y-4">
                 {lista.length === 0 && !aperta && <p className="text-sm text-muted-foreground">Nessuna richiesta su questa pratica.</p>}

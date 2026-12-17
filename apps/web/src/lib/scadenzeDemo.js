@@ -290,7 +290,8 @@ const ESITO_GARANZIA = {
 };
 
 const chiSegue = (f, p, indennizzo) => {
-    if (f.chiave === 'primo_contatto' || f.chiave === 'proposta_piano') return p?.gestoreId || unico('gestore_pratica');
+    if (f.chiave === 'primo_contatto') return p?.gestoreId || unico('istruttoria');
+    if (f.chiave === 'proposta_piano') return unico('gestore_pratica');
     if (f.chiave === 'disposizione_indennizzo') return indennizzo?.dispostoDa || unico('indennizzi');
     if (f.chiave === 'pagamento_indennizzo') return indennizzo?.eseguitoDa || unico('tesoreria');
     return unico(FASI[f.chiave].funzione);
@@ -327,7 +328,7 @@ const fasiDellaGaranzia = (garanzia) => {
             oggetto: indirizzoCompleto(p.contratto),
             dettaglio: `${p.contratto.conduttore.nome} · ${fmtEuro(r.importo)}`,
             soggetto: p.contratto.conduttore.nome,
-            assegnatario: p.gestoreId || unico('gestore_pratica'),
+            assegnatario: p.gestoreId || unico('istruttoria'),
             contrattoId: p.contratto.id,
             decorrenza: i === 0 ? (p.pianoAttivo.accettatoIl || p.apertaIl) : tutte[i - 1].scadenza,
             termineBase: r.scadenza,

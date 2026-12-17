@@ -41,7 +41,7 @@ const FASI = [
         ],
     },
     {
-        id: 'mancato', numero: 3, titolo: 'Mancato incasso', quando: 'Chiusura del mese', chi: 'Credit manager · Indennizzi', icona: Siren, tono: 'red',
+        id: 'mancato', numero: 3, titolo: 'Mancato incasso', quando: 'Chiusura del mese', chi: 'Gestore pratiche · Indennizzi', icona: Siren, tono: 'red',
         spiega: 'Si apre la pratica: l’indennizzo al proprietario e il recupero verso l’inquilino partono insieme.',
         voci: ['morosita_aperte', 'indennizzi_da_disporre'],
         vai: [

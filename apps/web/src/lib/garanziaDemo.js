@@ -8,11 +8,14 @@ import { passoBonificoDb, chiediPassaggioLegaleDb, decidiPassaggioLegaleDb, tapp
 } from '@/lib/garanziaFonte';
 import {
     chiediCreditManagerDb, rispondiCreditManagerDb, leggiAssegnazioneDb, impostaAssegnazioneDb, EVENTO_ASSEGNAZIONE,
+    leggiRegoleStatoDb, impostaRegoleStatoDb, EVENTO_REGOLE_STATO,
+    leggiCorrezioniAttiveDb, leggiRegistroCorrezioniDb, correggiColoreDb, EVENTO_CORREZIONI_COLORE,
 } from '@/lib/garanziaFonte';
 import { PARAMETRI, PRODOTTI, nomeProdotto } from '@/data/catalogo';
+import { coloreAutomatico, regoleStato } from '@/lib/statoPratica';
 import { FUNZIONI, nomeOperatore, operatoriConFunzione, trovaOperatore } from '@/data/operatori';
 import {
-    AVVOCATO_CONVENZIONATO, CANONI_GIRATI, CONTI_ACCREDITO, ESITI_CONTATTO, ESITI_SFRATTO, TAPPE_SFRATTO, GIORNI_TOLLERANZA_RATA, INDENNIZZI,
+    AVVOCATO_CONVENZIONATO, CANONI_GIRATI, CONTI_ACCREDITO, ESITI_CONTATTO, ESITI_SFRATTO, TAPPE_SFRATTO, INDENNIZZI,
     PRATICHE_BACKOFFICE, PRIMO_TRIMESTRE, PROVVIGIONI_DA_PAGARE, QUOTA_RIASSICURAZIONE, RENDICONTI_INVIATI, TERMINI,
 } from '@/data/garanzia';
 import { AZIONI, verificaAzione } from '@/lib/separazione';
@@ -49,6 +52,9 @@ const vuoto = () => ({
     sfratti: {},           // { [praticaId]: { tappe: [{ tappa, il, nota, da }], esito, chiusoIl, nota } }
     assegnazione: { modo: 'meno_pratiche', gestore: null },  // come si sceglie il credit manager
     richieste: [],         // domande dell'operatore al credit manager, con la risposta libera
+    correzioniColore: [],  // registro delle correzioni al colore: { id, praticaId, da, il, daColore, aColore, autoAlMomento, motivo }
+    correzioniDb: null,    // copia delle ultime correzioni lette dal database, per pratica
+    regoleStato: null,     // regole dei colori della pratica, impostate dall'Amministrazione (null: quelle di partenza)
     rendiconti: {},        // { [trimestre]: { inviatoIl, inviatoDa } }
 });
 
@@ -107,14 +113,16 @@ export const etichettaTrimestre = (t) => {
 // pagamento» alla funzione della sezione: i bonifici la tesoreria, gli
 // indennizzi la funzione indennizzi.
 export const AZIONI_GARANZIA = {
-    registra_contatto: { etichetta: 'Registrare un contatto con l’inquilino', funzioni: ['gestore_pratica'] },
-    scrivi_nota: { etichetta: 'Scrivere una nota interna', funzioni: ['gestore_pratica', 'resp_legale'] },
+    registra_contatto: { etichetta: 'Registrare un contatto con l’inquilino', funzioni: ['istruttoria', 'gestore_pratica'] },
+    scrivi_nota: { etichetta: 'Scrivere una nota interna', funzioni: ['istruttoria', 'gestore_pratica', 'resp_legale'] },
     respingi_piano: {
         etichetta: 'Respingere il piano di rientro', funzioni: ['resp_legale'],
         diversoDa: ['propostoDa'], incompatibilita: 'Chi propone un piano di rientro non lo giudica',
     },
-    chiedi_legale: { etichetta: 'Chiedere il passaggio al legale', funzioni: ['gestore_pratica'] },
-    chiedi_credit_manager: { etichetta: 'Chiedere un’indicazione al credit manager', funzioni: ['incassi', 'assistenza', 'responsabile_operativo'] },
+    chiedi_legale: { etichetta: 'Chiedere il passaggio al legale', funzioni: ['istruttoria', 'gestore_pratica'] },
+    correggi_colore: { etichetta: 'Correggere il colore della pratica', funzioni: ['istruttoria', 'gestore_pratica'] },
+    imposta_regole_stato: { etichetta: 'Impostare le regole dei colori delle pratiche', funzioni: ['resp_amministrativo', 'amministrazione'] },
+    chiedi_credit_manager: { etichetta: 'Chiedere un’indicazione al credit manager', funzioni: ['istruttoria', 'incassi', 'assistenza', 'responsabile_operativo'] },
     imposta_assegnazione: { etichetta: 'Impostare come si assegna il credit manager', funzioni: ['responsabile_operativo'] },
     rispondi_credit_manager: { etichetta: 'Rispondere a una richiesta dell’operatore', funzioni: ['gestore_pratica'] },
     decidi_legale: { etichetta: 'Decidere il passaggio al legale', funzioni: ['resp_legale'] },
@@ -156,8 +164,8 @@ export const etichettaAzione = (azione) => AZIONI_GARANZIA[azione]?.etichetta ||
 // Il ruolo dice che tipo di dati si vedono, l'assegnazione su quali pratiche.
 // La direzione vede solo aggregati, il DPO il registro e non i dati.
 const VEDONO = {
-    morosita: ['gestore_pratica', 'resp_legale', 'responsabile_operativo', 'indennizzi', 'resp_amministrativo', 'assistenza', 'incassi'],
-    indennizzi: ['indennizzi', 'resp_amministrativo', 'tesoreria', 'responsabile_operativo', 'gestore_pratica', 'resp_legale'],
+    morosita: ['istruttoria', 'gestore_pratica', 'resp_legale', 'responsabile_operativo', 'indennizzi', 'resp_amministrativo', 'assistenza', 'incassi'],
+    indennizzi: ['indennizzi', 'resp_amministrativo', 'tesoreria', 'responsabile_operativo', 'istruttoria', 'gestore_pratica', 'resp_legale'],
     bonifici: ['tesoreria', 'resp_amministrativo', 'indennizzi', 'responsabile_operativo'],
 };
 
@@ -173,9 +181,10 @@ export const vistaGaranzia = (funzione, sezione) => {
 export const chiVedeLaSezione = (sezione) => elencoNomi((VEDONO[sezione] || []).map(f => FUNZIONI[f].etichetta.toLowerCase()));
 
 // Contatti, recapiti e note interne: solo chi ha la pratica in coda — il gestore
-// titolare — e chi ne risponde.
+// pratiche titolare — chi ne risponde e il credit manager, che la valuta con lui.
 export const vedeFascicolo = (operatore, pratica) => {
-    if (operatore.funzione === 'gestore_pratica') return pratica.gestoreId === operatore.id;
+    if (operatore.funzione === 'istruttoria') return pratica.gestoreId === operatore.id;
+    if (operatore.funzione === 'gestore_pratica') return true;
     return ['admin', 'resp_legale', 'responsabile_operativo'].includes(operatore.funzione);
 };
 
@@ -221,7 +230,7 @@ const componiPiano = (pi, s, alLegaleIl) => {
         if (pagataIl) return { ...r, pagataIl, stato: 'pagata' };
         if (!attivo || !pi.accettatoIl) return { ...r, pagataIl: null, stato: 'futura' };
         const ritardo = giorniSolariTra(r.scadenza, OGGI);
-        if (ritardo > GIORNI_TOLLERANZA_RATA) return { ...r, pagataIl: null, stato: 'saltata' };
+        if (ritardo > regoleStato(s).toleranzaRata) return { ...r, pagataIl: null, stato: 'saltata' };
         if (ritardo > 0) return { ...r, pagataIl: null, stato: 'scaduta' };
         if (!prossimaTrovata) {
             prossimaTrovata = true;
@@ -335,8 +344,13 @@ const componiPratica = (base, s) => {
                     : pianoAttivo?.stato === 'approvato' ? 'piano_approvato'
                         : 'aperta';
 
+    const automatico = coloreAutomatico({ stato, pianoAttivo }, regoleStato(s));
+    // L'ultima correzione fatta a mano vale finché il sistema non cambia da solo il colore.
+    const ultima = [...(s.correzioniColore || []).filter(x => x.praticaId === p.id)].pop() || (s.correzioniDb || {})[p.id] || null;
+    const correzione = ultima && ultima.autoAlMomento === automatico ? ultima : null;
+    const colore = correzione ? correzione.aColore : automatico;
     const q = {
-        ...p, contratto: c, prodotto: PRODOTTI[c.prodotto], mesiDati, importo, chiusuraMese, partenza,
+        ...p, colore, coloreAutomatico: automatico, correzioneColore: correzione, toleranzaRata: regoleStato(s).toleranzaRata, contratto: c, prodotto: PRODOTTI[c.prodotto], mesiDati, importo, chiusuraMese, partenza,
         copertura: mesiDati[0]?.copertura || null,
         contatti, primoContatto, note, piani, pianoAttivo, pianoProposto, recuperi,
         recuperato: somma(recuperi, r => r.importo),
@@ -605,7 +619,8 @@ export const garanziaAttuale = () => componi(store.leggi(), rimborsiDaPratiche(p
 // Per l'area dell'avvocato (lotto 7): le pratiche che la responsabile legale gli ha affidato.
 export const usePraticheAvvocato = (personaId) => {
     const { pratiche } = useGaranzia();
-    return useMemo(() => pratiche.filter(p => p.legale?.decisione === 'passata' && p.legale.avvocatoId === personaId), [pratiche, personaId]);
+    // L'avvocato vede solo le pratiche rosse (e quelle che ha già chiuso).
+    return useMemo(() => pratiche.filter(p => p.legale?.decisione === 'passata' && p.legale.avvocatoId === personaId && (p.colore === 'rosso' || p.stato === 'chiusa')), [pratiche, personaId]);
 };
 
 // ─── Riepilogo per la panoramica per funzione (O-01) ──────────────────────────
@@ -617,7 +632,7 @@ const riepilogo = (g) => {
     const MOROSITA_URL = '/dashboard/admin/morosita';
     const aperte = g.pratiche.filter(p => p.stato !== 'chiusa');
     const daContattare = aperte.filter(p => !p.primoContatto);
-    const conUrgenze = aperte.filter(p => p.fasi.some(f => f.urgente && f.funzione === 'gestore_pratica')
+    const conUrgenze = aperte.filter(p => p.fasi.some(f => f.urgente && f.funzione === 'istruttoria')
         || p.pianoAttivo?.rate.some(r => r.stato === 'scaduta' || r.stato === 'saltata'));
     const inDilazione = g.pratiche.filter(p => p.stato !== 'chiusa' && ['approvato', 'in_corso'].includes(p.pianoAttivo?.stato));
     const richiesteAperte = (g.richieste || []).filter(r => !r.risposta);
@@ -633,22 +648,22 @@ const riepilogo = (g) => {
 
     return [
         {
-            chiave: 'morosita_aperte', funzione: 'gestore_pratica', etichetta: 'Pratiche di morosità aperte',
+            chiave: 'morosita_aperte', funzione: 'istruttoria', etichetta: 'Pratiche di morosità aperte',
             valore: aperte.length, urgenti: conUrgenze.length,
             nota: daContattare.length ? `${daContattare.length} ${daContattare.length === 1 ? 'primo contatto da fare' : 'primi contatti da fare'}` : 'Tutti gli inquilini già contattati',
             percorso: MOROSITA_URL, perOperatore: contaPer(aperte, 'gestoreId'),
             urgentiPerOperatore: contaPer(conUrgenze, 'gestoreId'),
         },
         {
-            chiave: 'richieste_credit_manager', funzione: 'gestore_pratica', etichetta: 'Richieste dell’operatore al credit manager',
+            chiave: 'richieste_credit_manager', funzione: 'gestore_pratica', etichetta: 'Richieste dei gestori al credit manager',
             valore: richiesteAperte.length, urgenti: 0,
             nota: 'Risponde con un’indicazione libera, pratica per pratica',
             percorso: percorsoDi(richiesteAperte.map(r => g.pratiche.find(p => p.id === r.praticaId)).filter(Boolean), MOROSITA_URL, p => p.id),
         },
         {
-            chiave: 'piani_in_corso', funzione: 'gestore_pratica', etichetta: 'Dilazioni in corso',
+            chiave: 'piani_in_corso', funzione: 'istruttoria', gestitaDa: 'istruttoria', etichetta: 'Dilazioni in corso',
             valore: inDilazione.length, urgenti: inDilazione.filter(p => p.pianoAttivo.rate.some(r => r.stato === 'scaduta' || r.stato === 'saltata')).length,
-            nota: 'Concesse dal credit manager col suo mandato; se salta una rata entra il legale',
+            nota: 'Proposte dal credit manager col suo mandato; se salta una rata entra il legale',
             percorso: percorsoDi(inDilazione, MOROSITA_URL, p => p.id),
         },
         {
@@ -797,10 +812,102 @@ export const proponiPiano = (p, operatoreId, { nRate, primaScadenza, nota }) => 
 // ─── Come si assegna il credit manager ────────────────────────────────────────
 // Default: chi ha meno pratiche aperte. Il Responsabile Clienti può fissarne uno.
 export const scegliCreditManager = (pratiche, { modo, gestore } = {}) => {
-    const credit = operatoriConFunzione('gestore_pratica').map(o => o.id);
+    const credit = operatoriConFunzione('istruttoria').map(o => o.id);
     if (modo === 'fisso' && credit.includes(gestore)) return gestore;
     const carico = (id) => pratiche.filter(p => p.gestoreId === id && p.stato !== 'chiusa').length;
     return [...credit].sort((a, b) => carico(a) - carico(b) || a.localeCompare(b))[0] || null;
+};
+
+// ─── Regole dei colori della pratica ──────────────────────────────────────────
+// Le imposta l'Amministrazione. In piattaforma stanno nel database e qui se ne tiene
+// una copia, perché il colore si calcola dentro la composizione delle pratiche.
+export const useRegoleStato = () => {
+    const s = store.useStore();
+    const inDb = Boolean(garanziaDalDatabase());
+    useEffect(() => {
+        if (!inDb) return undefined;
+        let vivo = true;
+        const leggi = () => leggiRegoleStatoDb().then(v => {
+            if (!vivo || !v || Number.isNaN(v.toleranzaRata) || Number.isNaN(v.rateSaltatePerRosso)) return;
+            store.aggiorna(x => {
+                const ora = regoleStato(x);
+                return ora.toleranzaRata === v.toleranzaRata && ora.rateSaltatePerRosso === v.rateSaltatePerRosso ? x : { ...vuoto(), ...x, regoleStato: v };
+            });
+        });
+        leggi();
+        window.addEventListener(EVENTO_REGOLE_STATO, leggi);
+        return () => { vivo = false; window.removeEventListener(EVENTO_REGOLE_STATO, leggi); };
+    }, [inDb]);
+    return regoleStato(s);
+};
+
+// ─── Correzioni al colore della pratica ───────────────────────────────────────
+// Il gestore pratiche e il credit manager possono correggere il colore: ogni correzione
+// entra nel registro con chi, quando, colore prima e dopo e un motivo obbligatorio.
+export const useCorrezioniColore = () => {
+    const inDb = Boolean(garanziaDalDatabase());
+    useEffect(() => {
+        if (!inDb) return undefined;
+        let vivo = true;
+        const leggi = () => leggiCorrezioniAttiveDb().then(v => {
+            if (!vivo || !v) return;
+            store.aggiorna(x => (JSON.stringify(x.correzioniDb || {}) === JSON.stringify(v) ? x : { ...vuoto(), ...x, correzioniDb: v }));
+        });
+        leggi();
+        window.addEventListener(EVENTO_CORREZIONI_COLORE, leggi);
+        return () => { vivo = false; window.removeEventListener(EVENTO_CORREZIONI_COLORE, leggi); };
+    }, [inDb]);
+};
+
+export const correggiColore = (operatoreId, pratica, colore, motivo) => {
+    const no = controlla('correggi_colore', operatoreId, {});
+    if (no) return no;
+    if (!['verde', 'giallo', 'rosso'].includes(colore)) return rifiuto('Scegli il colore.');
+    if (colore === pratica.colore) return rifiuto('La pratica ha già questo colore.');
+    if (!motivo || motivo.trim().length < 5) return rifiuto('Scrivi il motivo della correzione.');
+    if (garanziaDalDatabase()) {
+        anchePerDavvero(correggiColoreDb(pratica.morositaDb, colore, motivo.trim(), pratica.colore, pratica.coloreAutomatico));
+        return FATTO;
+    }
+    const il = new Date().toISOString();
+    store.aggiorna(s => ({
+        ...vuoto(), ...s,
+        correzioniColore: [...(s.correzioniColore || []), {
+            id: nuovoIdDemo('col'), praticaId: pratica.id, da: operatoreId, il, daColore: pratica.colore, aColore: colore,
+            autoAlMomento: pratica.coloreAutomatico, motivo: motivo.trim(),
+        }],
+    }));
+    return FATTO;
+};
+
+/** Il registro: nel database lo legge chi può, nei mockup sta nel browser. */
+export const useRegistroColori = () => {
+    const s = store.useStore();
+    const inDb = Boolean(garanziaDalDatabase());
+    const [db, setDb] = useState(null);
+    useEffect(() => {
+        if (!inDb) return undefined;
+        let vivo = true;
+        const leggi = () => leggiRegistroCorrezioniDb().then(v => { if (vivo) setDb(v); });
+        leggi();
+        window.addEventListener(EVENTO_CORREZIONI_COLORE, leggi);
+        return () => { vivo = false; window.removeEventListener(EVENTO_CORREZIONI_COLORE, leggi); };
+    }, [inDb]);
+    if (inDb) return db;
+    return [...(s.correzioniColore || [])].reverse().map(c => ({ ...c, chi: nomeOperatore(c.da), pratica: c.praticaId }));
+};
+
+export const impostaRegoleStato = (operatoreId, { toleranzaRata, rateSaltatePerRosso }) => {
+    const no = controlla('imposta_regole_stato', operatoreId, {});
+    if (no) return no;
+    if (!Number.isInteger(toleranzaRata) || toleranzaRata < 0 || toleranzaRata > 30) return rifiuto('I giorni di tolleranza vanno da 0 a 30.');
+    if (!Number.isInteger(rateSaltatePerRosso) || rateSaltatePerRosso < 1 || rateSaltatePerRosso > 6) return rifiuto('Le rate saltate vanno da 1 a 6.');
+    if (garanziaDalDatabase()) {
+        anchePerDavvero(impostaRegoleStatoDb(toleranzaRata, rateSaltatePerRosso));
+        return FATTO;
+    }
+    store.aggiorna(s => ({ ...vuoto(), ...s, regoleStato: { toleranzaRata, rateSaltatePerRosso } }));
+    return FATTO;
 };
 
 export const useAssegnazioneCreditManager = () => {
@@ -822,7 +929,7 @@ export const impostaAssegnazione = (operatoreId, modo, gestore) => {
     const no = controlla('imposta_assegnazione', operatoreId, {});
     if (no) return no;
     if (!['meno_pratiche', 'fisso'].includes(modo)) return rifiuto('Scegli come assegnare.');
-    if (modo === 'fisso' && !operatoriConFunzione('gestore_pratica').some(o => o.id === gestore)) return rifiuto('Scegli un credit manager.');
+    if (modo === 'fisso' && !operatoriConFunzione('istruttoria').some(o => o.id === gestore)) return rifiuto('Scegli un gestore pratiche.');
     if (garanziaDalDatabase()) {
         anchePerDavvero(impostaAssegnazioneDb(modo, gestore));
         return FATTO;
@@ -961,6 +1068,19 @@ const dellAvvocato = (p, personaId) => {
     if (p.legale?.decisione !== 'passata' || p.legale.avvocatoId !== personaId) return rifiuto('Questa pratica non è affidata a te.');
     if (p.chiusaIl) return rifiuto('La pratica è già chiusa.');
     return null;
+};
+
+// L'avvocato può chiamare il cliente: il contatto entra nella stessa cronologia della pratica.
+export const registraContattoAvvocato = (p, personaId, dati) => {
+    const no = dellAvvocato(p, personaId);
+    if (no) return no;
+    if (!dati.il || dati.il > OGGI || dati.il < p.apertaIl) return rifiuto(`La data va fra l’apertura (${fmtData(p.apertaIl)}) e oggi.`);
+    if (!dati.ora) return rifiuto('Manca l’ora del contatto.');
+    aggiungi('contatti', { id: nuovoIdDemo('ct'), praticaId: p.id, ...dati, registratoDa: personaId, registratoIl: OGGI });
+    if (nelDatabase(p.morositaDb)) {
+        anchePerDavvero(registraContattoDb(p.morositaDb, { canale: dati.canale, esito: dati.esito, nota: dati.nota || null, il: `${dati.il} ${dati.ora}` }));
+    }
+    return FATTO;
 };
 
 export const registraTappaSfratto = (p, personaId, { tappa, il, nota }) => {

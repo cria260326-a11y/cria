@@ -9,6 +9,8 @@ import Contatore from '@/components/aree/Contatore';
 import AccessoLimitato from '@/components/admin/garanzia/AccessoLimitato';
 import Chip from '@/components/admin/garanzia/Chip';
 import NotaGaranzia from '@/components/admin/garanzia/NotaGaranzia';
+import SemaforoPratica from '@/components/admin/garanzia/SemaforoPratica';
+import { ORDINE_COLORI } from '@/lib/statoPratica';
 import Schede from '@/components/admin/garanzia/Schede';
 import { STATO_FASE, STATO_PRATICA, mesiPratica, prossimoPasso, testoPrimoContatto } from '@/components/admin/garanzia/stati';
 import { OGGI } from '@/data/datiDemo';
@@ -48,6 +50,7 @@ const RigaPratica = ({ p }) => {
                 <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <span className="font-semibold text-foreground">{c.immobile.indirizzo} · {mesiPratica(p)}</span>
+                        <SemaforoPratica colore={p.colore} />
                         <Chip stato={STATO_PRATICA[p.stato]} />
                     </div>
                     <p className="text-sm text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -103,11 +106,16 @@ const MorositaAdminPage = () => {
     const vista = vistaGaranzia(operatore.funzione, 'morosita');
     const [scheda, setScheda] = useState('aperte');
 
-    const aperte = g.pratiche.filter(p => p.stato !== 'chiusa');
-    const chiuse = g.pratiche.filter(p => p.stato === 'chiusa');
+    // Il gestore pratiche vede soltanto le pratiche affidate a lui; il credit manager quelle gialle, che valuta con il gestore.
+    const mie = operatore.funzione === 'istruttoria' ? g.pratiche.filter(p => p.gestoreId === operatore.id)
+        : operatore.funzione === 'gestore_pratica' ? g.pratiche.filter(p => p.colore === 'giallo')
+            : g.pratiche;
+    const aperte = mie.filter(p => p.stato !== 'chiusa');
+    const chiuse = mie.filter(p => p.stato === 'chiusa');
     const daContattare = aperte.filter(p => !p.primoContatto);
     const residuo = aperte.reduce((t, p) => t + p.importo - p.recuperato, 0);
-    const elenco = { aperte, chiuse, tutte: g.pratiche }[scheda];
+    const elenco = [...{ aperte, chiuse, tutte: mie }[scheda]].sort((a, b) => ORDINE_COLORI.indexOf(a.colore) - ORDINE_COLORI.indexOf(b.colore));
+    const perColore = (c) => aperte.filter(p => p.colore === c).length;
     const { primoContatto, fasi } = g.indicatori;
     const trimestre = g.trimestreInCorso;
     const demoAperta = g.pratiche.some(p => p.sospensione?.contestazioneId === CONTESTAZIONE_DEMO);
@@ -152,6 +160,10 @@ const MorositaAdminPage = () => {
                 {vista !== 'dettaglio' ? <AccessoLimitato vista={vista} sezione="morosita" /> : (
                     <>
                         <section className="space-y-3" aria-label="Elenco delle pratiche">
+                            <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                                Pratiche aperte per colore:
+                                {ORDINE_COLORI.filter(c => c !== 'verde').map(c => <span key={c} className="inline-flex items-center gap-1"><SemaforoPratica colore={c} /> {perColore(c)}</span>)}
+                            </p>
                             <Schede
                                 etichetta="Quali pratiche"
                                 valore={scheda}
@@ -159,7 +171,7 @@ const MorositaAdminPage = () => {
                                 voci={[
                                     { id: 'aperte', etichetta: 'Aperte', conta: aperte.length },
                                     { id: 'chiuse', etichetta: 'Chiuse', conta: chiuse.length },
-                                    { id: 'tutte', etichetta: 'Tutte', conta: g.pratiche.length },
+                                    { id: 'tutte', etichetta: 'Tutte', conta: mie.length },
                                 ]}
                             />
                             <Card>

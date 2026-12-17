@@ -13,6 +13,8 @@ import { fmtData } from '@/lib/formato';
 import { chiudiSfratto, registraTappaSfratto, usePraticheAvvocato } from '@/lib/garanziaDemo';
 import { classeSelect } from '@/components/admin/garanzia/stati';
 import SfrattoPratica from '@/components/admin/garanzia/SfrattoPratica';
+import ContattoAvvocato from '@/components/admin/garanzia/ContattoAvvocato';
+import AccordiPratica from '@/components/admin/garanzia/AccordiPratica';
 
 // Le pratiche che la responsabile legale ha affidato all'avvocato: inserisce le tappe dello sfratto e, alla fine, l'esito.
 const Scheda = ({ pratica, personaId }) => {
@@ -27,6 +29,8 @@ const Scheda = ({ pratica, personaId }) => {
         <div className="space-y-3">
             <p className="font-medium text-foreground">{c.immobile?.indirizzo || pratica.id} · {pratica.importo} € da recuperare</p>
             <SfrattoPratica pratica={pratica} />
+            <ContattoAvvocato pratica={pratica} personaId={personaId} />
+            <AccordiPratica pratica={pratica} />
             {!pratica.chiusaIl && (
                 <Card>
                     <CardContent className="pt-4 space-y-3 text-sm">
@@ -70,7 +74,7 @@ const SfrattiPage = () => {
                 <Card>
                     <CardHeader className="pb-2">
                         <CardTitle className="flex items-center gap-2 text-base"><Gavel className="w-5 h-5" /> Sfratti</CardTitle>
-                        <p className="text-xs text-muted-foreground">Le pratiche che la responsabile legale ti ha affidato. Inserisci le tappe man mano; l’esito chiude la pratica.</p>
+                        <p className="text-xs text-muted-foreground">Le pratiche rosse che la responsabile legale ti ha affidato. Inserisci le tappe man mano; l’esito chiude la pratica.</p>
                     </CardHeader>
                 </Card>
                 {pratiche.length === 0 && <p className="text-sm text-muted-foreground">Nessuna pratica affidata al momento.</p>}

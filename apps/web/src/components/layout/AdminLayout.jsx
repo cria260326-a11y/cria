@@ -7,6 +7,7 @@ import {
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { FUNZIONI, REPARTI } from '@/data/operatori';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
+import { useCorrezioniColore, useRegoleStato } from '@/lib/garanziaDemo';
 
 // Per funzione operativa (lotto 5): ogni gruppo è il lavoro di una funzione.
 // Chi vede quali voci lo decidono ruolo e assegnazione, nel lotto 6; per ora
@@ -34,8 +35,8 @@ const NAV_GROUPS = [
         label: 'Istruttoria',
         items: [
             { label: 'Pratiche da deliberare', path: '/dashboard/admin/onboarding', icon: ClipboardList },
-            { label: 'Supervisione dell’avvocato', path: '/dashboard/admin/supervisione-avvocato', icon: ClipboardList, soloFunzioni: ['admin', 'gestore_pratica'] },
-            { label: 'Ricevute P7 da controllare', path: '/dashboard/admin/ricevute-p7', icon: ClipboardList, soloFunzioni: ['admin', 'gestore_pratica'] },
+            { label: 'Supervisione dell’avvocato', path: '/dashboard/admin/supervisione-avvocato', icon: ClipboardList, soloFunzioni: ['admin', 'istruttoria', 'gestore_pratica'] },
+            { label: 'Ricevute P7 da controllare', path: '/dashboard/admin/ricevute-p7', icon: ClipboardList, soloFunzioni: ['admin', 'istruttoria', 'gestore_pratica'] },
         ],
     },
     {
@@ -53,6 +54,7 @@ const NAV_GROUPS = [
         label: 'Garanzia',
         items: [
             { label: 'Morosità', path: '/dashboard/admin/morosita', icon: ShieldAlert },
+            { label: 'Registro dei colori', path: '/dashboard/admin/registro-colori', icon: ClipboardList, soloFunzioni: ['admin', 'resp_amministrativo', 'amministrazione', 'responsabile_operativo'] },
             { label: 'Indennizzi', path: '/dashboard/admin/indennizzi', icon: HandCoins },
             { label: 'Riassicurazione', path: '/dashboard/admin/riassicurazione', icon: Umbrella },
         ],
@@ -66,6 +68,7 @@ const NAV_GROUPS = [
             { label: 'Note spese', path: '/dashboard/admin/amministrazione/noteSpese', icon: Wallet },
             { label: 'Documenti e scadenze', path: '/dashboard/admin/amministrazione/documenti', icon: FolderOpen },
             { label: 'Professionisti esterni', path: '/dashboard/admin/amministrazione/professionisti', icon: Briefcase },
+            { label: 'Regole dei colori', path: '/dashboard/admin/regole-colori', icon: ShieldAlert, soloFunzioni: ['admin', 'resp_amministrativo', 'amministrazione'] },
         ],
     },
     {
@@ -126,6 +129,8 @@ const menuPer = (operatore) => NAV_GROUPS
 
 const AdminLayout = ({ children, titolo }) => {
     const { operatore } = useOperatoreAttivo();
+    useRegoleStato();
+    useCorrezioniColore();
     return (
         <DashboardLayout area="admin" navGroups={menuPer(operatore)} titolo={titolo} azioniTestata={operatore && <FunzioneInTestata operatore={operatore} />}>
             {operatore ? children : (

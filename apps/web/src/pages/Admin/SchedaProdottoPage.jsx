@@ -306,7 +306,7 @@ const ModuloProdotto = ({ esistente, registro }) => {
                                     </Campo>
                                 )}
                                 {regole.gestioneIncasso && (
-                                    <Campo id="giorniRitardoIncasso" etichetta="Giorni di ritardo prima del credit manager" errore={errori.giorniRitardoIncasso} nota="Se il canone non è rientrato dopo questi giorni dalla scadenza, passa da solo al credit manager per il recupero. Vuoto: non passa.">
+                                    <Campo id="giorniRitardoIncasso" etichetta="Giorni di ritardo prima del gestore pratiche" errore={errori.giorniRitardoIncasso} nota="Se il canone non è rientrato dopo questi giorni dalla scadenza, passa da solo al gestore pratiche per il recupero. Vuoto: non passa.">
                                         <div className="flex items-center gap-2">
                                             <Input {...campo('giorniRitardoIncasso')} inputMode="numeric" className="max-w-[6rem]" />
                                             <span className="text-sm text-muted-foreground">giorni</span>
@@ -314,7 +314,7 @@ const ModuloProdotto = ({ esistente, registro }) => {
                                     </Campo>
                                 )}
                                 {regole.gestioneIncasso && (
-                                    <Campo id="indennizzoAnticipato" etichetta="Indennizzo per il canone in ritardo" nota="Vale quando il canone passa al credit manager prima della chiusura del mese. Si può togliere la scelta cliccando di nuovo.">
+                                    <Campo id="indennizzoAnticipato" etichetta="Indennizzo per il canone in ritardo" nota="Vale quando il canone passa al gestore pratiche prima della chiusura del mese. Si può togliere la scelta cliccando di nuovo.">
                                         <Scelta id="indennizzoAnticipato" opzioni={SCELTE_INDENNIZZO_ANTICIPATO} valore={m.indennizzoAnticipato} onScegli={v => cambia('indennizzoAnticipato', m.indennizzoAnticipato === v ? '' : v)} />
                                     </Campo>
                                 )}
