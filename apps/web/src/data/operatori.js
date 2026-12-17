@@ -30,7 +30,7 @@ export const REPARTI = {
 // Le chiavi interne delle funzioni (responsabile_operativo, istruttoria,
 // gestore_pratica…) sono quelle del database e restano com'erano: qui cambiano
 // i nomi che si leggono. Responsabile operativo = Responsabile Clienti;
-// istruttoria = Gestore pratiche; gestore_pratica = Credit manager.
+// istruttoria = Gestore pratiche (segue la pratica dall'apertura alla chiusura); gestore_pratica = Credit manager (lo specialista del credito).
 export const FUNZIONI = {
     admin: {
         etichetta: 'Super admin',
@@ -48,13 +48,13 @@ export const FUNZIONI = {
         etichetta: 'Gestore pratiche',
         reparto: 'clienti',
         livello: 'operatore',
-        cosaFa: 'Verifica i documenti delle pratiche assegnate e delibera, anche dissentendo dalla proposta',
+        cosaFa: 'Segue la pratica dall’apertura alla chiusura: verifica i documenti e delibera, tiene i contatti con l’inquilino e vede importi e accordo di rientro delle pratiche affidate a lui',
     },
     incassi: {
         etichetta: 'Incassi',
         reparto: 'amministrazione',
         livello: 'operatore',
-        cosaFa: 'Segue le segnalazioni del mese, riconcilia i bonifici in arrivo col codice del contratto e verifica il rientro dei canoni; se in ritardo li passa al credit manager',
+        cosaFa: 'Segue le segnalazioni del mese, riconcilia i bonifici in arrivo col codice del contratto e verifica il rientro dei canoni; se in ritardo li passa al gestore pratiche',
     },
     assistenza: {
         etichetta: 'Assistenza e contestazioni',
@@ -72,7 +72,7 @@ export const FUNZIONI = {
         etichetta: 'Credit manager',
         reparto: 'legale',
         livello: 'operatore',
-        cosaFa: 'Contatta l’inquilino moroso, traccia ogni contatto e propone i piani di rientro',
+        cosaFa: 'Specialista del credito: valuta il caso insieme al gestore pratiche e propone il piano di rientro, con il mandato dell’Amministrazione e senza approvazioni',
     },
     indennizzi: {
         etichetta: 'Indennizzi',

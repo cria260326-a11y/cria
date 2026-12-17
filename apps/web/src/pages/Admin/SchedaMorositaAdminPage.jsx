@@ -17,6 +17,9 @@ import PianoRientro from '@/components/admin/garanzia/PianoRientro';
 import RichiestaCreditManager from '@/components/admin/garanzia/RichiestaCreditManager';
 import TerminiPratica from '@/components/admin/garanzia/TerminiPratica';
 import Traccia from '@/components/admin/garanzia/Traccia';
+import SemaforoPratica from '@/components/admin/garanzia/SemaforoPratica';
+import CorreggiColore from '@/components/admin/garanzia/CorreggiColore';
+import AccordiPratica from '@/components/admin/garanzia/AccordiPratica';
 import { STATO_INDENNIZZO, STATO_PRATICA, mesiPratica, nomeAvvocato, prossimoPasso } from '@/components/admin/garanzia/stati';
 import { MOROSITA } from '@/data/pratiche';
 import { FUNZIONI, nomeOperatore } from '@/data/operatori';
@@ -233,7 +236,7 @@ const SchedaMorositaAdminPage = () => {
                     indietro={{ to: ELENCO, label: 'Pratiche di morosità' }}
                     titolo={`${c.immobile.indirizzo} · ${mesiPratica(p)}`}
                     sottotitolo={`${c.conduttore.nome} · ${fmtEuro(p.importo)} · aperta il ${fmtDataLunga(p.apertaIl)}${p.recuperato ? ` · rientrati ${fmtEuro(p.recuperato)}` : ''}`}
-                    badge={<Chip stato={STATO_PRATICA[p.stato]} className="text-sm px-3 py-1" />}
+                    badge={<span className="inline-flex items-center gap-2"><SemaforoPratica colore={p.colore} className="text-sm px-3 py-1" /><Chip stato={STATO_PRATICA[p.stato]} className="text-sm px-3 py-1" /></span>}
                 />
 
                 <Adesso p={p} />
@@ -253,11 +256,13 @@ const SchedaMorositaAdminPage = () => {
                         )}
                         <RichiestaCreditManager pratica={p} />
                         <PianoRientro pratica={p} />
+                        <AccordiPratica pratica={p} puoCaricare={['admin', 'istruttoria', 'gestore_pratica', 'resp_legale'].includes(operatore.funzione)} />
                         <CronologiaPratica pratica={p} />
                     </div>
 
                     <div className="space-y-6 min-w-0">
                         <ChiSeNeOccupa p={p} />
+                        <CorreggiColore pratica={p} />
                         <ContrattoECopertura p={p} fascicolo={fascicolo} />
                         <TerminiPratica fasi={fasi} />
                         <IndennizzoPratica p={p} />

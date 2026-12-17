@@ -3,7 +3,6 @@ import { OGGI } from '@/data/datiDemo';
 import { trovaPersonaDemo } from '@/data/personeDemo';
 import { nomeOperatore } from '@/data/operatori';
 import { fmtEuro } from '@/data/catalogo';
-import { GIORNI_TOLLERANZA_RATA } from '@/data/garanzia';
 import { nomeMese } from '@/lib/formato';
 import { aggiungiGiorniSolari, etichettaCalendario, giorniSolariTra } from '@/lib/calendario';
 import { dalGiorno, ilGiorno } from '@/lib/garanziaDemo';
@@ -139,28 +138,28 @@ export const prossimoPasso = (p) => {
     }
     if (!p.primoContatto) {
         const f = faseDi('primo_contatto');
-        return { testo: `Primo contatto da fare entro ${ilGiorno(f.termine)} (${quantoManca(f.mancano, f.calendario)}).`, funzione: 'gestore_pratica', urgente: f.urgente };
+        return { testo: `Primo contatto da fare entro ${ilGiorno(f.termine)} (${quantoManca(f.mancano, f.calendario)}).`, funzione: 'istruttoria', urgente: f.urgente };
     }
     const piano = p.pianoAttivo;
     if (piano?.stato === 'approvato') {
-        return { testo: `Piano approvato ${ilGiorno(piano.approvatoIl)}: si aspetta che l’inquilino lo accetti dalla sua area.`, funzione: 'gestore_pratica', urgente: false };
+        return { testo: `Piano approvato ${ilGiorno(piano.approvatoIl)}: si aspetta che l’inquilino lo accetti dalla sua area.`, funzione: 'istruttoria', urgente: false };
     }
     if (piano?.stato === 'in_corso') {
         const saltata = piano.rate.find(r => r.stato === 'saltata');
-        if (saltata) return { testo: `La rata ${saltata.n} è saltata: nuovo piano o passaggio al legale.`, funzione: 'gestore_pratica', urgente: true };
+        if (saltata) return { testo: `La rata ${saltata.n} è saltata: nuovo piano o passaggio al legale.`, funzione: 'istruttoria', urgente: true };
         const r = piano.prossima;
         if (r.stato === 'scaduta') {
             return {
-                testo: `Rata ${r.n} di ${piano.rate.length} scaduta ${ilGiorno(r.scadenza)}: se non arriva entro ${ilGiorno(aggiungiGiorniSolari(r.scadenza, GIORNI_TOLLERANZA_RATA))} conta come saltata.`,
-                funzione: 'gestore_pratica', urgente: true,
+                testo: `Rata ${r.n} di ${piano.rate.length} scaduta ${ilGiorno(r.scadenza)}: se non arriva entro ${ilGiorno(aggiungiGiorniSolari(r.scadenza, p.toleranzaRata))} conta come saltata.`,
+                funzione: 'istruttoria', urgente: true,
             };
         }
-        return { testo: `Rata ${r.n} di ${piano.rate.length}: ${fmtEuro(r.importo)} entro ${ilGiorno(r.scadenza)}.`, funzione: 'gestore_pratica', urgente: false };
+        return { testo: `Rata ${r.n} di ${piano.rate.length}: ${fmtEuro(r.importo)} entro ${ilGiorno(r.scadenza)}.`, funzione: 'istruttoria', urgente: false };
     }
     const proposta = faseDi('proposta_piano');
     if (proposta) {
         return { testo: `L’inquilino ha chiesto un piano: da proporre entro ${ilGiorno(proposta.termine)}.`, funzione: 'gestore_pratica', urgente: proposta.urgente };
     }
     const giorni = giorniSolariTra(p.contatti[p.contatti.length - 1].il, OGGI);
-    return { testo: `Ultimo contatto ${giorni === 0 ? 'oggi' : `${giorni} ${giorni === 1 ? 'giorno' : 'giorni'} fa`}: si aspetta il pagamento promesso.`, funzione: 'gestore_pratica', urgente: false };
+    return { testo: `Ultimo contatto ${giorni === 0 ? 'oggi' : `${giorni} ${giorni === 1 ? 'giorno' : 'giorni'} fa`}: si aspetta il pagamento promesso.`, funzione: 'istruttoria', urgente: false };
 };

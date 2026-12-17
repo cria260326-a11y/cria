@@ -181,7 +181,7 @@ export const FASI = {
         etichetta: 'Rata del piano di rientro',
         calendario: 'morosita',
         chi: 'inquilino',
-        funzione: 'gestore_pratica',
+        funzione: 'istruttoria',
         conteggio: 'solari',
         fonteDurata: 'contratto',
         decorrenza: 'Dalla rata precedente',

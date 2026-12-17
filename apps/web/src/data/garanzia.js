@@ -27,7 +27,7 @@ export const QUOTA_RIASSICURAZIONE = PARAMETRI.quotaRiassicurazione / 100;
 // giorni lavorativi, verso il cliente in giorni solari. Il documento non dà i
 // numeri: sono proposte, da confermare.
 export const TERMINI = {
-    primo_contatto: { etichetta: 'Primo contatto con l’inquilino', giorni: 2, calendario: 'lavorativi', decorrenza: 'dall’apertura della pratica', funzione: 'gestore_pratica' },
+    primo_contatto: { etichetta: 'Primo contatto con l’inquilino', giorni: 2, calendario: 'lavorativi', decorrenza: 'dall’apertura della pratica', funzione: 'istruttoria' },
     proposta_piano: { etichetta: 'Proposta del piano di rientro', giorni: 10, calendario: 'lavorativi', decorrenza: 'da quando l’inquilino lo chiede', funzione: 'gestore_pratica' },
     decisione_piano: { etichetta: 'Decisione sul piano proposto', giorni: 3, calendario: 'lavorativi', decorrenza: 'dalla proposta', funzione: 'gestore_pratica' },
     decisione_legale: { etichetta: 'Decisione sul passaggio al legale', giorni: 5, calendario: 'lavorativi', decorrenza: 'dalla richiesta', funzione: 'resp_legale' },
@@ -101,12 +101,12 @@ export const CONTI_ACCREDITO = {
 // pagamento, tra zero e quattro giorni dopo. Restano solo nel back office
 // perché le aree di proprietario e inquilino elencano MOROSITA come pratiche
 // in corso.
-const contatto = (id, il, ora, canale, iniziativa, esito, nota = '') => ({ id, il, ora, canale, iniziativa, esito, nota, registratoDa: 'giorgio' });
+const contatto = (id, il, ora, canale, iniziativa, esito, nota = '') => ({ id, il, ora, canale, iniziativa, esito, nota, registratoDa: 'valeria' });
 
 export const PRATICHE_BACKOFFICE = [
     {
         id: 'mor-tortona27-2026-07',
-        gestoreId: 'giorgio', assegnataIl: '2026-07-12', assegnazione: 'automatica',
+        gestoreId: 'valeria', assegnataIl: '2026-07-12', assegnazione: 'automatica',
         contatti: [
             contatto('ct-2607-1', '2026-07-13', '09:30', 'telefono', 'cria', 'non_risponde'),
             contatto('ct-2607-2', '2026-07-13', '09:34', 'sms', 'cria', 'consegnato', 'Avviso del canone di luglio non pagato, con il numero da richiamare.'),
@@ -118,9 +118,9 @@ export const PRATICHE_BACKOFFICE = [
             contatto('ct-2607-8', '2026-08-17', '09:00', 'sms', 'cria', 'consegnato', 'Promemoria della rata 1, in scadenza il 20 agosto.'),
         ],
         note: [
-            { id: 'nt-2607-1', il: '2026-07-22', autore: 'giorgio', testo: 'Documenti ricevuti: reddito ridotto da giugno. Tre rate da 350 € sono sostenibili insieme al canone.' },
+            { id: 'nt-2607-1', il: '2026-07-22', autore: 'valeria', testo: 'Documenti ricevuti: reddito ridotto da giugno. Tre rate da 350 € sono sostenibili insieme al canone.' },
             { id: 'nt-2607-2', il: '2026-07-29', autore: 'laura', testo: 'Piano approvato. Se salta una rata si valuta subito il passaggio al legale.' },
-            { id: 'nt-2607-3', il: '2026-08-13', autore: 'giorgio', testo: 'Anche agosto arriva dopo la chiusura del mese (pratica a parte). Da seguire la rata del 20.' },
+            { id: 'nt-2607-3', il: '2026-08-13', autore: 'valeria', testo: 'Anche agosto arriva dopo la chiusura del mese (pratica a parte). Da seguire la rata del 20.' },
         ],
         // Il piano di MOROSITA, con chi l'ha proposto e chi l'ha approvato: le rate restano lì.
         piano: {
@@ -134,7 +134,7 @@ export const PRATICHE_BACKOFFICE = [
     {
         id: 'mor-tortona27-2025-11', contrattoId: 'c-tortona27', mesi: ['2025-11'],
         apertaIl: '2025-11-12', chiusaIl: '2025-11-12', esito: 'pagato',
-        gestoreId: 'giorgio', assegnataIl: '2025-11-12', assegnazione: 'automatica',
+        gestoreId: 'valeria', assegnataIl: '2025-11-12', assegnazione: 'automatica',
         contatti: [
             contatto('ct-2511-1', '2025-11-12', '09:35', 'telefono', 'cria', 'promessa_pagamento', 'Dice di aver disposto il bonifico ieri sera: arriva in giornata.'),
         ],
@@ -143,7 +143,7 @@ export const PRATICHE_BACKOFFICE = [
     {
         id: 'mor-tortona27-2026-02', contrattoId: 'c-tortona27', mesi: ['2026-02'],
         apertaIl: '2026-02-12', chiusaIl: '2026-02-13', esito: 'pagato',
-        gestoreId: 'giorgio', assegnataIl: '2026-02-12', assegnazione: 'automatica',
+        gestoreId: 'valeria', assegnataIl: '2026-02-12', assegnazione: 'automatica',
         contatti: [
             contatto('ct-2602-1', '2026-02-12', '09:40', 'telefono', 'cria', 'non_risponde'),
             contatto('ct-2602-2', '2026-02-12', '09:42', 'sms', 'cria', 'consegnato', 'Avviso del canone di febbraio non pagato, con il numero da richiamare.'),
@@ -154,16 +154,16 @@ export const PRATICHE_BACKOFFICE = [
     {
         id: 'mor-tortona27-2026-04', contrattoId: 'c-tortona27', mesi: ['2026-04'],
         apertaIl: '2026-04-12', chiusaIl: '2026-04-12', esito: 'pagato',
-        gestoreId: 'giorgio', assegnataIl: '2026-04-12', assegnazione: 'automatica',
+        gestoreId: 'valeria', assegnataIl: '2026-04-12', assegnazione: 'automatica',
         contatti: [],
         note: [
-            { id: 'nt-2604-1', il: '2026-04-13', autore: 'giorgio', testo: 'Pagato domenica 12, prima di qualsiasi contatto: niente da fare.' },
+            { id: 'nt-2604-1', il: '2026-04-13', autore: 'valeria', testo: 'Pagato domenica 12, prima di qualsiasi contatto: niente da fare.' },
         ],
     },
     {
         id: 'mor-tortona27-2026-06', contrattoId: 'c-tortona27', mesi: ['2026-06'],
         apertaIl: '2026-06-12', chiusaIl: '2026-06-14', esito: 'pagato',
-        gestoreId: 'giorgio', assegnataIl: '2026-06-12', assegnazione: 'automatica',
+        gestoreId: 'valeria', assegnataIl: '2026-06-12', assegnazione: 'automatica',
         contatti: [
             contatto('ct-2606-1', '2026-06-12', '10:20', 'telefono', 'cria', 'promessa_pagamento', 'Paga entro domenica.'),
         ],
@@ -172,7 +172,7 @@ export const PRATICHE_BACKOFFICE = [
     {
         id: 'mor-tortona27-2026-08', contrattoId: 'c-tortona27', mesi: ['2026-08'],
         apertaIl: '2026-08-12', chiusaIl: '2026-08-15', esito: 'pagato',
-        gestoreId: 'giorgio', assegnataIl: '2026-08-12', assegnazione: 'automatica',
+        gestoreId: 'valeria', assegnataIl: '2026-08-12', assegnazione: 'automatica',
         contatti: [
             contatto('ct-2608-1', '2026-08-12', '09:45', 'telefono', 'cria', 'non_risponde'),
             contatto('ct-2608-2', '2026-08-12', '09:47', 'sms', 'cria', 'consegnato', 'Avviso del canone di agosto non pagato.'),

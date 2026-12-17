@@ -928,49 +928,49 @@ select pr.id, i.id, 1150 from public.pratiche pr, public.immobili i
 -- Le pratiche di morosità, con contatti, piani e rate.
 insert into public.pratiche_morosita (codice, contratto_id, mesi, importo, aperta_il, chiusa_il, esito, gestore_id, assegnata_il, stato, primo_contatto_il, dati, di_prova)
 select 'mor-tortona27-2026-07', k.id, array['2026-07'], 1050, '2026-07-12', null, null,
-       (select p.id from public.persone p where p.codice_demo = 'giorgio'), '2026-07-12', 'piano_attivo',
+       (select p.id from public.persone p where p.codice_demo = 'valeria'), '2026-07-12', 'piano_attivo',
        '2026-07-13', '{"stato":"piano_in_corso","gestore":"Ufficio recupero CRIA","eventi":[{"il":"2026-07-04","titolo":"Mancato pagamento segnalato","testo":"Luglio segnalato come non pagato entro il 6: la copertura del mese è attiva."},{"il":"2026-07-12","titolo":"Pratica aperta","testo":"Il mese si è chiuso senza incasso: il recupero parte subito."},{"il":"2026-07-15","titolo":"Primo contatto con l’inquilina","testo":"Telefonata ed email a Martina Galli: conferma la difficoltà e chiede di rateizzare."},{"il":"2026-07-20","titolo":"Indennizzo riconosciuto","testo":"Luglio era coperto dalla garanzia: il credito verso l’inquilina passa a CRIA.","soloProprietario":true},{"il":"2026-07-22","titolo":"Indennizzo pagato","testo":"Bonifico di 1050 € sul conto della società.","soloProprietario":true},{"il":"2026-07-29","titolo":"Piano di rientro proposto","testo":"Tre rate mensili, approvate dal responsabile legale."},{"il":"2026-08-02","titolo":"Piano accettato","testo":"L’inquilina ha accettato il piano dalla sua area."},{"il":"2026-08-19","titolo":"Prima rata pagata","testo":"La prima rata è arrivata a CRIA."}],"indennizzo":{"stato":"pagato","mese":"2026-07","importo":1050,"riconosciutoIl":"2026-07-20","pagatoIl":"2026-07-22","nota":"Luglio segnalato entro il giorno 6, dopo la franchigia: coperto."},"assegnazione":"automatica"}'::jsonb, true
   from public.contratti k where k.codice_demo = 'c-tortona27';
 insert into public.note_interne (entita_tipo, entita_id, autore_id, testo, il, di_prova)
-select 'morosita', m.id, (select p.id from public.persone p where p.codice_demo = 'giorgio'), 'Documenti ricevuti: reddito ridotto da giugno. Tre rate da 350 € sono sostenibili insieme al canone.', '2026-07-22'::timestamptz, true
+select 'morosita', m.id, (select p.id from public.persone p where p.codice_demo = 'valeria'), 'Documenti ricevuti: reddito ridotto da giugno. Tre rate da 350 € sono sostenibili insieme al canone.', '2026-07-22'::timestamptz, true
   from public.pratiche_morosita m where m.codice = 'mor-tortona27-2026-07';
 insert into public.note_interne (entita_tipo, entita_id, autore_id, testo, il, di_prova)
 select 'morosita', m.id, (select p.id from public.persone p where p.codice_demo = 'laura'), 'Piano approvato. Se salta una rata si valuta subito il passaggio al legale.', '2026-07-29'::timestamptz, true
   from public.pratiche_morosita m where m.codice = 'mor-tortona27-2026-07';
 insert into public.note_interne (entita_tipo, entita_id, autore_id, testo, il, di_prova)
-select 'morosita', m.id, (select p.id from public.persone p where p.codice_demo = 'giorgio'), 'Anche agosto arriva dopo la chiusura del mese (pratica a parte). Da seguire la rata del 20.', '2026-08-13'::timestamptz, true
+select 'morosita', m.id, (select p.id from public.persone p where p.codice_demo = 'valeria'), 'Anche agosto arriva dopo la chiusura del mese (pratica a parte). Da seguire la rata del 20.', '2026-08-13'::timestamptz, true
   from public.pratiche_morosita m where m.codice = 'mor-tortona27-2026-07';
 insert into public.contatti_morosita (morosita_id, il, canale, esito, nota, da_persona)
 select m.id, '2026-07-13 09:30'::timestamptz, 'telefono', 'non_risponde', null,
-       (select p.id from public.persone p where p.codice_demo = 'giorgio')
+       (select p.id from public.persone p where p.codice_demo = 'valeria')
   from public.pratiche_morosita m where m.codice = 'mor-tortona27-2026-07';
 insert into public.contatti_morosita (morosita_id, il, canale, esito, nota, da_persona)
 select m.id, '2026-07-13 09:34'::timestamptz, 'sms', 'consegnato', 'Avviso del canone di luglio non pagato, con il numero da richiamare.',
-       (select p.id from public.persone p where p.codice_demo = 'giorgio')
+       (select p.id from public.persone p where p.codice_demo = 'valeria')
   from public.pratiche_morosita m where m.codice = 'mor-tortona27-2026-07';
 insert into public.contatti_morosita (morosita_id, il, canale, esito, nota, da_persona)
 select m.id, '2026-07-14 17:40'::timestamptz, 'telefono', 'non_risponde', null,
-       (select p.id from public.persone p where p.codice_demo = 'giorgio')
+       (select p.id from public.persone p where p.codice_demo = 'valeria')
   from public.pratiche_morosita m where m.codice = 'mor-tortona27-2026-07';
 insert into public.contatti_morosita (morosita_id, il, canale, esito, nota, da_persona)
 select m.id, '2026-07-15 10:05'::timestamptz, 'telefono', 'chiede_piano', 'Conferma la difficoltà: da giugno lavora a orario ridotto. Chiede di pagare luglio a rate.',
-       (select p.id from public.persone p where p.codice_demo = 'giorgio')
+       (select p.id from public.persone p where p.codice_demo = 'valeria')
   from public.pratiche_morosita m where m.codice = 'mor-tortona27-2026-07';
 insert into public.contatti_morosita (morosita_id, il, canale, esito, nota, da_persona)
 select m.id, '2026-07-15 10:40'::timestamptz, 'email', 'consegnato', 'Riepilogo della telefonata e documenti sul reddito da mandare per valutare le rate.',
-       (select p.id from public.persone p where p.codice_demo = 'giorgio')
+       (select p.id from public.persone p where p.codice_demo = 'valeria')
   from public.pratiche_morosita m where m.codice = 'mor-tortona27-2026-07';
 insert into public.contatti_morosita (morosita_id, il, canale, esito, nota, da_persona)
 select m.id, '2026-07-22 11:15'::timestamptz, 'email', 'chiede_piano', 'Manda i documenti: può sostenere 350 € al mese oltre al canone.',
-       (select p.id from public.persone p where p.codice_demo = 'giorgio')
+       (select p.id from public.persone p where p.codice_demo = 'valeria')
   from public.pratiche_morosita m where m.codice = 'mor-tortona27-2026-07';
 insert into public.contatti_morosita (morosita_id, il, canale, esito, nota, da_persona)
 select m.id, '2026-07-29 16:20'::timestamptz, 'email', 'consegnato', 'Piano approvato: tre rate da 350 €, da accettare nell’area personale.',
-       (select p.id from public.persone p where p.codice_demo = 'giorgio')
+       (select p.id from public.persone p where p.codice_demo = 'valeria')
   from public.pratiche_morosita m where m.codice = 'mor-tortona27-2026-07';
 insert into public.contatti_morosita (morosita_id, il, canale, esito, nota, da_persona)
 select m.id, '2026-08-17 09:00'::timestamptz, 'sms', 'consegnato', 'Promemoria della rata 1, in scadenza il 20 agosto.',
-       (select p.id from public.persone p where p.codice_demo = 'giorgio')
+       (select p.id from public.persone p where p.codice_demo = 'valeria')
   from public.pratiche_morosita m where m.codice = 'mor-tortona27-2026-07';
 insert into public.piani_rientro (morosita_id, proposto_da, proposto_il, approvato_da, approvato_il, accettato_il, nota, n_rate, importo_totale, prima_scadenza, stato)
 select m.id,

@@ -18,7 +18,7 @@ import { fmtData, giorniTra, aggiungiGiorni, nomeMese } from '@/lib/formato';
 // Incassi controlla che il canone sia rientrato; Tesoreria esegue il bonifico al
 // proprietario quando lo dice il prodotto (dopo l'incasso o alla scadenza).
 // Se il canone è in ritardo oltre i giorni impostati nella scheda del prodotto,
-// passa da solo al credit manager, che apre il recupero.
+// passa da solo al gestore pratiche, che apre il recupero.
 // ═════════════════════════════════════════════════════════════════════════════
 
 const Etichetta = ({ tono, children }) => {
@@ -66,7 +66,7 @@ const RientroCanoniPage = () => {
             const conIndennizzo = prodotto?.indennizzoAnticipato === 'subito' && regoleDel(prodotto).indennizzo;
             if (apriPraticaPerRitardo(r.contratto.id, MESE_CORRENTE, { conIndennizzo }).ok) aperte += 1;
         });
-        toast.success(`${aperte} pratiche aperte per il credit manager`);
+        toast.success(`${aperte} pratiche aperte per il gestore pratiche`);
     };
 
     return (
@@ -74,17 +74,17 @@ const RientroCanoniPage = () => {
             <Helmet><title>Rientro dei canoni · CRIA</title></Helmet>
             <IntestazionePagina
                 titolo="Rientro dei canoni"
-                sottotitolo={`Contratti con gestione finanziaria CRIA · ${nomeMese(MESE_CORRENTE).toLowerCase()}. Incassi verifica il rientro, Tesoreria esegue il bonifico, il ritardo passa al credit manager.`}
+                sottotitolo={`Contratti con gestione finanziaria CRIA · ${nomeMese(MESE_CORRENTE).toLowerCase()}. Incassi verifica il rientro, Tesoreria esegue il bonifico, il ritardo passa al gestore pratiche.`}
             />
             <div className="grid gap-3 sm:grid-cols-3">
                 <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Contratti</p><p className="text-2xl font-bold">{lette.length}</p></CardContent></Card>
                 <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Canoni da rientrare</p><p className="text-2xl font-bold">{inRitardo.length}</p></CardContent></Card>
-                <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Passati al credit manager</p><p className="text-2xl font-bold">{lette.filter(x => x.passato).length}</p></CardContent></Card>
+                <Card><CardContent className="p-4"><p className="text-xs text-muted-foreground">Passati al gestore pratiche</p><p className="text-2xl font-bold">{lette.filter(x => x.passato).length}</p></CardContent></Card>
             </div>
             {MODO_DEMO && daPassare.length > 0 && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm">
                     <span>{daPassare.length} canoni hanno superato i giorni impostati e non hanno ancora la pratica.</span>
-                    <Button size="sm" onClick={passaOra}>Passa al credit manager</Button>
+                    <Button size="sm" onClick={passaOra}>Passa al gestore pratiche</Button>
                 </div>
             )}
             <div className="space-y-2.5">
@@ -103,10 +103,10 @@ const RientroCanoniPage = () => {
                             </div>
                             <div className="flex flex-wrap items-center gap-2 text-sm">
                                 <Etichetta tono={bonifico.tono}>{bonifico.testo}</Etichetta>
-                                {r.stato === 'ricevuto' && pratica && <Etichetta tono="giallo">Canone rientrato, pratica ancora aperta: la chiude il credit manager</Etichetta>}
+                                {r.stato === 'ricevuto' && pratica && <Etichetta tono="giallo">Canone rientrato, pratica ancora aperta: la chiude il gestore pratiche</Etichetta>}
                                 {r.stato !== 'ricevuto' && (passato
-                                    ? <Etichetta tono="rosso">Passato al credit manager: {limite} giorni superati{pratica ? ' · ' : (MODO_DEMO ? ' · pratica da aprire' : ' · la apre il sistema ogni mattina')}{pratica && <Link to={`/dashboard/admin/morosita/${pratica.id}`} className="underline">apri la pratica</Link>}</Etichetta>
-                                    : <Etichetta tono="grigio">{limite == null ? 'Giorni di ritardo non impostati: non passa da solo' : `Passa al credit manager dopo ${limite} giorni`}</Etichetta>)}
+                                    ? <Etichetta tono="rosso">Passato al gestore pratiche: {limite} giorni superati{pratica ? ' · ' : (MODO_DEMO ? ' · pratica da aprire' : ' · la apre il sistema ogni mattina')}{pratica && <Link to={`/dashboard/admin/morosita/${pratica.id}`} className="underline">apri la pratica</Link>}</Etichetta>
+                                    : <Etichetta tono="grigio">{limite == null ? 'Giorni di ritardo non impostati: non passa da solo' : `Passa al gestore pratiche dopo ${limite} giorni`}</Etichetta>)}
                             </div>
                         </div>
                     );

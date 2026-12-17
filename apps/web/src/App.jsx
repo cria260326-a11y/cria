@@ -95,6 +95,8 @@ import ContabilitaPage from '@/pages/Admin/ContabilitaPage';
 import AnagrafichePage from '@/pages/Admin/AnagrafichePage';
 import RiconciliazionePage from '@/pages/Admin/RiconciliazionePage';
 import MorositaAdminPage from '@/pages/Admin/MorositaAdminPage';
+import RegoleStatoPage from '@/pages/Admin/RegoleStatoPage';
+import RegistroColoriPage from '@/pages/Admin/RegistroColoriPage';
 import SchedaMorositaAdminPage from '@/pages/Admin/SchedaMorositaAdminPage';
 import IndennizziPage from '@/pages/Admin/IndennizziPage';
 import RiassicurazionePage from '@/pages/Admin/RiassicurazionePage';
@@ -271,6 +273,8 @@ function App() {
                <Route path="/dashboard/admin/anagrafiche" element={<AdminLayout><AnagrafichePage /></AdminLayout>} />
                <Route path="/dashboard/admin/riconciliazione" element={<AdminLayout><RiconciliazionePage /></AdminLayout>} />
                <Route path="/dashboard/admin/morosita" element={<AdminLayout><MorositaAdminPage /></AdminLayout>} />
+               <Route path="/dashboard/admin/registro-colori" element={<AdminLayout><RegistroColoriPage /></AdminLayout>} />
+               <Route path="/dashboard/admin/regole-colori" element={<AdminLayout><RegoleStatoPage /></AdminLayout>} />
                <Route path="/dashboard/admin/morosita/:id" element={<AdminLayout><SchedaMorositaAdminPage /></AdminLayout>} />
                <Route path="/dashboard/admin/indennizzi" element={<AdminLayout><IndennizziPage /></AdminLayout>} />
                <Route path="/dashboard/admin/riassicurazione" element={<AdminLayout><RiassicurazionePage /></AdminLayout>} />

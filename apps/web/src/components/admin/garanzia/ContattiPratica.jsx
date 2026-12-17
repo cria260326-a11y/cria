@@ -14,7 +14,7 @@ import { registraContatto } from '@/lib/garanziaDemo';
 import { fmtData } from '@/lib/formato';
 import AzioneGaranzia from './AzioneGaranzia';
 import Chip from './Chip';
-import { INIZIATIVA, classeSelect } from './stati';
+import { INIZIATIVA, classeSelect, nomeAvvocato } from './stati';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // O-15 — I contatti con l'inquilino: data, ora, canale, chi ha cercato chi,
@@ -42,7 +42,7 @@ const RigaContatto = ({ c, primo }) => {
                     {primo && <Chip stato={{ classe: 'bg-[#1A2D52] text-white' }}>Primo contatto</Chip>}
                 </div>
                 {c.nota && <p className="text-sm text-muted-foreground">{c.nota}</p>}
-                <p className="text-[11px] text-muted-foreground/80">Registrato da {nomeOperatore(c.registratoDa)}</p>
+                <p className="text-[11px] text-muted-foreground/80">Registrato da {nomeOperatore(c.registratoDa) === '—' ? nomeAvvocato(c.registratoDa) : nomeOperatore(c.registratoDa)}</p>
             </div>
         </li>
     );
