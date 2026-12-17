@@ -97,6 +97,12 @@ import RiconciliazionePage from '@/pages/Admin/RiconciliazionePage';
 import MorositaAdminPage from '@/pages/Admin/MorositaAdminPage';
 import RegoleStatoPage from '@/pages/Admin/RegoleStatoPage';
 import RegistroColoriPage from '@/pages/Admin/RegistroColoriPage';
+import DocumentiLegaliAdminPage from '@/pages/Admin/DocumentiLegaliAdminPage';
+import PraticheExtraAdminPage from '@/pages/Admin/PraticheExtraAdminPage';
+import DocumentiLegaliPage from '@/pages/Avvocato/DocumentiLegaliPage';
+import PraticheExtraPage from '@/pages/Avvocato/PraticheExtraPage';
+import PraticheEvasePage from '@/pages/Avvocato/PraticheEvasePage';
+import PraticheGialleAvvocatoPage from '@/pages/Avvocato/PraticheGialleAvvocatoPage';
 import SchedaMorositaAdminPage from '@/pages/Admin/SchedaMorositaAdminPage';
 import IndennizziPage from '@/pages/Admin/IndennizziPage';
 import RiassicurazionePage from '@/pages/Admin/RiassicurazionePage';
@@ -274,6 +280,8 @@ function App() {
                <Route path="/dashboard/admin/riconciliazione" element={<AdminLayout><RiconciliazionePage /></AdminLayout>} />
                <Route path="/dashboard/admin/morosita" element={<AdminLayout><MorositaAdminPage /></AdminLayout>} />
                <Route path="/dashboard/admin/registro-colori" element={<AdminLayout><RegistroColoriPage /></AdminLayout>} />
+               <Route path="/dashboard/admin/documenti-legali" element={<AdminLayout><DocumentiLegaliAdminPage /></AdminLayout>} />
+               <Route path="/dashboard/admin/pratiche-extra" element={<AdminLayout><PraticheExtraAdminPage /></AdminLayout>} />
                <Route path="/dashboard/admin/regole-colori" element={<AdminLayout><RegoleStatoPage /></AdminLayout>} />
                <Route path="/dashboard/admin/morosita/:id" element={<AdminLayout><SchedaMorositaAdminPage /></AdminLayout>} />
                <Route path="/dashboard/admin/indennizzi" element={<AdminLayout><IndennizziPage /></AdminLayout>} />
@@ -323,6 +331,10 @@ function App() {
                <Route path="/dashboard/avvocato" element={<AvvocatoLayout><AvvocatoDashboard /></AvvocatoLayout>} />
                <Route path="/dashboard/avvocato/coda" element={<AvvocatoLayout><CodaLavoroPage /></AvvocatoLayout>} />
                <Route path="/dashboard/avvocato/sfratti" element={<AvvocatoLayout><SfrattiPage /></AvvocatoLayout>} />
+               <Route path="/dashboard/avvocato/documenti" element={<AvvocatoLayout><DocumentiLegaliPage /></AvvocatoLayout>} />
+               <Route path="/dashboard/avvocato/gialle" element={<AvvocatoLayout><PraticheGialleAvvocatoPage /></AvvocatoLayout>} />
+               <Route path="/dashboard/avvocato/evase" element={<AvvocatoLayout><PraticheEvasePage /></AvvocatoLayout>} />
+               <Route path="/dashboard/avvocato/extra" element={<AvvocatoLayout><PraticheExtraPage /></AvvocatoLayout>} />
                <Route path="/dashboard/avvocato/accordi" element={<AvvocatoLayout><AccordiAvvocatoPage /></AvvocatoLayout>} />
                <Route path="/dashboard/avvocato/supervisione" element={<AvvocatoLayout><SupervisioneAvvocatoPage /></AvvocatoLayout>} />
                <Route path="/dashboard/avvocato/clienti" element={<AvvocatoLayout><ClientiAssegnatiPage /></AvvocatoLayout>} />

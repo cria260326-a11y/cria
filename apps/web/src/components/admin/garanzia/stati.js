@@ -26,6 +26,8 @@ export const ESITO_PRATICA = {
     rientrata: 'rientrata con il piano',
     sfratto_rilascio: 'sfratto concluso: immobile rilasciato',
     sfratto_saldo: 'saldato dall’inquilino durante lo sfratto',
+    sfratto_transazione: 'chiusa con un accordo transattivo',
+    sfratto_inesigibile: 'credito inesigibile: archiviata',
 };
 
 export const STATO_PIANO = {

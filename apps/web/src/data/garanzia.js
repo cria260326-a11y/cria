@@ -81,8 +81,10 @@ export const TAPPE_SFRATTO = {
 };
 // Come finisce: l'avvocato lo segna e la pratica si chiude da sola.
 export const ESITI_SFRATTO = {
-    rilascio: 'Immobile rilasciato',
-    saldo: 'Saldato dall’inquilino',
+    rilascio: 'Sfratto eseguito: immobile rilasciato',
+    saldo: 'Rientrata: saldato dall’inquilino',
+    transazione: 'Accordo transattivo',
+    inesigibile: 'Inesigibile: archiviata',
 };
 
 // ─── Conti di accredito ───────────────────────────────────────────────────────
