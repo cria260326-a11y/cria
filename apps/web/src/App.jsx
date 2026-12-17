@@ -97,6 +97,10 @@ import RiconciliazionePage from '@/pages/Admin/RiconciliazionePage';
 import MorositaAdminPage from '@/pages/Admin/MorositaAdminPage';
 import RegoleStatoPage from '@/pages/Admin/RegoleStatoPage';
 import RegistroColoriPage from '@/pages/Admin/RegistroColoriPage';
+import DipendentiPage from '@/pages/Personale/DipendentiPage';
+import TurniPage from '@/pages/Personale/TurniPage';
+import StipendiPage from '@/pages/Personale/StipendiPage';
+import PagamentiUscitaPage from '@/pages/Personale/PagamentiUscitaPage';
 import DocumentiLegaliAdminPage from '@/pages/Admin/DocumentiLegaliAdminPage';
 import PraticheExtraAdminPage from '@/pages/Admin/PraticheExtraAdminPage';
 import DocumentiLegaliPage from '@/pages/Avvocato/DocumentiLegaliPage';
@@ -280,6 +284,10 @@ function App() {
                <Route path="/dashboard/admin/riconciliazione" element={<AdminLayout><RiconciliazionePage /></AdminLayout>} />
                <Route path="/dashboard/admin/morosita" element={<AdminLayout><MorositaAdminPage /></AdminLayout>} />
                <Route path="/dashboard/admin/registro-colori" element={<AdminLayout><RegistroColoriPage /></AdminLayout>} />
+               <Route path="/dashboard/admin/dipendenti" element={<AdminLayout><DipendentiPage /></AdminLayout>} />
+               <Route path="/dashboard/admin/turni" element={<AdminLayout><TurniPage /></AdminLayout>} />
+               <Route path="/dashboard/admin/stipendi" element={<AdminLayout><StipendiPage /></AdminLayout>} />
+               <Route path="/dashboard/admin/pagamenti-uscita" element={<AdminLayout><PagamentiUscitaPage /></AdminLayout>} />
                <Route path="/dashboard/admin/documenti-legali" element={<AdminLayout><DocumentiLegaliAdminPage /></AdminLayout>} />
                <Route path="/dashboard/admin/pratiche-extra" element={<AdminLayout><PraticheExtraAdminPage /></AdminLayout>} />
                <Route path="/dashboard/admin/regole-colori" element={<AdminLayout><RegoleStatoPage /></AdminLayout>} />

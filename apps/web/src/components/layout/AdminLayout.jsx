@@ -2,7 +2,7 @@ import React from 'react';
 import {
     LayoutDashboard, CalendarClock, Users, GitMerge, Home, ClipboardList, Bell, Scale, CreditCard,
     ArrowLeftRight, ShieldAlert, HandCoins, Umbrella, Banknote, Percent, Calculator, Mail, Smartphone,
-    MessageSquare, HelpCircle, Package, ShoppingCart, UserCog, Settings, Type, Gauge, ListChecks, ShieldCheck, Workflow, Receipt, Truck, Wallet, FolderOpen, Briefcase, Undo2,
+    MessageSquare, HelpCircle, Package, ShoppingCart, UserCog, Settings, Type, Gauge, ListChecks, ShieldCheck, Workflow, Receipt, Truck, Wallet, FolderOpen, Briefcase, Undo2, UserSquare, CalendarDays, Landmark, ArrowUpRight,
 } from 'lucide-react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { FUNZIONI, REPARTI } from '@/data/operatori';
@@ -82,6 +82,16 @@ const NAV_GROUPS = [
             { label: 'Agenzie convenzionate', path: '/dashboard/admin/agenzie', icon: Percent, soloFunzioni: ['admin', 'resp_commerciale'] },
             { label: 'Compensi commerciali', path: '/dashboard/admin/compensi-commerciali', icon: Percent, soloFunzioni: ['admin', 'resp_commerciale'] },
             { label: 'Contabilità', path: '/dashboard/admin/contabilita', icon: Calculator },
+        ],
+    },
+    {
+        label: 'Personale e paghe',
+        soloFunzioni: ['admin', 'resp_amministrativo', 'tesoreria'],
+        items: [
+            { label: 'Dipendenti', path: '/dashboard/admin/dipendenti', icon: UserSquare },
+            { label: 'Turni e presenze', path: '/dashboard/admin/turni', icon: CalendarDays, soloFunzioni: ['admin', 'resp_amministrativo'] },
+            { label: 'Stipendi', path: '/dashboard/admin/stipendi', icon: Landmark },
+            { label: 'Pagamenti in uscita', path: '/dashboard/admin/pagamenti-uscita', icon: ArrowUpRight },
         ],
     },
     {
