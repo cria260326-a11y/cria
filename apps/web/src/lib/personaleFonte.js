@@ -57,3 +57,21 @@ export const approvaPagamentoUscita = async (id) => {
 };
 export const rifiutaPagamentoUscita = async (id, motivo) => esito((await supabase.rpc('pagamento_uscita_rifiuta', { l_id: id, il_motivo: motivo })).error, 'Scrivi il motivo.');
 export const pagaPagamentoUscita = async (id) => esito((await supabase.rpc('pagamento_uscita_paga', { l_id: id })).error, 'Non registrato.');
+
+// Allegati del dipendente — db/schema/80. Magazzino privato «personale».
+const nomeSicuro = (n) => String(n || 'file').replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80);
+export const documentiDipendente = async (id) => (await chiama('dipendente_documenti_elenco', { il_dipendente: id })) || [];
+export const caricaDocumentoDipendente = async (id, file, titolo) => {
+    if (!file || !titolo?.trim()) return { ok: false, messaggio: 'Scrivi il titolo e scegli il file.' };
+    const percorso = `${id}/${crypto.randomUUID()}-${nomeSicuro(file.name)}`;
+    const su = await supabase.storage.from('personale').upload(percorso, file, { contentType: file.type || 'application/octet-stream', upsert: false });
+    if (su.error) return { ok: false, messaggio: 'Il file non è stato caricato (PDF, JPG o PNG fino a 15 MB).' };
+    const { error } = await supabase.rpc('dipendente_documento_aggiungi', { il_dipendente: id, il_titolo: titolo, il_percorso: percorso, il_nome: file.name });
+    if (error) { await supabase.storage.from('personale').remove([percorso]); return { ok: false, messaggio: 'Il documento non è stato registrato: riprova.' }; }
+    return { ok: true };
+};
+export const urlDocumentoDipendente = async (percorso) => {
+    const { data, error } = await supabase.storage.from('personale').createSignedUrl(percorso, 300);
+    return error ? null : data.signedUrl;
+};
+export const togliDocumentoDipendente = async (id) => esito((await supabase.rpc('dipendente_documento_togli', { l_id: id })).error, 'Non tolto.');
