@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { classeSelect } from '@/components/admin/garanzia/stati';
 import { MODO_DEMO } from '@/lib/supabase';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
-import { dipendenti, salvaDipendente, cessaDipendente, CONTRATTI, euro, dataIt } from '@/lib/personaleFonte';
+import { dipendenti, salvaDipendente, cessaDipendente, documentiDipendente, caricaDocumentoDipendente, urlDocumentoDipendente, togliDocumentoDipendente, CONTRATTI, euro, dataIt } from '@/lib/personaleFonte';
 
 const VUOTO = { id: null, nome: '', cognome: '', ruolo: '', contratto: 'indeterminato', assuntoIl: '', lordo: '', trattenutePerc: '', note: '' };
 
@@ -49,6 +49,41 @@ const Modulo = ({ iniziale, fatto, annulla }) => {
     );
 };
 
+const Allegati = ({ d, puoAgire }) => {
+    const [el, setEl] = useState(null);
+    const [titolo, setTitolo] = useState('');
+    const [file, setFile] = useState(null);
+    const ricarica = () => documentiDipendente(d.id).then(setEl).catch(() => setEl([]));
+    useEffect(() => { ricarica(); }, [d.id]);
+    const carica = async () => {
+        const e = await caricaDocumentoDipendente(d.id, file, titolo);
+        if (!e.ok) return toast.error(e.messaggio);
+        toast.success('Documento caricato.'); setTitolo(''); setFile(null); ricarica();
+    };
+    const apri = async (x) => { const u = await urlDocumentoDipendente(x.percorso); if (u) window.open(u, '_blank', 'noopener'); else toast.error('Non riesco ad aprirlo.'); };
+    const togli = async (x) => { const e = await togliDocumentoDipendente(x.id); if (!e.ok) return toast.error(e.messaggio); ricarica(); };
+    return (
+        <div className="border-t pt-3 space-y-2">
+            <p className="font-medium">Documenti</p>
+            {el && el.length === 0 && <p className="text-muted-foreground">Nessun documento.</p>}
+            {(el || []).map(x => (
+                <div key={x.id} className="flex flex-wrap gap-x-3 items-baseline">
+                    <button className="underline" onClick={() => apri(x)}>{x.titolo}</button>
+                    <span className="text-muted-foreground">{x.nomeFile} · {dataIt(x.il)}</span>
+                    {puoAgire && <button className="text-xs text-muted-foreground underline" onClick={() => togli(x)}>togli</button>}
+                </div>
+            ))}
+            {puoAgire && (
+                <div className="flex flex-wrap gap-2 items-center">
+                    <Input className="max-w-[16rem]" value={titolo} onChange={e => setTitolo(e.target.value)} placeholder="Titolo (es. Contratto firmato)" aria-label="Titolo del documento" />
+                    <input type="file" accept="application/pdf,image/jpeg,image/png" onChange={e => setFile(e.target.files?.[0] || null)} aria-label="File" />
+                    <Button size="sm" onClick={carica} disabled={!titolo.trim() || !file}>Carica</Button>
+                </div>
+            )}
+        </div>
+    );
+};
+
 const DipendentiPage = () => {
     const { operatore } = useOperatoreAttivo();
     const puoAgire = ['admin', 'resp_amministrativo'].includes(operatore?.funzione);
@@ -81,6 +116,7 @@ const DipendentiPage = () => {
                         </div>
                         <p>Lordo {euro(d.lordo)} · trattenute {Number(d.trattenutePerc)}% · netto {euro(d.lordo * (1 - d.trattenutePerc / 100))}</p>
                         {d.note && <p className="text-muted-foreground">{d.note}</p>}
+                        <Allegati d={d} puoAgire={puoAgire} />
                         {puoAgire && !d.cessatoIl && (
                             <div className="flex gap-2 pt-2">
                                 <Button size="sm" variant="outline" onClick={() => setModulo({ ...VUOTO, ...d, lordo: String(d.lordo), trattenutePerc: String(d.trattenutePerc), ruolo: d.ruolo || '' })}>Modifica</Button>
