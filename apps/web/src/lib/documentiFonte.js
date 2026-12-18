@@ -112,6 +112,16 @@ const nomePerIlMagazzino = (nome) => nome
  *   entitaId    l'id nel database dell'oggetto a cui si attacca
  * Restituisce { ok, id } oppure { ok: false, messaggio }.
  */
+// L'impronta del file (SHA-256): serve alla verifica notturna e a dimostrare che il file non è cambiato.
+const improntaFile = async (file) => {
+    try {
+        const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+        return 'sha256:' + Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch {
+        return null;
+    }
+};
+
 export const caricaDocumento = async (file, { persona, entita = 'persona', entitaId = null, tipo = 'altro', sensibile = false } = {}) => {
     if (!file) return { ok: false, messaggio: 'Nessun file scelto.' };
     if (MODO_DEMO) {
@@ -128,7 +138,12 @@ export const caricaDocumento = async (file, { persona, entita = 'persona', entit
     }
     const cartella = persona?.personaDb;
     if (!cartella) return { ok: false, messaggio: 'Serve l’accesso.' };
-    const percorso = `${cartella}/${crypto.randomUUID()}-${nomePerIlMagazzino(file.name)}`;
+    // Il nome del file lo dà il database (reparto informatico, fase F):
+    // <cartella del cliente>/cognome_nome_tipodocumento_mese_ggmmaa, _HHMM se due si scontrano.
+    // Se la chiamata non riesce si usa il nome di prima: il caricamento non si blocca.
+    const { data: parlante } = await supabase.rpc('percorso_documento', { il_tipo: tipo, il_nome_file: file.name, la_persona: null });
+    const percorso = parlante || `${cartella}/${crypto.randomUUID()}-${nomePerIlMagazzino(file.name)}`;
+    const impronta = await improntaFile(file);
     const { error: erroreFile } = await supabase.storage.from('documenti').upload(percorso, file, {
         contentType: file.type || 'application/octet-stream', upsert: false,
     });
@@ -143,6 +158,7 @@ export const caricaDocumento = async (file, { persona, entita = 'persona', entit
         la_dimensione: file.size ?? null,
         la_persona: null,
         sensibile,
+        l_impronta: impronta,
     });
     if (error) {
         await supabase.storage.from('documenti').remove([percorso]);

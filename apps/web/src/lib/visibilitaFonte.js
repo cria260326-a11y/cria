@@ -16,7 +16,15 @@ const annuncia = () => window.dispatchEvent(new Event(EVENTO_VISIBILITA));
 export const DATI = [
     { chiave: 'pratiche', etichetta: 'Pratiche e istruttoria' },
     { chiave: 'documenti', etichetta: 'Documenti (identità, estratti conto, contratti)' },
+    // Reparto informatico (fase F): chi legge i registri lo decide l'amministrazione.
+    // Contano «Tutto, in sola lettura» (legge) e «Tutto, anche modifica» (per gli interventi: anche scrive).
+    { chiave: 'registro_operazioni', etichetta: 'Registro operazioni (chi ha scritto cosa)' },
+    { chiave: 'registro_accessi', etichetta: 'Registro accessi (entrate e uscite)' },
+    { chiave: 'registro_interventi', etichetta: 'Registro interventi IT' },
+    { chiave: 'cruscotto_it', etichetta: 'Cruscotto IT e backup' },
 ];
+// Per queste voci la regola la decide l'admin da solo, senza il DPO (decisione del titolare).
+export const VOCI_SOLO_ADMIN = ['registro_operazioni', 'registro_accessi', 'registro_interventi', 'cruscotto_it'];
 
 export const LIVELLI = {
     nessuno: { etichetta: 'Nessuno', spiega: 'Non vede nulla.', classe: 'bg-gray-100 text-gray-600' },
@@ -43,13 +51,23 @@ const PARTENZA = {
     direzione: ['aggregati', 'nessuno'], marketing: ['aggregati', 'nessuno'],
     dpo: ['tutto_lettura', 'tutto_lettura'], it: ['tutto_lettura', 'nessuno'],
 };
+// Registri IT, valori di partenza: IT e DPO leggono i registri, IT scrive gli interventi e vede il cruscotto.
+const registriDemo = (funzione) => [
+    { dato: 'registro_operazioni', funzione, livello: ['it', 'dpo'].includes(funzione) ? 'tutto_lettura' : 'nessuno' },
+    { dato: 'registro_accessi', funzione, livello: ['it', 'dpo'].includes(funzione) ? 'tutto_lettura' : 'nessuno' },
+    { dato: 'registro_interventi', funzione, livello: funzione === 'it' ? 'tutto_modifica' : funzione === 'dpo' ? 'tutto_lettura' : 'nessuno' },
+    { dato: 'cruscotto_it', funzione, livello: funzione === 'it' ? 'tutto_lettura' : 'nessuno' },
+];
 const regoleDemo = () => Object.entries(PARTENZA).flatMap(([funzione, [p, d]]) => [
-    { dato: 'pratiche', funzione, livello: p }, { dato: 'documenti', funzione, livello: d },
+    { dato: 'pratiche', funzione, livello: p }, { dato: 'documenti', funzione, livello: d }, ...registriDemo(funzione),
 ]);
 const leggiDemo = () => {
     try {
         const s = JSON.parse(localStorage.getItem(CHIAVE_DEMO)) || {};
-        return { regole: s.regole || regoleDemo(), proposte: s.proposte || [] };
+        // Regole salvate prima dei registri IT: si completano con i valori di partenza.
+        const regole = s.regole || regoleDemo();
+        const mancanti = regoleDemo().filter(r => !regole.some(x => x.dato === r.dato && x.funzione === r.funzione));
+        return { regole: [...regole, ...mancanti], proposte: s.proposte || [] };
     } catch {
         return { regole: regoleDemo(), proposte: [] };
     }
@@ -76,10 +94,15 @@ export const proponi = async ({ dato, funzione, livello, motivo, chi }) => {
     if (MODO_DEMO) {
         const s = leggiDemo();
         const attuale = s.regole.find(r => r.dato === dato && r.funzione === funzione)?.livello;
+        const subito = VOCI_SOLO_ADMIN.includes(dato);
         s.proposte.push({
             id: Date.now(), dato, funzione, livello_attuale: attuale, livello_proposto: livello, motivo,
-            proposta_da: chi, proposta_il: new Date().toISOString(), stato: 'in_attesa',
+            proposta_da: chi, proposta_il: new Date().toISOString(), stato: subito ? 'approvata' : 'in_attesa',
         });
+        if (subito) {
+            const r = s.regole.find(x => x.dato === dato && x.funzione === funzione);
+            if (r) r.livello = livello;
+        }
         scriviDemo(s);
     } else {
         const { error } = await supabase.rpc('proponi_visibilita', { il_dato: dato, la_funzione: funzione, il_livello: livello, il_motivo: motivo });

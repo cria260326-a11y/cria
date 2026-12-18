@@ -12,6 +12,7 @@ import { scordaGaranzia } from '@/lib/garanziaFonte';
 import { scordaVerifiche } from '@/lib/verificheDemo';
 import { scordaAutocandidature } from '@/lib/autocandidatureDemo';
 import { scordaCertificati } from '@/lib/certificatiDemo';
+import { registraAccesso } from '@/lib/itFonte';
 
 // Quando cambia la persona, tutto quello che dipende da chi guarda si rilegge.
 const scordaTutto = () => {
@@ -168,6 +169,8 @@ export const AuthProvider = ({ children }) => {
             return { errore: 'senza_profilo' };
         }
         entra(data.user.id, trovata);
+        // Registro degli accessi (reparto informatico): l'entrata, giorno e ora.
+        registraAccesso('entrata', 'pannello');
         return { persona: trovata };
     }, [entra]);
 
@@ -245,6 +248,8 @@ export const AuthProvider = ({ children }) => {
             scrivi(CHIAVE_DEMO, null);
             return;
         }
+        // L'uscita si registra PRIMA di chiudere la sessione: dopo non si sa più chi è.
+        await registraAccesso('uscita', 'pannello');
         await supabase.auth.signOut();
     }, [persona, aggiornaPreferenze]);
 
