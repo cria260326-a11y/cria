@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AccessoShell, { SCHEDA, TITOLO_STILE } from '@/components/AccessoShell';
 import NotaMockup from '@/components/NotaMockup';
+import { supabase, MODO_DEMO } from '@/lib/supabase';
 import { PRODOTTI, prezzoProdotto } from '@/data/catalogo';
 import { FONTE_CERTIFICATO } from '@/data/certificati';
 import { trovaPersonaDemo } from '@/data/personeDemo';
@@ -28,6 +29,10 @@ import {
 // valore certificato si mostra sempre: con un solo «autentico sì/no» basterebbe
 // alterare la cifra stampata (documento di stato §15.1).
 // I tentativi sono limitati: qui un contatore nella sessione, in piattaforma il server.
+// In produzione la pagina legge il database (funzione certificato_dal_codice, aperta
+// anche a chi non ha un account): mostra solo esito, nome e cognome, data di emissione e
+// validità. Semaforo, periodo e codice fiscale non escono. I codici di prova e la
+// simulazione compaiono solo con VITE_ACCESSO_DEMO=1.
 // ═════════════════════════════════════════════════════════════════════════════
 
 const FONT_TITOLI = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400,50;0,9..144,600,50&display=swap';
@@ -103,8 +108,8 @@ const Esito = ({ r, peggiorato }) => {
         return (
             <div className={`${SCHEDA} space-y-5`}>
                 <Testata icona={Ban} tono="bg-red-50 text-red-600" titolo="Codice revocato">
-                    Il certificato con il codice <span className="font-mono">{r.codice}</span> è stato emesso da CRIA, ma l’intestatario
-                    ha revocato il codice il {fmtDataLunga(r.revocatoIl)}. Il foglio non vale più e i suoi dati non si mostrano: se ti
+                    Il certificato con il codice <span className="font-mono">{r.codice}</span> è stato emesso da CRIA, ma il codice è stato
+                    revocato il {fmtDataLunga(r.revocatoIl)}. Il foglio non vale più e i suoi dati non si mostrano: se ti
                     serve, chiedigli un certificato aggiornato.
                 </Testata>
                 <ValoreDiOggi />
@@ -113,6 +118,31 @@ const Esito = ({ r, peggiorato }) => {
     }
 
     const scaduto = r.esito === 'scaduto';
+    if (r.reale) {
+        return (
+            <div className={`${SCHEDA} space-y-6`}>
+                <Testata
+                    icona={scaduto ? Clock : ShieldCheck}
+                    tono={scaduto ? 'bg-amber-50 text-amber-600' : 'bg-green-50 text-green-600'}
+                    titolo={scaduto ? 'Autentico, ma scaduto' : 'Certificato autentico'}
+                >
+                    {scaduto
+                        ? `Emesso da CRIA, ma è scaduto il ${fmtDataLunga(r.validoFinoAl)}: non è falso, è vecchio. Chiedi all’intestatario un certificato aggiornato.`
+                        : 'Emesso da CRIA e ancora valido.'}
+                    {' '}Confronta i dati qui sotto con il foglio: se qualcosa non coincide, il foglio è stato alterato e vale quello che leggi qui.
+                </Testata>
+                <dl className="divide-y divide-[#E5E5DE] border-y border-[#E5E5DE]">
+                    <Riga etichetta="Intestatario"><span className="font-medium">{r.nome} {r.cognome}</span></Riga>
+                    <Riga etichetta="Emissione e validità">
+                        <p>Emesso il {fmtDataLunga(r.emessoIl)}</p>
+                        <p className="mt-1">{scaduto ? `Scaduto il ${fmtDataLunga(r.validoFinoAl)}` : `Valido fino al ${fmtDataLunga(r.validoFinoAl)}`}</p>
+                    </Riga>
+                </dl>
+                <ValoreDiOggi />
+                <p className="text-xs text-[#6B6B5E]">Codice {r.codice}.</p>
+            </div>
+        );
+    }
     const voce = SEMAFORO[r.valore];
     return (
         <div className={`${SCHEDA} space-y-6`}>
@@ -186,7 +216,7 @@ const VerificaCertificatoPage = () => {
     const bloccato = usati >= MASSIMO_TENTATIVI;
     const restanti = MASSIMO_TENTATIVI - usati;
 
-    const verifica = useCallback((valore) => {
+    const verifica = useCallback(async (valore) => {
         setRisultato(null);
         const grezzo = String(valore || '').trim();
         if (!grezzo) {
@@ -205,12 +235,26 @@ const VerificaCertificatoPage = () => {
         }
         setUsati(segnaTentativo());
         setTesto(codice);
-        const esito = verificaCodice(codice);
+        let esito;
+        if (MODO_DEMO) {
+            esito = verificaCodice(codice);
+        } else {
+            const { data, error } = await supabase.rpc('certificato_dal_codice', { il_codice: codice });
+            if (error || !data) {
+                setErrore('Ora non riusciamo a controllare il codice. Riprova tra qualche minuto.');
+                return;
+            }
+            if (data.esito === 'troppi_tentativi') {
+                setErrore('Troppi tentativi ravvicinati: per proteggere i dati, riprova tra qualche minuto.');
+                return;
+            }
+            esito = { ...data, reale: true };
+        }
         if (esito.esito === 'non_trovato') {
             setErrore('Nessun certificato CRIA ha questo codice. Controlla di averlo scritto bene: se è giusto, il foglio non è stato emesso da CRIA.');
             return;
         }
-        registraVerifica(codice);
+        if (MODO_DEMO) registraVerifica(codice);
         setErrore('');
         setRisultato({ ...esito, n: Date.now() });
     }, []);
@@ -250,7 +294,7 @@ const VerificaCertificatoPage = () => {
         <>
             <Helmet>
                 <title>Verifica un certificato - CRIA</title>
-                <meta name="description" content="Verifica gratis un certificato CRIA con il suo codice: autenticità, periodo e semaforo certificati, validità." />
+                <meta name="description" content="Verifica gratis un certificato CRIA con il suo codice: autenticità, intestatario e validità." />
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link href={FONT_TITOLI} rel="stylesheet" />
             </Helmet>
@@ -268,7 +312,7 @@ const VerificaCertificatoPage = () => {
                             <h1 className="text-2xl font-bold text-[#1A2D52]" style={TITOLO_STILE}>Verifica un certificato CRIA</h1>
                             <p className="text-sm text-[#6B6B5E]">
                                 Scrivi il codice che trovi accanto al QR, oppure inquadra il QR con il telefono. Ti diciamo se il certificato è
-                                autentico, cosa certifica, se è ancora valido e se dopo l’emissione il semaforo è peggiorato.
+                                autentico, a chi appartiene e se è ancora valido.
                             </p>
                             <p className="text-sm text-[#6B6B5E]">
                                 È gratuita e non serve un account. Non cerca una persona: controlla il foglio che ti è stato consegnato.
@@ -312,12 +356,12 @@ const VerificaCertificatoPage = () => {
                     <div aria-live="polite">
                         {risultato && (
                             <motion.div key={risultato.n} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-                                <Esito r={risultato} peggiorato={risultato.peggiorato || simulaPeggioramento} />
+                                <Esito r={risultato} peggiorato={MODO_DEMO && (risultato.peggiorato || simulaPeggioramento)} />
                             </motion.div>
                         )}
                     </div>
 
-                    <NotaMockup>
+                    {MODO_DEMO && <NotaMockup>
                         <p className="mb-3">Codici per provare la verifica:</p>
                         <div className="flex flex-wrap gap-2">
                             {CODICI_DEMO.map(codice => {
@@ -341,7 +385,7 @@ const VerificaCertificatoPage = () => {
                         <Button size="sm" variant="outline" className="mt-2 bg-white" onClick={() => setSimulaPeggioramento(v => !v)}>
                             {simulaPeggioramento ? 'Togli la simulazione' : 'Simula un peggioramento'}
                         </Button>
-                    </NotaMockup>
+                    </NotaMockup>}
                 </div>
             </AccessoShell>
         </>
