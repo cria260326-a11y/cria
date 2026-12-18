@@ -17,12 +17,31 @@
 
 import { PRODOTTI, PARAMETRI } from '@/data/catalogo';
 import { aggiungiGiorni, giorniTra } from '@/lib/formato';
+import { MODO_DEMO } from '@/lib/supabase';
 
 // La demo è fotografata a questa data: così segnalazioni, finestre e
 // scadenze restano coerenti in qualunque giorno si apra il mockup.
-export const OGGI = '2026-09-15';
+export const OGGI_DEMO = '2026-09-15';
 
-const MESE_CORRENTE = OGGI.slice(0, 7);
+// Il giorno di oggi in Italia, come 'AAAA-MM-GG' (fase I).
+export const oggiReale = (adesso = new Date()) => {
+    try {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(adesso);
+    } catch {
+        const d = new Date(adesso.getTime() - adesso.getTimezoneOffset() * 60000);
+        return d.toISOString().slice(0, 10);
+    }
+};
+
+// Fase I: la data fissa vale SOLO nella demo (VITE_ACCESSO_DEMO=1, persone e
+// dati di prova). Con i dati veri «oggi» è il giorno vero: scadenze, giorni
+// lavorativi e «Oggi è il …» si contano da qui. È il giorno in cui si è aperto
+// il pannello: chi lo tiene aperto oltre la mezzanotte ricarica la pagina.
+export const OGGI = MODO_DEMO ? OGGI_DEMO : oggiReale();
+
+// I dati di prova qui sotto sono scritti a quella data (dodici mesi fino a
+// settembre 2026): si costruiscono sempre su OGGI_DEMO, anche fuori dalla demo.
+const MESE_CORRENTE = OGGI_DEMO.slice(0, 7);
 
 const meseDopo = (mese, n) => {
     const [a, m] = mese.split('-').map(Number);
@@ -102,7 +121,7 @@ const generaMesi = ({ prodotto, canone, attivoDal, primoMese, spec }) => {
                 segnalazione, copertura: cop, contestazioneId: s.contestazione, scadenzaContestazione,
             };
         }
-        const contestabile = giorniTra(OGGI, scadenzaContestazione) >= 0;
+        const contestabile = giorniTra(OGGI_DEMO, scadenzaContestazione) >= 0;
         return {
             ...base, stato: contestabile ? 'in_attesa' : 'insoluto', giorno: null, pagatoIl: null,
             segnalazione, copertura: cop, scadenzaContestazione,
