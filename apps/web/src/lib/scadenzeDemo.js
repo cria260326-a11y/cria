@@ -5,7 +5,7 @@ import { VERIFICHE, esitoEntro, nomeCandidato } from '@/data/verifiche';
 import { AUTOCANDIDATURE, STATI_AUTOCANDIDATURA, STATI_REFERENZA, TENTATIVI_REFERENZA } from '@/data/autocandidature';
 import { PARAMETRI, PRODOTTI, fmtEuro, nomeProdotto } from '@/data/catalogo';
 import { persone } from '@/data/personeDemoIndice';
-import { FUNZIONI, trovaOperatore, nomeOperatore, operatoriConFunzione } from '@/data/operatori';
+import { FUNZIONI, trovaOperatore, nomeOperatore, operatoriConFunzione, haFunzione } from '@/data/operatori';
 import { CONTESTAZIONI_INTERNE } from '@/data/incassi';
 import { FASI, CAUSALI_PROROGA, RICHIESTE_DATI, CANALE_RICHIESTA, PROROGHE, ilData, dalData, delData } from '@/data/scadenze';
 import { useTutteLePratiche } from '@/lib/praticheDemo';
@@ -528,7 +528,7 @@ export const MASSIMO_GIORNI_FUORI_LISTA = 30;
 export const puoProrogareInLista = (operatoreId, fase) => {
     const op = trovaOperatore(operatoreId);
     const responsabile = trovaOperatore(fase.assegnatario)?.responsabile;
-    if (op && (op.funzione === fase.funzione || op.id === responsabile || ['responsabile_operativo', 'admin'].includes(op.funzione))) {
+    if (op && (haFunzione(op, fase.funzione) || op.id === responsabile || haFunzione(op, 'responsabile_operativo', 'admin'))) {
         return { consentito: true, motivo: null };
     }
     return {

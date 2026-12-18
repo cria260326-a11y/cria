@@ -1,4 +1,4 @@
-import { FUNZIONI, nomeOperatore, trovaOperatore } from '@/data/operatori';
+import { FUNZIONI, nomeOperatore, trovaOperatore, haFunzione } from '@/data/operatori';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SEPARAZIONE DEI COMPITI (§13.4) — chi dispone non autorizza, chi propone non
@@ -122,7 +122,7 @@ export const verificaAzione = (azione, { operatoreId, record = {} }) => {
 
     // L'admin ha accesso completo: fa quello che fa ogni funzione. Le regole
     // «persona diversa da» qui sotto valgono anche per lui.
-    if (!operatore || !(operatore.funzione === 'admin' || a.funzioni.includes(operatore.funzione))) {
+    if (!operatore || !haFunzione(operatore, 'admin', a.funzioni)) {
         return { consentito: false, motivo: `${a.etichetta} spetta a: ${chiPuo}.`, chiPuo };
     }
     const campo = a.diversoDa.find(c => {

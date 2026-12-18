@@ -6,7 +6,7 @@ import { MOROSITA } from '@/data/pratiche';
 import { PRODOTTI, PARAMETRI, nomeProdotto } from '@/data/catalogo';
 import { tipoProva } from '@/data/autocandidature';
 import { IMMOBILI, REGISTRAZIONI, SOGGETTI } from '@/data/anagrafiche';
-import { OPERATORI, nomeOperatore } from '@/data/operatori';
+import { OPERATORI, nomeOperatore, ilPiuAmpio } from '@/data/operatori';
 import { normalizzaEmail, normalizzaTelefono, normalizzaCodiceFiscale } from '@/lib/unicita';
 import { fmtData } from '@/lib/formato';
 import { useTutteLePratiche } from '@/lib/praticheDemo';
@@ -68,6 +68,8 @@ const termine = (decorrenza, quale) => {
 // La matrice definitiva arriva con la lista dei ruoli (lotto 6).
 const LIVELLI = { direzione: 'agg', resp_prodotto: 'agg', marketing: 'agg', dpo: 'registro' };
 export const livelloAnagrafica = (funzione) => LIVELLI[funzione] || 'L';
+// Con più funzioni (fase H3): il livello più ampio fra le sue funzioni.
+export const livelloAnagraficaDi = (operatore) => ilPiuAmpio(operatore, livelloAnagrafica, ['L', 'agg', 'registro']) || 'L';
 
 // ─── Etichette ────────────────────────────────────────────────────────────────
 export const STATO_ACCOUNT = {

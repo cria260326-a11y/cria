@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CONTESTAZIONI, OGGI } from '@/data/datiDemo';
 import { MOROSITA } from '@/data/pratiche';
 import { toast } from 'sonner';
-import { passoBonificoDb, chiediPassaggioLegaleDb, decidiPassaggioLegaleDb, tappaSfrattoDb, chiudiSfrattoDb,
+import { passoBonificoDb, chiediPassaggioLegaleDb, decidiPassaggioLegaleDb, riassegnaAvvocatoDb, ritiraAvvocatoDb, tappaSfrattoDb, chiudiSfrattoDb,
     garanziaDalDatabase, useGaranziaDalDatabase, disponiIndennizzoDb, autorizzaIndennizzoDb,
     eseguiIndennizzoDb, passoRimborsoDb, proponiPianoDb, approvaPianoDb, registraContattoDb, scriviNotaDb,
 } from '@/lib/garanziaFonte';
@@ -13,7 +13,7 @@ import {
 } from '@/lib/garanziaFonte';
 import { PARAMETRI, PRODOTTI, nomeProdotto } from '@/data/catalogo';
 import { coloreAutomatico, regoleStato } from '@/lib/statoPratica';
-import { FUNZIONI, nomeOperatore, operatoriConFunzione, trovaOperatore } from '@/data/operatori';
+import { FUNZIONI, nomeOperatore, operatoriConFunzione, trovaOperatore, funzioniDi, haFunzione, ilPiuAmpio } from '@/data/operatori';
 import {
     AVVOCATO_CONVENZIONATO, CANONI_GIRATI, CONTI_ACCREDITO, ESITI_CONTATTO, ESITI_SFRATTO, TAPPE_SFRATTO, INDENNIZZI,
     PRATICHE_BACKOFFICE, PRIMO_TRIMESTRE, PROVVIGIONI_DA_PAGARE, QUOTA_RIASSICURAZIONE, RENDICONTI_INVIATI, TERMINI,
@@ -148,7 +148,7 @@ export const verificaGaranzia = (azione, { operatoreId, record = {} }) => {
     const chiPuo = elencoNomi(a.funzioni.map(f => FUNZIONI[f].etichetta.toLowerCase()));
     const operatore = trovaOperatore(operatoreId);
     // L'admin fa le azioni di ogni funzione; «persona diversa da» vale anche per lui.
-    if (!operatore || !(operatore.funzione === 'admin' || a.funzioni.includes(operatore.funzione))) {
+    if (!operatore || !haFunzione(operatore, 'admin', a.funzioni)) {
         return { consentito: false, motivo: `${a.etichetta} spetta a: ${chiPuo}.`, chiPuo };
     }
     if ((a.diversoDa || []).some(c => record[c] === operatoreId)) {
@@ -183,13 +183,15 @@ export const chiVedeLaSezione = (sezione) => elencoNomi((VEDONO[sezione] || []).
 // Contatti, recapiti e note interne: solo chi ha la pratica in coda — il gestore
 // pratiche titolare — chi ne risponde e il credit manager, che la valuta con lui.
 export const vedeFascicolo = (operatore, pratica) => {
-    if (operatore.funzione === 'istruttoria') return pratica.gestoreId === operatore.id;
-    if (operatore.funzione === 'gestore_pratica') return true;
-    return ['admin', 'resp_legale', 'responsabile_operativo'].includes(operatore.funzione);
+    if (haFunzione(operatore, 'gestore_pratica', 'admin', 'resp_legale', 'responsabile_operativo')) return true;
+    return haFunzione(operatore, 'istruttoria') && pratica.gestoreId === operatore.id;
 };
 
 // L'IBAN per intero lo vedono tesoreria, responsabile amministrativa e l'admin.
 export const vedeIban = (funzione) => ['admin', 'tesoreria', 'resp_amministrativo'].includes(funzione);
+// Con più funzioni (fase H3): la vista più ampia fra quelle delle sue funzioni.
+export const vistaGaranziaDi = (operatore, sezione) => ilPiuAmpio(operatore, f => vistaGaranzia(f, sezione), ['dettaglio', 'aggregati', 'registro', 'nessuna']) || 'nessuna';
+export const vedeIbanDi = (operatore) => funzioniDi(operatore).some(vedeIban);
 
 export const mascheraIban = (iban) => (iban ? `${iban.slice(0, 4)} •••• ${iban.slice(-4)}` : '—');
 
@@ -626,11 +628,14 @@ export const useFasiGaranzia = () => useGaranzia().fasi;
 export const garanziaAttuale = () => componi(store.leggi(), rimborsiDaPratiche(praticheAttuali()));
 
 // Per l'area dell'avvocato (lotto 7): le pratiche che la responsabile legale gli ha affidato.
-// L'avvocato vede solo le pratiche rosse affidate a lui (e quelle che ha già chiuso).
+// L'avvocato vede le pratiche affidate a lui (al legale, e quelle che ha già chiuso).
+// Decisione del titolare (fase H): l'affidamento NON dipende dal colore. Se il colore
+// viene rimesso a mano da rosso a giallo la pratica resta nella sua lista finché il
+// responsabile legale non la riassegna o la ritira.
 // personaId del pannello = codice_demo o uuid, come id_con_account() nel database.
 export const praticheDellAvvocato = (pratiche, personaId) => (personaId
     ? pratiche.filter(p => p.legale?.decisione === 'passata' && String(p.legale.avvocatoId) === String(personaId)
-        && (p.colore === 'rosso' || p.stato === 'chiusa'))
+        && (p.stato === 'al_legale' || p.stato === 'chiusa'))
     : []);
 
 // Lo stesso a partire dai dati grezzi (per le prove senza React).
@@ -1059,12 +1064,14 @@ export const chiediPassaggioLegale = (p, operatoreId, { motivo, nota }) => {
 
 // La responsabile legale decide su una richiesta del gestore, oppure passa la
 // pratica di sua iniziativa: in quel caso la richiesta nasce con la decisione.
-export const decidiPassaggioLegale = (p, operatoreId, { decisione, nota, motivo }) => {
+export const decidiPassaggioLegale = (p, operatoreId, { decisione, nota, motivo, avvocato }) => {
     const no = controlla('decidi_legale', operatoreId, p);
     if (no) return no;
     if (!aperta(p) || p.stato === 'al_legale') return rifiuto('La pratica è già al legale o chiusa.');
     if (decisione === 'respinta' && !nota?.trim()) return rifiuto('Scrivi perché la pratica resta al gestore.');
-    if (nelDatabase(p.morositaDb)) anchePerDavvero(decidiPassaggioLegaleDb(p.morositaDb, decisione, nota?.trim() || null, motivo));
+    // Fase H: l'avvocato lo sceglie il responsabile legale (niente più «avvocato in convenzione» fisso).
+    if (decisione === 'passata' && !avvocato) return rifiuto('Scegli l’avvocato a cui affidare la pratica.');
+    if (nelDatabase(p.morositaDb)) anchePerDavvero(decidiPassaggioLegaleDb(p.morositaDb, decisione, nota?.trim() || null, motivo, avvocato));
     store.aggiorna(s => {
         const t = { ...vuoto(), ...s };
         const richieste = [...(t.legale[p.id] || [])];
@@ -1072,8 +1079,46 @@ export const decidiPassaggioLegale = (p, operatoreId, { decisione, nota, motivo 
         const base = inAttesa ? richieste.pop() : { motivo, nota: '', richiestoDa: operatoreId, richiestoIl: OGGI };
         richieste.push({
             ...base, decisione, decisoDa: operatoreId, decisoIl: OGGI, notaDecisione: nota?.trim() || '',
-            avvocatoId: decisione === 'passata' ? AVVOCATO_CONVENZIONATO : null,
+            avvocatoId: decisione === 'passata' ? avvocato : null,
         });
+        return { ...t, legale: { ...t.legale, [p.id]: richieste } };
+    });
+    return FATTO;
+};
+
+// Il responsabile legale riassegna a un altro avvocato una pratica già al legale (con motivo, resta nello storico).
+export const riassegnaAvvocato = (p, operatoreId, { avvocato, motivo }) => {
+    const no = controlla('decidi_legale', operatoreId, p);
+    if (no) return no;
+    if (!aperta(p) || p.stato !== 'al_legale') return rifiuto('La pratica non è al legale.');
+    if (!avvocato) return rifiuto('Scegli l’avvocato.');
+    if (avvocato === p.legale?.avvocatoId) return rifiuto('La pratica è già affidata a questo avvocato.');
+    if (!motivo?.trim() || motivo.trim().length < 5) return rifiuto('Scrivi perché la pratica cambia avvocato.');
+    if (nelDatabase(p.morositaDb)) anchePerDavvero(riassegnaAvvocatoDb(p.morositaDb, avvocato, motivo.trim()));
+    store.aggiorna(s => {
+        const t = { ...vuoto(), ...s };
+        const richieste = [...(t.legale[p.id] || p.richiesteLegale || [])];
+        const ultima = richieste[richieste.length - 1] || {};
+        richieste.push({ ...ultima, decisione: 'passata', decisoDa: operatoreId, decisoIl: OGGI, avvocatoId: avvocato, avvocatoPrecedente: ultima.avvocatoId || null,
+            riassegnata: true, motivoRiassegnazione: motivo.trim(), notaDecisione: motivo.trim() });
+        return { ...t, legale: { ...t.legale, [p.id]: richieste } };
+    });
+    return FATTO;
+};
+
+// Il responsabile legale ritira la pratica dall'avvocato: torna al gestore (con motivo, resta nello storico).
+export const ritiraDallAvvocato = (p, operatoreId, { motivo }) => {
+    const no = controlla('decidi_legale', operatoreId, p);
+    if (no) return no;
+    if (!aperta(p) || p.stato !== 'al_legale') return rifiuto('La pratica non è al legale.');
+    if (!motivo?.trim() || motivo.trim().length < 5) return rifiuto('Scrivi perché la pratica torna al gestore.');
+    if (nelDatabase(p.morositaDb)) anchePerDavvero(ritiraAvvocatoDb(p.morositaDb, motivo.trim()));
+    store.aggiorna(s => {
+        const t = { ...vuoto(), ...s };
+        const richieste = [...(t.legale[p.id] || p.richiesteLegale || [])];
+        const ultima = richieste[richieste.length - 1] || {};
+        richieste.push({ motivo: ultima.motivo, richiestoDa: ultima.richiestoDa, richiestoIl: ultima.richiestoIl, decisione: 'ritirata', decisoDa: operatoreId, decisoIl: OGGI,
+            avvocatoId: null, avvocatoPrecedente: ultima.avvocatoId || null, motivoRitiro: motivo.trim(), notaDecisione: motivo.trim() });
         return { ...t, legale: { ...t.legale, [p.id]: richieste } };
     });
     return FATTO;

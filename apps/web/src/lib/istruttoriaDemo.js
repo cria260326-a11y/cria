@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { OGGI, trovaContratto } from '@/data/datiDemo';
 import { PRODOTTI, nomeProdotto } from '@/data/catalogo';
-import { FUNZIONI, nomeOperatore, operatoriConFunzione, trovaOperatore } from '@/data/operatori';
+import { FUNZIONI, nomeOperatore, operatoriConFunzione, trovaOperatore, funzioniDi, haFunzione } from '@/data/operatori';
 import { trovaPersonaDemo } from '@/data/personeDemo';
 import { tipoProva, livelloProva, STATI_AUTOCANDIDATURA, STATI_REFERENZA, PROVE_FORTI_MINIME, MESI_MINIMI } from '@/data/autocandidature';
 import { esitoEntro, nomeCandidato } from '@/data/verifiche';
@@ -533,7 +533,7 @@ export const puoAprire = (voce, doc, operatoreId) => {
         return { puo: false, perche: `Non si apre più: la pratica è uscita dalla coda con la delibera del ${fmtData(voce.conclusaIl)}.` };
     }
     if (!doc.presente) return { puo: false, perche: doc.stato === 'non_conforme' ? 'Il file è stato cancellato quando è stato rifiutato.' : 'Il file non è ancora arrivato.' };
-    if (op?.funzione !== 'istruttoria' || titolare !== operatoreId) {
+    if (!haFunzione(op, 'istruttoria') || titolare !== operatoreId) {
         return { puo: false, perche: `Lo apre solo ${nomeOperatore(titolare)}, che ha la pratica in coda.` };
     }
     return { puo: true, perche: null };
@@ -809,7 +809,9 @@ export const useRiepilogoIstruttoria = () => {
 // il responsabile coordina senza aprire i documenti, il DPO vede il registro
 // delle letture, tutti gli altri solo i numeri.
 export const accessoIstruttoria = (operatore) => {
-    const funzione = operatore?.funzione;
+    // Con più funzioni (fase H3) vale la più ampia: admin, poi chi lavora la coda (istruttoria), poi chi la coordina.
+    const funzione = funzioniDi(operatore).find(f => f === 'admin') || funzioniDi(operatore).find(f => f === 'istruttoria')
+        || funzioniDi(operatore).find(f => f === 'responsabile_operativo') || funzioniDi(operatore).find(f => f === 'dpo') || operatore?.funzione;
     if (funzione === 'admin') return { livello: 'coordinamento', testo: 'Hai accesso completo: vedi tutte le pratiche, le riassegni, apri i documenti e deliberi.' };
     if (funzione === 'istruttoria') return { livello: 'operativo', testo: 'Lavori la tua coda: verifichi i documenti delle pratiche assegnate a te e le deliberi.' };
     if (funzione === 'responsabile_operativo') return { livello: 'coordinamento', testo: 'Coordini la coda: vedi tutte le pratiche e puoi riassegnarle, ma non apri i documenti e non deliberi.' };

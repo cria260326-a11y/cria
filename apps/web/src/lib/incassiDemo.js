@@ -3,7 +3,7 @@ import { supabase, MODO_DEMO } from '@/lib/supabase';
 import { OGGI, CONTESTAZIONI } from '@/data/datiDemo';
 import { PRODOTTI, PARAMETRI, fmtEuro, nomeProdotto } from '@/data/catalogo';
 import { MOROSITA } from '@/data/pratiche';
-import { FUNZIONI, nomeOperatore } from '@/data/operatori';
+import { FUNZIONI, nomeOperatore, haFunzione, ilPiuAmpio } from '@/data/operatori';
 import {
     REGOLE_CICLO, CONTESTAZIONI_INTERNE, DOCUMENTI_BANCARI, MOVIMENTI_CONTO, MOTIVI_CODA,
 } from '@/data/incassi';
@@ -695,10 +695,12 @@ const TESTI = {
 };
 
 export const accessoCiclo = (schermata, operatore) => {
-    const f = operatore?.funzione;
-    if (f === 'admin') return { livello: 'operativo', testo: 'Hai accesso completo: lavori questa schermata come la funzione che la segue.' };
+    if (haFunzione(operatore, 'admin')) return { livello: 'operativo', testo: 'Hai accesso completo: lavori questa schermata come la funzione che la segue.' };
     const r = ACCESSI[schermata];
-    const livello = r.operativo.includes(f) ? 'operativo' : r.firma?.includes(f) ? 'firma' : r.lettura.includes(f) ? 'lettura' : 'numeri';
+    // Con più funzioni (fase H3) vale la più ampia.
+    const livelloDi = (x) => (r.operativo.includes(x) ? 'operativo' : r.firma?.includes(x) ? 'firma' : r.lettura.includes(x) ? 'lettura' : 'numeri');
+    const livello = ilPiuAmpio(operatore, livelloDi, ['operativo', 'firma', 'lettura', 'numeri']) || 'numeri';
+    const f = operatore?.funzione;
     if (livello === 'numeri') {
         return { livello, testo: f === 'direzione' ? 'La direzione vede solo dati aggregati, senza nomi.' : `${FUNZIONI[f]?.etichetta || 'La tua funzione'} non lavora questa schermata: vedi solo i numeri.` };
     }
