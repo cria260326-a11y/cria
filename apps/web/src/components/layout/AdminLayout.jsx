@@ -2,12 +2,13 @@ import React from 'react';
 import {
     LayoutDashboard, CalendarClock, Users, GitMerge, Home, ClipboardList, Bell, Scale, CreditCard,
     ArrowLeftRight, ShieldAlert, HandCoins, Umbrella, Banknote, Percent, Calculator, Mail, Smartphone,
-    MessageSquare, HelpCircle, Package, ShoppingCart, UserCog, Settings, Type, Gauge, ListChecks, ShieldCheck, Workflow, Receipt, Truck, Wallet, FolderOpen, Briefcase, Undo2, UserSquare, CalendarDays, Landmark, ArrowUpRight,
+    MessageSquare, HelpCircle, Package, ShoppingCart, UserCog, Settings, Type, Gauge, ListChecks, ShieldCheck, MonitorCheck, NotebookPen, LogIn, History, DatabaseBackup, Workflow, Receipt, Truck, Wallet, FolderOpen, Briefcase, Undo2, UserSquare, CalendarDays, Landmark, ArrowUpRight,
 } from 'lucide-react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { FUNZIONI, REPARTI } from '@/data/operatori';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import { useCorrezioniColore, useRegoleStato } from '@/lib/garanziaDemo';
+import { usePermessiIt } from '@/lib/itFonte';
 
 // Per funzione operativa (lotto 5): ogni gruppo è il lavoro di una funzione.
 // Chi vede quali voci lo decidono ruolo e assegnazione, nel lotto 6; per ora
@@ -117,6 +118,18 @@ const NAV_GROUPS = [
         ],
     },
     {
+        // Reparto informatico (fase F): cruscotto della sentinella, registri e backup.
+        // Chi vede ogni voce lo decide l'amministrazione (regole di visibilità, voci dei registri IT).
+        label: 'Reparto informatico',
+        items: [
+            { label: 'Cruscotto', path: '/dashboard/admin/it', icon: MonitorCheck, voceIt: 'cruscotto_it' },
+            { label: 'Registro interventi', path: '/dashboard/admin/it/interventi', icon: NotebookPen, voceIt: 'registro_interventi' },
+            { label: 'Accessi', path: '/dashboard/admin/it/accessi', icon: LogIn, voceIt: 'registro_accessi' },
+            { label: 'Operazioni', path: '/dashboard/admin/it/operazioni', icon: History, voceIt: 'registro_operazioni' },
+            { label: 'Backup', path: '/dashboard/admin/it/backup', icon: DatabaseBackup, voceIt: 'cruscotto_it' },
+        ],
+    },
+    {
         label: 'Persone e sistema',
         items: [
             { label: 'Collaboratori', path: '/dashboard/admin/collaboratori', icon: UserCog },
@@ -134,17 +147,19 @@ const FunzioneInTestata = ({ operatore }) => (
 );
 
 // Le voci che non sono di chi guarda non compaiono nel menu.
-const menuPer = (operatore) => NAV_GROUPS
+const menuPer = (operatore, permessiIt) => NAV_GROUPS
     .filter(g => !g.soloFunzioni || g.soloFunzioni.includes(operatore?.funzione))
-    .map(g => ({ ...g, items: g.items.filter(v => (!v.soloAdmin || operatore?.funzione === 'admin') && (!v.soloFunzioni || v.soloFunzioni.includes(operatore?.funzione))) }))
+    .map(g => ({ ...g, items: g.items.filter(v => (!v.soloAdmin || operatore?.funzione === 'admin') && (!v.soloFunzioni || v.soloFunzioni.includes(operatore?.funzione))
+        && (!v.voceIt || permessiIt?.[v.voceIt] === true)) }))
     .filter(g => g.items.length > 0);
 
 const AdminLayout = ({ children, titolo }) => {
     const { operatore } = useOperatoreAttivo();
+    const permessiIt = usePermessiIt(operatore?.funzione);
     useRegoleStato();
     useCorrezioniColore();
     return (
-        <DashboardLayout area="admin" navGroups={menuPer(operatore)} titolo={titolo} azioniTestata={operatore && <FunzioneInTestata operatore={operatore} />}>
+        <DashboardLayout area="admin" navGroups={menuPer(operatore, permessiIt)} titolo={titolo} azioniTestata={operatore && <FunzioneInTestata operatore={operatore} />}>
             {operatore ? children : (
                 <p className="text-sm text-muted-foreground">Questo account non ha una funzione interna: chiedi all’admin di assegnartela.</p>
             )}
