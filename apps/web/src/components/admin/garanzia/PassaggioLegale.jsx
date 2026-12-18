@@ -5,10 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { nomeOperatore } from '@/data/operatori';
-import { AVVOCATO_CONVENZIONATO, MOTIVI_LEGALE } from '@/data/garanzia';
+import { nomeOperatore, haFunzione } from '@/data/operatori';
+import { MOTIVI_LEGALE } from '@/data/garanzia';
+import { useAvvocati } from '@/lib/avvocatoFonte';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
-import { chiediPassaggioLegale, dalGiorno, decidiPassaggioLegale, ilGiorno } from '@/lib/garanziaDemo';
+import { chiediPassaggioLegale, dalGiorno, decidiPassaggioLegale, ilGiorno, riassegnaAvvocato, ritiraDallAvvocato } from '@/lib/garanziaDemo';
 import { fmtData } from '@/lib/formato';
 import AzioneGaranzia from './AzioneGaranzia';
 import Termine from './Termine';
@@ -25,12 +26,15 @@ const PassaggioLegale = ({ pratica }) => {
     const l = pratica.legale;
     const fase = pratica.fasi.find(f => f.chiave === 'decisione_legale' && !f.chiusaIl);
     const precedenti = pratica.richiesteLegale.filter(r => r !== l);
-    const decide = ['resp_legale', 'admin'].includes(operatore.funzione);
+    const decide = haFunzione(operatore, 'resp_legale', 'admin');
 
-    const [modulo, setModulo] = useState(null); // 'chiedi' · 'passa' · 'decidi'
+    const [modulo, setModulo] = useState(null); // 'chiedi' · 'passa' · 'decidi' · 'riassegna' · 'ritira'
     const [motivo, setMotivo] = useState('rata_saltata');
     const [nota, setNota] = useState('');
-    const chiudi = () => { setModulo(null); setNota(''); };
+    // Fase H: l'avvocato lo sceglie il responsabile legale, pratica per pratica.
+    const avvocati = useAvvocati();
+    const [avvocato, setAvvocato] = useState('');
+    const chiudi = () => { setModulo(null); setNota(''); setAvvocato(''); };
     const esito = (r, testo) => {
         if (!r.ok) return toast.error(r.motivo);
         toast.success(testo);
@@ -42,6 +46,15 @@ const PassaggioLegale = ({ pratica }) => {
             <Label htmlFor="legale-motivo">Motivo</Label>
             <select id="legale-motivo" className={classeSelect} value={motivo} onChange={e => setMotivo(e.target.value)}>
                 {Object.entries(MOTIVI_LEGALE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+        </div>
+    );
+    const campoAvvocato = (escludi) => (
+        <div className="space-y-1.5">
+            <Label htmlFor="legale-avvocato">Avvocato</Label>
+            <select id="legale-avvocato" className={classeSelect} value={avvocato} onChange={e => setAvvocato(e.target.value)}>
+                <option value="">Scegli l’avvocato…</option>
+                {avvocati.filter(a => a.codice !== escludi).map(a => <option key={a.codice} value={a.codice}>Avv. {a.nome}</option>)}
             </select>
         </div>
     );
@@ -65,7 +78,32 @@ const PassaggioLegale = ({ pratica }) => {
                     <div className="space-y-1.5">
                         <p className="font-medium text-foreground">Affidata a {nomeAvvocato(l.avvocatoId)}, avvocato esterno in convenzione, {dalGiorno(l.decisoIl)}</p>
                         <p className="text-muted-foreground">Motivo: {MOTIVI_LEGALE[l.motivo]?.toLowerCase()}. Decisione di {nomeOperatore(l.decisoDa)}{l.notaDecisione ? `: ${l.notaDecisione}` : '.'}</p>
-                        <p className="text-xs text-muted-foreground">La vede nella sua area insieme al fascicolo; il piano in corso si ferma.</p>
+                        <p className="text-xs text-muted-foreground">La vede nella sua area insieme al fascicolo; il piano in corso si ferma. Resta sua, qualunque sia il colore, finché la responsabile legale non la riassegna o la ritira.</p>
+                        {decide && modulo === 'riassegna' && (
+                            <div className="space-y-3 pt-2">
+                                {campoAvvocato(l.avvocatoId)}
+                                {campoNota('Motivo', 'Perché la pratica cambia avvocato (resta nello storico).')}
+                                <div className="flex flex-wrap gap-2">
+                                    <Button size="sm" className="bg-[#1A2D52] hover:bg-[#0F1B33]" onClick={() => esito(riassegnaAvvocato(pratica, operatoreId, { avvocato, motivo: nota }), `Pratica riassegnata a ${nomeAvvocato(avvocato)}`)}>Riassegna</Button>
+                                    <Button size="sm" variant="ghost" onClick={chiudi}>Annulla</Button>
+                                </div>
+                            </div>
+                        )}
+                        {decide && modulo === 'ritira' && (
+                            <div className="space-y-3 pt-2">
+                                {campoNota('Motivo', 'Perché la pratica torna al gestore (resta nello storico).')}
+                                <div className="flex flex-wrap gap-2">
+                                    <Button size="sm" variant="outline" onClick={() => esito(ritiraDallAvvocato(pratica, operatoreId, { motivo: nota }), 'Pratica ritirata: torna al gestore')}>Ritira dall’avvocato</Button>
+                                    <Button size="sm" variant="ghost" onClick={chiudi}>Annulla</Button>
+                                </div>
+                            </div>
+                        )}
+                        {decide && !modulo && (
+                            <div className="flex flex-wrap gap-2 pt-2">
+                                <AzioneGaranzia azione="decidi_legale" record={pratica} variant="outline" onEsegui={() => setModulo('riassegna')}>Riassegna a un altro avvocato</AzioneGaranzia>
+                                <AzioneGaranzia azione="decidi_legale" record={pratica} variant="outline" onEsegui={() => setModulo('ritira')}>Ritira dall’avvocato</AzioneGaranzia>
+                            </div>
+                        )}
                     </div>
                 ) : l && !l.decisione ? (
                     <div className="space-y-3">
@@ -76,9 +114,10 @@ const PassaggioLegale = ({ pratica }) => {
                         </div>
                         {modulo === 'decidi' ? (
                             <div className="space-y-3">
+                                {campoAvvocato()}
                                 {campoNota('Nota della decisione', 'Obbligatoria se la pratica resta al gestore.')}
                                 <div className="flex flex-wrap gap-2">
-                                    <Button size="sm" className="bg-[#1A2D52] hover:bg-[#0F1B33]" onClick={() => esito(decidiPassaggioLegale(pratica, operatoreId, { decisione: 'passata', nota }), `Pratica affidata a ${nomeAvvocato(AVVOCATO_CONVENZIONATO)}`)}>
+                                    <Button size="sm" className="bg-[#1A2D52] hover:bg-[#0F1B33]" onClick={() => esito(decidiPassaggioLegale(pratica, operatoreId, { decisione: 'passata', nota, avvocato }), `Pratica affidata a ${nomeAvvocato(avvocato)}`)}>
                                         Affida all’avvocato
                                     </Button>
                                     <Button size="sm" variant="outline" onClick={() => esito(decidiPassaggioLegale(pratica, operatoreId, { decisione: 'respinta', nota }), 'La pratica resta al gestore')}>
@@ -96,6 +135,7 @@ const PassaggioLegale = ({ pratica }) => {
                 ) : modulo ? (
                     <div className="space-y-3">
                         {campoMotivo}
+                        {modulo === 'passa' && campoAvvocato()}
                         {campoNota('Nota', modulo === 'chiedi' ? 'Cosa è successo, in una riga.' : 'Perché la affidi all’avvocato.')}
                         <div className="flex flex-wrap gap-2">
                             {modulo === 'chiedi' ? (
@@ -103,7 +143,7 @@ const PassaggioLegale = ({ pratica }) => {
                                     Manda la richiesta
                                 </Button>
                             ) : (
-                                <Button size="sm" className="bg-[#1A2D52] hover:bg-[#0F1B33]" onClick={() => esito(decidiPassaggioLegale(pratica, operatoreId, { decisione: 'passata', nota, motivo }), `Pratica affidata a ${nomeAvvocato(AVVOCATO_CONVENZIONATO)}`)}>
+                                <Button size="sm" className="bg-[#1A2D52] hover:bg-[#0F1B33]" onClick={() => esito(decidiPassaggioLegale(pratica, operatoreId, { decisione: 'passata', nota, motivo, avvocato }), `Pratica affidata a ${nomeAvvocato(avvocato)}`)}>
                                     Affida all’avvocato
                                 </Button>
                             )}
@@ -123,10 +163,13 @@ const PassaggioLegale = ({ pratica }) => {
 
                 {precedenti.length > 0 && (
                     <div className="pt-3 border-t border-border space-y-1.5">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Richieste precedenti</p>
-                        {precedenti.map(r => (
-                            <p key={`${r.richiestoIl}-${r.motivo}`} className="text-xs text-muted-foreground">
-                                {fmtData(r.richiestoIl)} · {MOTIVI_LEGALE[r.motivo]} · resta al gestore per decisione di {nomeOperatore(r.decisoDa)} del {fmtData(r.decisoIl)}{r.notaDecisione ? `: ${r.notaDecisione}` : ''}
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Storico del passaggio al legale</p>
+                        {precedenti.map((r, i) => (
+                            <p key={`${i}-${r.decisoIl}-${r.motivo}`} className="text-xs text-muted-foreground">
+                                {fmtData(r.decisoIl || r.richiestoIl)} · {MOTIVI_LEGALE[r.motivo] || r.motivo || '—'} · {r.decisione === 'passata'
+                                    ? `${r.riassegnata ? 'riassegnata' : 'affidata'} a ${nomeAvvocato(r.avvocatoId)}`
+                                    : r.decisione === 'ritirata' ? `ritirata a ${nomeAvvocato(r.avvocatoPrecedente)}, torna al gestore`
+                                        : 'resta al gestore'} per decisione di {nomeOperatore(r.decisoDa)}{r.notaDecisione ? `: ${r.notaDecisione}` : ''}
                             </p>
                         ))}
                     </div>

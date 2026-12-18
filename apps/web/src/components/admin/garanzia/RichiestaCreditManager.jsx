@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import AzioneGaranzia from './AzioneGaranzia';
-import { nomeOperatore } from '@/data/operatori';
+import { nomeOperatore, haFunzione } from '@/data/operatori';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import { chiediCreditManager, ilGiorno, rispondiCreditManager, useGaranzia } from '@/lib/garanziaDemo';
 
@@ -20,7 +20,7 @@ const RichiestaCreditManager = ({ pratica }) => {
     const [aperta, setAperta] = useState(false);
     const [testo, setTesto] = useState('');
     const [risposta, setRisposta] = useState('');
-    const èCreditManager = operatore.funzione === 'gestore_pratica';
+    const èCreditManager = haFunzione(operatore, 'gestore_pratica');
 
     const esito = (r, ok) => {
         if (!r.ok) { toast.error(r.motivo); return false; }
