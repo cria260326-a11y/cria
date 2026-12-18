@@ -13,7 +13,7 @@ import {
 } from '@/lib/garanziaFonte';
 import { PARAMETRI, PRODOTTI, nomeProdotto } from '@/data/catalogo';
 import { coloreAutomatico, regoleStato } from '@/lib/statoPratica';
-import { FUNZIONI, nomeOperatore, operatoriConFunzione, trovaOperatore, funzioniDi, haFunzione, ilPiuAmpio } from '@/data/operatori';
+import { FUNZIONI, nomeOperatore, colleghiConFunzione, trovaOperatore, funzioniDi, haFunzione, ilPiuAmpio } from '@/data/operatori';
 import {
     AVVOCATO_CONVENZIONATO, CANONI_GIRATI, CONTI_ACCREDITO, ESITI_CONTATTO, ESITI_SFRATTO, TAPPE_SFRATTO, INDENNIZZI,
     PRATICHE_BACKOFFICE, PRIMO_TRIMESTRE, PROVVIGIONI_DA_PAGARE, QUOTA_RIASSICURAZIONE, RENDICONTI_INVIATI, TERMINI,
@@ -23,6 +23,8 @@ import { creaStoreDemo, nuovoIdDemo } from '@/lib/storeDemo';
 import { aggiungiGiorniSolari, calcolaTermine, giorniSolariTra, mancanoAlTermine } from '@/lib/calendario';
 import { fmtData, meseSuccessivo, nomeMese } from '@/lib/formato';
 import { contrattiAttuali, trovaContrattoAttuale, useContratti } from '@/lib/contrattiFonte';
+import { useNomiAvvocati } from '@/lib/avvocatoFonte';
+import { usePersonale } from '@/lib/colleghiFonte';
 import { praticheAttuali, useTutteLePratiche } from '@/lib/praticheDemo';
 import { trovaPersonaDemo } from '@/data/personeDemo';
 
@@ -615,10 +617,14 @@ export const useGaranzia = () => {
     // pagina lo faceva: restavano quelli di prova) e il conto si rifà quando arrivano.
     const contratti = useContratti();
     const pratichePerRimborsi = useTutteLePratiche();
-    // «dalDatabase» e «contratti» non si leggono qui dentro: rifanno il conto
+    // Fase I: i nomi degli avvocati (db/schema/88) per «Affidata a …», cronologia e «Chi se ne occupa».
+    const nomiAvvocati = useNomiAvvocati();
+    // Fase I2: i nomi del personale interno vero (gestore, responsabile legale…), db/schema/88.
+    const personale = usePersonale();
+    // «dalDatabase», «contratti», «nomiAvvocati» e «personale» non si leggono qui dentro: rifanno il conto
     // quando i dati veri arrivano, perché componi li prende da sé.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    return useMemo(() => componi(s, rimborsiDaPratiche(pratichePerRimborsi)), [s, dalDatabase, contratti, pratichePerRimborsi]);
+    return useMemo(() => componi(s, rimborsiDaPratiche(pratichePerRimborsi)), [s, dalDatabase, contratti, pratichePerRimborsi, nomiAvvocati, personale]);
 };
 
 // Per il motore delle scadenze (O-18): le fasi della garanzia con decorrenza, termine e stato.
@@ -835,7 +841,7 @@ export const proponiPiano = (p, operatoreId, { nRate, primaScadenza, nota }) => 
 // ─── Come si assegna il credit manager ────────────────────────────────────────
 // Default: chi ha meno pratiche aperte. Il Responsabile Clienti può fissarne uno.
 export const scegliCreditManager = (pratiche, { modo, gestore } = {}) => {
-    const credit = operatoriConFunzione('istruttoria').map(o => o.id);
+    const credit = colleghiConFunzione('istruttoria').map(o => o.id);
     if (modo === 'fisso' && credit.includes(gestore)) return gestore;
     const carico = (id) => pratiche.filter(p => p.gestoreId === id && p.stato !== 'chiusa').length;
     return [...credit].sort((a, b) => carico(a) - carico(b) || a.localeCompare(b))[0] || null;
@@ -952,7 +958,7 @@ export const impostaAssegnazione = (operatoreId, modo, gestore) => {
     const no = controlla('imposta_assegnazione', operatoreId, {});
     if (no) return no;
     if (!['meno_pratiche', 'fisso'].includes(modo)) return rifiuto('Scegli come assegnare.');
-    if (modo === 'fisso' && !operatoriConFunzione('istruttoria').some(o => o.id === gestore)) return rifiuto('Scegli un gestore pratiche.');
+    if (modo === 'fisso' && !colleghiConFunzione('istruttoria').some(o => o.id === gestore)) return rifiuto('Scegli un gestore pratiche.');
     if (garanziaDalDatabase()) {
         anchePerDavvero(impostaAssegnazioneDb(modo, gestore));
         return FATTO;
