@@ -19,12 +19,16 @@ Deno.serve(async (req) => {
         const { data: u } = await utente.auth.getUser();
         if (!u?.user) return risposta({ errore: 'Accesso richiesto' }, 401);
 
-        const { data: r } = await servizio.from('ricevute_p7').select('id, percorso, persona_id').eq('id', id).maybeSingle();
+        const { data: r } = await servizio.from('ricevute_p7').select('id, percorso, persona_id, stato').eq('id', id).maybeSingle();
         const { data: p } = r ? await servizio.from('persone').select('utente_id').eq('id', r.persona_id).maybeSingle() : { data: null };
         if (!r || !p || p.utente_id !== u.user.id) return risposta({ errore: 'Non trovata' }, 404);
 
+        // Una ricevuta già letta non si rilegge: ogni lettura costa, e riprovare finché esce «pagato» non va bene.
+        if (!['in_lettura', 'da_verificare'].includes(r.stato)) return risposta({ esito: 'ignorata' });
+
         const { data: file, error: e1 } = await servizio.storage.from('documenti').download(r.percorso);
         if (e1 || !file) return risposta({ errore: 'File non trovato' }, 404);
+        if (file.size > 10 * 1024 * 1024) return risposta({ errore: 'File troppo grande' }, 413);
         const byte = new Uint8Array(await file.arrayBuffer());
         let bin = ''; for (let i = 0; i < byte.length; i += 0x8000) bin += String.fromCharCode(...byte.subarray(i, i + 0x8000));
         const b64 = btoa(bin);
@@ -50,6 +54,6 @@ Deno.serve(async (req) => {
         return risposta({ esito });
     } catch (e) {
         console.error('p7-leggi-ricevuta', e);
-        return risposta({ errore: 'Errore', dettaglio: String((e as Error)?.message || e) }, 500);
+        return risposta({ errore: 'Errore' }, 500);
     }
 });
