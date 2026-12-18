@@ -7,7 +7,7 @@ import { FileText, FolderOpen, Lock, Clock, CheckCircle2, XCircle, Eye, EyeOff, 
 import { fmtEuro } from '@/data/catalogo';
 import { LIVELLI_PROVA } from '@/data/autocandidature';
 import { MOTIVI_NON_CONFORMITA } from '@/data/istruttoria';
-import { nomeOperatore } from '@/data/operatori';
+import { nomeOperatore, haFunzione } from '@/data/operatori';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import {
     STATI_DOCUMENTO, conservazione, puoAprire, verificaDocumento, registraLettura,
@@ -166,7 +166,7 @@ const DocumentiIstruttoria = ({ voce }) => {
 
     // Verifica chi ha la pratica in coda, finché non è deliberata.
     const lavora = voce.fase !== 'deliberata'
-        && (operatore.funzione === 'admin' || (operatore.funzione === 'istruttoria' && voce.assegnazione.operatoreId === operatoreId));
+        && (operatore.funzione === 'admin' || (haFunzione(operatore, 'istruttoria') && voce.assegnazione.operatoreId === operatoreId));
     const verificabili = voce.documenti.filter(d => d.verificabile);
     const conformi = verificabili.filter(d => d.stato === 'conforme').length;
 
