@@ -126,6 +126,7 @@ import AgenziaDashboard from '@/pages/Agenzia/AgenziaDashboard';
 import AgenziaContrattiPage from '@/pages/Agenzia/AgenziaContrattiPage';
 import AgenziaInterrogaPage from '@/pages/Agenzia/AgenziaInterrogaPage';
 import NotifichePage from '@/pages/Admin/NotifichePage';
+import RepartoInformaticoPage from '@/pages/Admin/RepartoInformaticoPage';
 import TestiPage from '@/pages/Admin/TestiPage';
 import VisibilitaPage from '@/pages/Admin/VisibilitaPage';
 
@@ -303,6 +304,8 @@ function App() {
                <Route path="/dashboard/admin/rientro-canoni" element={<AdminLayout><RientroCanoniPage /></AdminLayout>} />
                <Route path="/dashboard/admin/scadenze" element={<AdminLayout><ScadenzePage /></AdminLayout>} />
                <Route path="/dashboard/admin/notifiche" element={<AdminLayout><NotifichePage /></AdminLayout>} />
+               <Route path="/dashboard/admin/it" element={<AdminLayout><RepartoInformaticoPage /></AdminLayout>} />
+               <Route path="/dashboard/admin/it/:sezione" element={<AdminLayout><RepartoInformaticoPage /></AdminLayout>} />
                <Route path="/dashboard/admin/testi" element={<AdminLayout><TestiPage /></AdminLayout>} />
                <Route path="/dashboard/admin/visibilita" element={<AdminLayout><VisibilitaPage /></AdminLayout>} />
 
