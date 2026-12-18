@@ -20,12 +20,14 @@ import Traccia from '@/components/admin/garanzia/Traccia';
 import SemaforoPratica from '@/components/admin/garanzia/SemaforoPratica';
 import CorreggiColore from '@/components/admin/garanzia/CorreggiColore';
 import AccordiPratica from '@/components/admin/garanzia/AccordiPratica';
+import PartiPratica from '@/components/admin/garanzia/PartiPratica';
 import { STATO_INDENNIZZO, STATO_PRATICA, mesiPratica, nomeAvvocato, prossimoPasso } from '@/components/admin/garanzia/stati';
 import { MOROSITA } from '@/data/pratiche';
-import { FUNZIONI, nomeOperatore } from '@/data/operatori';
+import { FUNZIONI, nomeOperatore, haFunzione } from '@/data/operatori';
 import { COLORE_PRODOTTO, fmtEuro, nomeProdotto } from '@/data/catalogo';
-import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
-import { dalGiorno, ilGiorno, simulaAccettazionePiano, simulaPagamentoRata, useGaranzia, vedeFascicolo, vistaGaranzia } from '@/lib/garanziaDemo';
+import { useVistaDoppia } from '@/lib/vistaDoppia';
+import SelettoreVista from '@/components/aree/SelettoreVista';
+import { dalGiorno, ilGiorno, simulaAccettazionePiano, simulaPagamentoRata, useGaranzia, vedeFascicolo, vistaGaranzia, vistaGaranziaDi } from '@/lib/garanziaDemo';
 import { COPERTURA } from '@/lib/etichette';
 import { fmtDataLunga, nomeMese } from '@/lib/formato';
 
@@ -199,10 +201,11 @@ const simulazionePratica = (p) => {
 
 const SchedaMorositaAdminPage = () => {
     const { id } = useParams();
-    const { operatore } = useOperatoreAttivo();
+    const vd = useVistaDoppia();
+    const { operatore } = vd;
     const { pratiche } = useGaranzia();
     const p = pratiche.find(x => x.id === id);
-    const vista = vistaGaranzia(operatore.funzione, 'morosita');
+    const vista = vistaGaranziaDi(operatore, 'morosita');
 
     if (!p) {
         return (
@@ -238,11 +241,13 @@ const SchedaMorositaAdminPage = () => {
                     sottotitolo={`${c.conduttore.nome} · ${fmtEuro(p.importo)} · aperta il ${fmtDataLunga(p.apertaIl)}${p.recuperato ? ` · rientrati ${fmtEuro(p.recuperato)}` : ''}`}
                     badge={<span className="inline-flex items-center gap-2"><SemaforoPratica colore={p.colore} className="text-sm px-3 py-1" /><Chip stato={STATO_PRATICA[p.stato]} className="text-sm px-3 py-1" /></span>}
                 />
+                <SelettoreVista v={vd} />
 
                 <Adesso p={p} />
 
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
                     <div className="xl:col-span-2 space-y-6 min-w-0">
+                        {fascicolo && <PartiPratica contratto={p.contratto} />}
                         {fascicolo ? <ContattiPratica pratica={p} /> : (
                             <Card>
                                 <CardContent className="py-6 flex items-start gap-3 text-sm text-muted-foreground">
@@ -256,7 +261,7 @@ const SchedaMorositaAdminPage = () => {
                         )}
                         <RichiestaCreditManager pratica={p} />
                         <PianoRientro pratica={p} />
-                        <AccordiPratica pratica={p} puoCaricare={['admin', 'istruttoria', 'gestore_pratica', 'resp_legale'].includes(operatore.funzione)} />
+                        <AccordiPratica pratica={p} puoCaricare={haFunzione(operatore, 'admin', 'istruttoria', 'gestore_pratica', 'resp_legale')} />
                         <CronologiaPratica pratica={p} />
                     </div>
 

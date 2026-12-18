@@ -8,7 +8,8 @@ import NotaMockup from '@/components/NotaMockup';
 import { OGGI } from '@/data/datiDemo';
 import { fmtEuro } from '@/data/catalogo';
 import { REGOLE_CICLO } from '@/data/incassi';
-import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
+import { useVistaDoppia } from '@/lib/vistaDoppia';
+import SelettoreVista from '@/components/aree/SelettoreVista';
 import { useCicloMensile, accessoCiclo, ripristinaRiconciliazioneDemo, inCodaDa, MESE_CORRENTE } from '@/lib/incassiDemo';
 import { nomeMese } from '@/lib/formato';
 import { Numero } from '@/components/admin/istruttoria/Elementi';
@@ -60,7 +61,8 @@ const InterruttoreAbbinamento = () => {
 
 const RiconciliazionePage = () => {
     const dati = useCicloMensile();
-    const { operatore } = useOperatoreAttivo();
+    const vd = useVistaDoppia();
+    const { operatore } = vd;
     const accesso = accessoCiclo('riconciliazione', operatore);
     const [vista, setVista] = useState('coda');
     const [mese, setMese] = useState(MESE_CORRENTE);
@@ -98,6 +100,7 @@ const RiconciliazionePage = () => {
                     </label>
                 )}
             />
+            <SelettoreVista v={vd} />
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <Numero etichetta="In coda" valore={coda.length} nota={urgenti ? `${urgenti} da ${REGOLE_CICLO.giorniLavorativiAbbinamento} giorni lavorativi o più` : 'tutti recenti'} tono={urgenti ? 'allarme' : coda.length ? 'attenzione' : 'normale'} />

@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import IntestazionePagina from '@/components/aree/IntestazionePagina';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
-import { FUNZIONI } from '@/data/operatori';
+import { FUNZIONI, funzioniDi } from '@/data/operatori';
 import {
     TIPI_INTERVENTO, GRUPPI_ACCESSI, RUOLI_ACCESSI, usePermessiIt, caricaStatoReparti, caricaInterventi, nuovoIntervento,
     caricaAccessi, caricaOperazioni, caricaBackup,
@@ -275,7 +275,7 @@ const Accessi = () => {
                                             {(r.gruppi || []).map(g => (
                                                 <span key={g} className={`mr-1 rounded-full px-2 py-0.5 font-semibold ${COLORE_GRUPPO[g] || 'bg-gray-100 text-gray-700'}`}>{GRUPPI_ACCESSI[g] || g}</span>
                                             ))}
-                                            <span className="text-muted-foreground">{[...(r.ruoli || []), r.funzione ? FUNZIONI[r.funzione]?.etichetta || r.funzione : null].filter(Boolean).join(', ')}</span>
+                                            <span className="text-muted-foreground">{[...(r.ruoli || []), ...(r.funzione ? String(r.funzione).split(',').map(f => FUNZIONI[f]?.etichetta || f) : [])].filter(Boolean).join(', ')}</span>
                                         </td>
                                         <td className="px-4 py-2">
                                             <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${r.evento === 'entrata' ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-800'}`}>{r.evento}</span>
@@ -424,7 +424,7 @@ const Backup = () => {
 const RepartoInformaticoPage = () => {
     const { sezione = '' } = useParams();
     const { operatore } = useOperatoreAttivo();
-    const permessi = usePermessiIt(operatore?.funzione);
+    const permessi = usePermessiIt(funzioniDi(operatore).join(','));
     const aperte = SEZIONI.filter(s => permessi?.[s.voce]);
     const puo = aperte.length > 0;
     const attiva = aperte.find(s => s.chiave === sezione) || aperte[0] || SEZIONI[0];

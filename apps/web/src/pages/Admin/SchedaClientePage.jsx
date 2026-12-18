@@ -20,16 +20,12 @@ import { useModifiche, usePersone, ETICHETTE_CAMPI } from '@/lib/personeFonte';
 import { Chip, Voce, VistaRistretta } from '@/components/admin/anagrafica/ElementiScheda';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import { verificaDocumento } from '@/lib/documentiFonte';
-import {
-    useAnagrafica, livelloAnagrafica, coppieAperteDi, invitaSoggetto, ripristinaAnagraficaDemo, simulaAttivazione, simulaIdentitaVerificata,
-    percorsoSoggetto, percorsoImmobile, isCodiceProvvisorio,
-    STATO_ACCOUNT, STATO_COPPIA, VERSO, CANALI, CANALI_CONTATTO, FONTI_CODICE, MOTIVI_DISTINTI, REGOLE_DOPPIONI, RUOLI_UTENTE, VOCI_STORICO, PERCORSI,
-} from '@/lib/anagraficheDemo';
+import { useAnagrafica, livelloAnagrafica, coppieAperteDi, invitaSoggetto, ripristinaAnagraficaDemo, simulaAttivazione, simulaIdentitaVerificata, percorsoSoggetto, percorsoImmobile, isCodiceProvvisorio, STATO_ACCOUNT, STATO_COPPIA, VERSO, CANALI, CANALI_CONTATTO, FONTI_CODICE, MOTIVI_DISTINTI, REGOLE_DOPPIONI, RUOLI_UTENTE, VOCI_STORICO, PERCORSI, livelloAnagraficaDi } from '@/lib/anagraficheDemo';
 import { trovaContratto } from '@/data/datiDemo';
 import { FASI_PRATICA } from '@/data/pratiche';
 import { PARAMETRI, nomeProdotto, COLORE_PRODOTTO } from '@/data/catalogo';
 import { STATI_AUTOCANDIDATURA, STATI_REFERENZA } from '@/data/autocandidature';
-import { nomeOperatore } from '@/data/operatori';
+import { nomeOperatore, haFunzione } from '@/data/operatori';
 import { statoCertificato } from '@/lib/certificatiDemo';
 import { SEMAFORO } from '@/lib/semaforo';
 import { STATO_DOCUMENTO, etichettaStatoContestazione, classeStatoContestazione } from '@/lib/etichette';
@@ -708,7 +704,7 @@ const DaRivedere = ({ s, modello }) => {
 const SchedaClientePage = () => {
     const { id } = useParams();
     const { operatore } = useOperatoreAttivo();
-    const livello = livelloAnagrafica(operatore.funzione);
+    const livello = livelloAnagraficaDi(operatore);
     const modello = useAnagrafica();
     const [segnala, setSegnala] = useState(false);
     const s = modello.trova(id);
@@ -788,9 +784,9 @@ const SchedaClientePage = () => {
                     </div>
                     <div className="space-y-6">
                         <Anagrafica key={s.id} s={s} puoModificare={operatore?.funzione === 'admin' && Boolean(s.personaDb) && !s.archiviato} />
-                        {['admin', 'dpo', 'responsabile_operativo'].includes(operatore?.funzione) && <ChiPuoVedere personaId={idDb} />}
+                        {haFunzione(operatore, 'admin', 'dpo', 'responsabile_operativo') && <ChiPuoVedere personaId={idDb} />}
                         <Account s={s} />
-                        <Documenti s={s} puoVerificare={['admin', 'istruttoria', 'responsabile_operativo'].includes(operatore?.funzione)} />
+                        <Documenti s={s} puoVerificare={haFunzione(operatore, 'admin', 'istruttoria', 'responsabile_operativo')} />
                     </div>
                 </div>
 
