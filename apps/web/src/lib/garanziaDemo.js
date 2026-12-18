@@ -22,7 +22,7 @@ import { AZIONI, verificaAzione } from '@/lib/separazione';
 import { creaStoreDemo, nuovoIdDemo } from '@/lib/storeDemo';
 import { aggiungiGiorniSolari, calcolaTermine, giorniSolariTra, mancanoAlTermine } from '@/lib/calendario';
 import { fmtData, meseSuccessivo, nomeMese } from '@/lib/formato';
-import { contrattiAttuali, trovaContrattoAttuale } from '@/lib/contrattiFonte';
+import { contrattiAttuali, trovaContrattoAttuale, useContratti } from '@/lib/contrattiFonte';
 import { praticheAttuali, useTutteLePratiche } from '@/lib/praticheDemo';
 import { trovaPersonaDemo } from '@/data/personeDemo';
 
@@ -608,11 +608,15 @@ const componi = (grezzo, rimborsi = []) => {
 export const useGaranzia = () => {
     const s = store.useStore();
     const dalDatabase = useGaranziaDalDatabase();
+    // Correzione G: componi scarta le pratiche il cui contratto non è tra quelli
+    // caricati. Qui i contratti si caricano (nell'area avvocato nessun'altra
+    // pagina lo faceva: restavano quelli di prova) e il conto si rifà quando arrivano.
+    const contratti = useContratti();
     const pratichePerRimborsi = useTutteLePratiche();
-    // «dalDatabase» non si legge qui dentro: rifà il conto quando i dati veri
-    // arrivano, perché componi li prende da sé.
+    // «dalDatabase» e «contratti» non si leggono qui dentro: rifanno il conto
+    // quando i dati veri arrivano, perché componi li prende da sé.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    return useMemo(() => componi(s, rimborsiDaPratiche(pratichePerRimborsi)), [s, dalDatabase, pratichePerRimborsi]);
+    return useMemo(() => componi(s, rimborsiDaPratiche(pratichePerRimborsi)), [s, dalDatabase, contratti, pratichePerRimborsi]);
 };
 
 // Per il motore delle scadenze (O-18): le fasi della garanzia con decorrenza, termine e stato.
@@ -622,10 +626,19 @@ export const useFasiGaranzia = () => useGaranzia().fasi;
 export const garanziaAttuale = () => componi(store.leggi(), rimborsiDaPratiche(praticheAttuali()));
 
 // Per l'area dell'avvocato (lotto 7): le pratiche che la responsabile legale gli ha affidato.
+// L'avvocato vede solo le pratiche rosse affidate a lui (e quelle che ha già chiuso).
+// personaId del pannello = codice_demo o uuid, come id_con_account() nel database.
+export const praticheDellAvvocato = (pratiche, personaId) => (personaId
+    ? pratiche.filter(p => p.legale?.decisione === 'passata' && String(p.legale.avvocatoId) === String(personaId)
+        && (p.colore === 'rosso' || p.stato === 'chiusa'))
+    : []);
+
+// Lo stesso a partire dai dati grezzi (per le prove senza React).
+export const praticheAvvocatoDa = (grezzo, personaId) => praticheDellAvvocato(componi(grezzo).pratiche, personaId);
+
 export const usePraticheAvvocato = (personaId) => {
     const { pratiche } = useGaranzia();
-    // L'avvocato vede solo le pratiche rosse (e quelle che ha già chiuso).
-    return useMemo(() => pratiche.filter(p => p.legale?.decisione === 'passata' && p.legale.avvocatoId === personaId && (p.colore === 'rosso' || p.stato === 'chiusa')), [pratiche, personaId]);
+    return useMemo(() => praticheDellAvvocato(pratiche, personaId), [pratiche, personaId]);
 };
 
 // ─── Riepilogo per la panoramica per funzione (O-01) ──────────────────────────

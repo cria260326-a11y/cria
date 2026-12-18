@@ -32,7 +32,7 @@ const SEZIONI = [
 
 const COLORI = {
     verde: { fondo: 'bg-green-600', icona: CheckCircle2, parola: 'Funziona' },
-    giallo: { fondo: 'bg-amber-500', icona: AlertTriangle, parola: 'Da guardare' },
+    giallo: { fondo: 'bg-amber-500', icona: AlertTriangle, parola: 'Attenzione' },
     rosso: { fondo: 'bg-red-600', icona: XCircle, parola: 'GUASTO' },
     nessuno: { fondo: 'bg-gray-400', icona: HelpCircle, parola: 'Mai controllato' },
 };
@@ -59,20 +59,18 @@ const NotaDemo = ({ demo }) => demo
     : null;
 
 // ─── Cruscotto ────────────────────────────────────────────────────────────────
+// Riquadro compatto: nome, stato con icona, ultimo controllo; il dettaglio solo se giallo o rosso.
 const Riquadro = ({ r }) => {
     const c = COLORI[r.stato] || COLORI.nessuno;
     const Icona = c.icona;
     return (
-        <div className={`${c.fondo} text-white rounded-2xl p-6 min-h-[190px] flex flex-col justify-between shadow-sm`}>
-            <div className="flex items-start justify-between gap-3">
-                <h3 className="text-xl font-bold leading-tight">{r.nome}</h3>
-                <Icona className="w-12 h-12 flex-shrink-0" aria-hidden="true" />
-            </div>
-            <div className="space-y-1.5">
-                <p className="text-3xl font-extrabold tracking-wide">{c.parola}</p>
-                {r.dettaglio && <p className="text-sm font-medium bg-black/15 rounded-md px-2 py-1">{r.dettaglio}</p>}
-                <p className="text-xs opacity-90">Ultimo controllo: {quando(r.controllatoIl)}</p>
-            </div>
+        <div className={`${c.fondo} text-white rounded-xl px-3.5 py-2.5 shadow-sm flex flex-col gap-0.5`}>
+            <h3 className="text-sm font-semibold leading-snug">{r.nome}</h3>
+            <p className="flex items-center gap-1.5 text-sm font-bold">
+                <Icona className="w-4 h-4 flex-shrink-0" aria-hidden="true" /> {c.parola}
+            </p>
+            {r.dettaglio && r.stato !== 'verde' && <p className="text-xs font-medium bg-black/15 rounded px-2 py-0.5 leading-snug">{r.dettaglio}</p>}
+            <p className="text-[11px] opacity-90">Ultimo controllo: {quando(r.controllatoIl)}</p>
         </div>
     );
 };
@@ -103,7 +101,7 @@ const Cruscotto = () => {
                     <Button variant="secondary" size="sm" onClick={carica} className="gap-2"><RefreshCw className="w-4 h-4" /> Aggiorna</Button>
                 </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 items-start">
                 {[...stato.righe].sort((a, b) => (a.stato === 'rosso' ? 0 : 1) - (b.stato === 'rosso' ? 0 : 1) || a.ordine - b.ordine)
                     .map(r => <Riquadro key={r.reparto} r={r} />)}
             </div>
