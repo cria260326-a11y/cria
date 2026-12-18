@@ -3,7 +3,7 @@ import { supabase, MODO_DEMO } from '@/lib/supabase';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // REPARTO INFORMATICO — db/schema/84_reparto_informatico.sql
-//   stato_reparti        i riquadri del cruscotto (la sentinella li aggiorna ogni 15 minuti)
+//   stato_blocchi        i riquadri del cruscotto (la sentinella li aggiorna ogni 15 minuti)
 //   registro_interventi  guasti, interventi, ripristini, blocchi generali, backup, prove
 //   registro_accessi     entrata e uscita di ogni operatore (registra_accesso)
 //   registro_operazioni  tutte le scritture su tutte le tabelle di dati
@@ -45,11 +45,11 @@ const interventiDemo = () => {
 export const caricaStatoReparti = async () => {
     if (MODO_DEMO) return { ok: true, demo: true, righe: statoDemo() };
     const [r, s] = await Promise.all([
-        supabase.from('reparti').select('codice, nome, descrizione, ordine').order('ordine'),
-        supabase.from('stato_reparti').select('reparto, stato, dettaglio, controllato_il'),
+        supabase.from('blocchi_controllo').select('codice, nome, descrizione, ordine').order('ordine'),
+        supabase.from('stato_blocchi').select('blocco, stato, dettaglio, controllato_il'),
     ]);
-    if (r.error || s.error) return { ok: false, messaggio: 'Lo stato dei reparti non è disponibile per il tuo ruolo.' };
-    const per = Object.fromEntries((s.data || []).map(x => [x.reparto, x]));
+    if (r.error || s.error) return { ok: false, messaggio: 'Lo stato dei blocchi non è disponibile per il tuo ruolo.' };
+    const per = Object.fromEntries((s.data || []).map(x => [x.blocco, x]));
     return {
         ok: true,
         righe: (r.data || []).map(x => ({

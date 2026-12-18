@@ -15,19 +15,53 @@
 -- cruscotto del pannello.
 
 -- ═════════════════════════════════════════════════════════════════════════════
--- 1. I REPARTI (BLOCCHI)
---    Ogni blocco è un pezzo della piattaforma che la sentinella prova da solo.
+-- 0. CONTROLLO PRELIMINARE (database vero)
+--    Il database vero può avere tabelle che non stanno nei file del repo (es.
+--    public.reparti, i reparti aziendali). Questo file non tocca MAI tabelle che
+--    non sono sue. Se una delle tabelle che crea esiste già con un'altra
+--    struttura, si ferma subito con un messaggio chiaro, prima di cambiare
+--    qualunque cosa.
 -- ═════════════════════════════════════════════════════════════════════════════
-create table if not exists public.reparti (
+do $$
+declare
+    t record;
+    mancano text := '';
+begin
+    for t in
+        select * from (values
+            ('blocchi_controllo', 'ordine'), ('registro_interventi', 'operatore_nome'), ('registro_accessi', 'persona_nome'),
+            ('stato_blocchi', 'controllato_il'), ('stato_blocchi_storia', 'a_stato'), ('stato_backup', 'eseguito_il'),
+            ('registro_operazioni', 'operazione'), ('riepilogo_giornata', 'documenti_caricati'),
+            ('file_cancellati', 'percorso'), ('config_invio_coda', 'segreto')
+        ) v(tabella, colonna)
+    loop
+        if to_regclass('public.' || t.tabella) is not null
+           and not exists (select 1 from information_schema.columns c
+                            where c.table_schema = 'public' and c.table_name = t.tabella and c.column_name = t.colonna) then
+            mancano := mancano || ' ' || t.tabella;
+        end if;
+    end loop;
+    if mancano <> '' then
+        raise exception 'Nel database esistono già tabelle con lo stesso nome ma un''altra struttura:%. Il file 84 non le tocca: va deciso a mano.', mancano;
+    end if;
+end $$;
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- 1. I BLOCCHI DI CONTROLLO
+--    Ogni blocco è un pezzo della piattaforma che la sentinella prova da solo.
+--    Si chiamano «blocchi_controllo» e NON «reparti»: nel database vero
+--    public.reparti esiste già (i reparti aziendali) e questo file non la tocca.
+-- ═════════════════════════════════════════════════════════════════════════════
+create table if not exists public.blocchi_controllo (
     codice      text primary key,
     nome        text not null,
     descrizione text,
     ordine      integer not null default 100
 );
-alter table public.reparti enable row level security;
-revoke all on public.reparti from public, anon, authenticated;
+alter table public.blocchi_controllo enable row level security;
+revoke all on public.blocchi_controllo from public, anon, authenticated;
 
-insert into public.reparti (codice, nome, descrizione, ordine) values
+insert into public.blocchi_controllo (codice, nome, descrizione, ordine) values
     ('anagrafiche',      'Anagrafiche',                 'Persone, ruoli e posizioni sui contratti', 10),
     ('contratti',        'Contratti e immobili',        'Contratti, immobili e titolarità', 20),
     ('ciclo_mensile',    'Ciclo mensile e segnalazioni','Canoni del mese, segnalazioni, contestazioni e chiusura del mese', 30),
@@ -195,7 +229,7 @@ grant execute on function public.puo_scrivere_registro(text) to authenticated;
 -- ═════════════════════════════════════════════════════════════════════════════
 create table if not exists public.registro_interventi (
     id          uuid primary key default gen_random_uuid(),
-    reparto     text not null references public.reparti (codice),
+    reparto     text not null references public.blocchi_controllo (codice),
     tipo        text not null check (tipo in ('guasto_rilevato', 'intervento', 'ripristino', 'blocco_generale', 'backup', 'prova_ripristino')),
     descrizione text not null,
     -- Null = l'ha scritto il sistema (sentinella, verifica notturna).
@@ -223,7 +257,7 @@ begin
     if io is null or not public.puo_scrivere_registro('registro_interventi') then
         raise exception 'Il registro degli interventi lo scrive il reparto informatico' using errcode = '42501';
     end if;
-    if il_reparto is null or not exists (select 1 from public.reparti r where r.codice = il_reparto) then
+    if il_reparto is null or not exists (select 1 from public.blocchi_controllo r where r.codice = il_reparto) then
         raise exception 'Reparto non previsto: %', il_reparto using errcode = '22023';
     end if;
     if il_tipo is null or il_tipo not in ('guasto_rilevato', 'intervento', 'ripristino', 'blocco_generale', 'backup', 'prova_ripristino') then
@@ -248,10 +282,10 @@ drop policy if exists registro_interventi_it on public.registro_interventi;
 create policy registro_interventi_it on public.registro_interventi for select to authenticated
     using ((select public.puo_leggere_registro('registro_interventi')));
 grant select on public.registro_interventi to authenticated;
-drop policy if exists reparti_it on public.reparti;
-create policy reparti_it on public.reparti for select to authenticated
+drop policy if exists blocchi_controllo_it on public.blocchi_controllo;
+create policy blocchi_controllo_it on public.blocchi_controllo for select to authenticated
     using ((select public.puo_leggere_registro('cruscotto_it')));
-grant select on public.reparti to authenticated;
+grant select on public.blocchi_controllo to authenticated;
 
 -- ═════════════════════════════════════════════════════════════════════════════
 -- 3. REGISTRO DEGLI ACCESSI
@@ -397,35 +431,35 @@ grant select on public.registro_accessi to authenticated;
 -- ═════════════════════════════════════════════════════════════════════════════
 -- 4. STATO DEI REPARTI (il cruscotto) E AVVISI AL TECNICO
 -- ═════════════════════════════════════════════════════════════════════════════
-create table if not exists public.stato_reparti (
-    reparto        text primary key references public.reparti (codice),
+create table if not exists public.stato_blocchi (
+    blocco         text primary key references public.blocchi_controllo (codice),
     stato          text not null check (stato in ('verde', 'giallo', 'rosso')),
     dettaglio      text,
     controllato_il timestamptz not null default now()
 );
-alter table public.stato_reparti enable row level security;
-revoke all on public.stato_reparti from public, anon, authenticated;
-drop policy if exists stato_reparti_it on public.stato_reparti;
-create policy stato_reparti_it on public.stato_reparti for select to authenticated
+alter table public.stato_blocchi enable row level security;
+revoke all on public.stato_blocchi from public, anon, authenticated;
+drop policy if exists stato_blocchi_it on public.stato_blocchi;
+create policy stato_blocchi_it on public.stato_blocchi for select to authenticated
     using ((select public.puo_leggere_registro('cruscotto_it')));
-grant select on public.stato_reparti to authenticated;
+grant select on public.stato_blocchi to authenticated;
 
 -- La storia: ogni cambio di colore resta scritto.
-create table if not exists public.stato_reparti_storia (
+create table if not exists public.stato_blocchi_storia (
     id        bigint generated always as identity primary key,
-    reparto   text not null references public.reparti (codice),
+    blocco    text not null references public.blocchi_controllo (codice),
     da_stato  text,
     a_stato   text not null,
     dettaglio text,
     il        timestamptz not null default now()
 );
-create index if not exists stato_reparti_storia_idx on public.stato_reparti_storia (reparto, il desc);
-alter table public.stato_reparti_storia enable row level security;
-revoke all on public.stato_reparti_storia from public, anon, authenticated;
-drop policy if exists stato_reparti_storia_it on public.stato_reparti_storia;
-create policy stato_reparti_storia_it on public.stato_reparti_storia for select to authenticated
+create index if not exists stato_blocchi_storia_idx on public.stato_blocchi_storia (blocco, il desc);
+alter table public.stato_blocchi_storia enable row level security;
+revoke all on public.stato_blocchi_storia from public, anon, authenticated;
+drop policy if exists stato_blocchi_storia_it on public.stato_blocchi_storia;
+create policy stato_blocchi_storia_it on public.stato_blocchi_storia for select to authenticated
     using ((select public.puo_leggere_registro('cruscotto_it')));
-grant select on public.stato_reparti_storia to authenticated;
+grant select on public.stato_blocchi_storia to authenticated;
 
 -- Avvisa ogni tecnico (funzione 'it') su tutti i canali: email e SMS nella
 -- coda (l'invio vero lo farà il fornitore, quando ci sarà), notifica in app.
@@ -575,7 +609,7 @@ revoke all on function public.sentinella_cron(text[], integer) from public, anon
 -- Ogni 15 minuti prova ogni blocco con un autotest leggero e concreto.
 -- Al passaggio a rosso: riga automatica nel registro degli interventi e
 -- avvisi al tecnico su tutti i canali. Al ritorno a verde: riga di ripristino.
-create or replace function public.sentinella_reparti()
+create or replace function public.sentinella_blocchi()
 returns jsonb
 language plpgsql
 security definer
@@ -591,7 +625,7 @@ declare
     ultimo_backup record;
     verdi integer := 0; gialli integer := 0; rossi integer := 0;
 begin
-    for r in select codice, nome from public.reparti order by ordine loop
+    for r in select codice, nome from public.blocchi_controllo order by ordine loop
         v_stato := 'verde';
         v_dett := null;
         begin
@@ -700,13 +734,13 @@ begin
             v_stato := 'rosso';
         end if;
 
-        select s.stato into prima from public.stato_reparti s where s.reparto = r.codice;
-        insert into public.stato_reparti (reparto, stato, dettaglio, controllato_il)
+        select s.stato into prima from public.stato_blocchi s where s.blocco = r.codice;
+        insert into public.stato_blocchi (blocco, stato, dettaglio, controllato_il)
         values (r.codice, v_stato, v_dett, now())
-        on conflict (reparto) do update set stato = excluded.stato, dettaglio = excluded.dettaglio, controllato_il = excluded.controllato_il;
+        on conflict (blocco) do update set stato = excluded.stato, dettaglio = excluded.dettaglio, controllato_il = excluded.controllato_il;
 
         if prima is distinct from v_stato then
-            insert into public.stato_reparti_storia (reparto, da_stato, a_stato, dettaglio) values (r.codice, prima, v_stato, v_dett);
+            insert into public.stato_blocchi_storia (blocco, da_stato, a_stato, dettaglio) values (r.codice, prima, v_stato, v_dett);
         end if;
         -- Va rosso: riga nel registro e avvisi su tutti i canali.
         if v_stato = 'rosso' and (prima is null or prima <> 'rosso') then
@@ -729,11 +763,11 @@ begin
     return jsonb_build_object('ok', true, 'verdi', verdi, 'gialli', gialli, 'rossi', rossi, 'controllatoIl', now());
 end;
 $$;
-revoke all on function public.sentinella_reparti() from public, anon, authenticated;
-grant execute on function public.sentinella_reparti() to service_role;
+revoke all on function public.sentinella_blocchi() from public, anon, authenticated;
+grant execute on function public.sentinella_blocchi() to service_role;
 
 -- Ogni 15 minuti.
-select cron.schedule('cria-sentinella', '*/15 * * * *', $job$select public.sentinella_reparti()$job$);
+select cron.schedule('cria-sentinella', '*/15 * * * *', $job$select public.sentinella_blocchi()$job$);
 
 -- ═════════════════════════════════════════════════════════════════════════════
 -- 5. STATO DEI BACKUP
@@ -886,8 +920,10 @@ begin
          where n.nspname = 'public' and c.relkind = 'r'
            and c.relname not in (
                 'registro_operazioni', 'registro_accessi', 'registro_interventi',
-                'stato_reparti', 'stato_reparti_storia', 'stato_backup', 'riepilogo_giornata',
+                'stato_blocchi', 'stato_blocchi_storia', 'stato_backup', 'riepilogo_giornata',
                 'coda_invii', 'otp_piano', 'notifiche', 'comunicazioni', 'config_invio_coda', 'file_cancellati',
+                -- public.reparti (reparti aziendali del database vero, non nei file del repo): non si tocca.
+                'reparti',
                 'audit_log', 'accessi_log', 'persone_modifiche',
                 'verifiche_certificato_tentativi', 'testi_sito_storico')
          order by c.relname
