@@ -85,7 +85,7 @@ const Cruscotto = () => {
         const giro = setInterval(carica, 60000);
         return () => clearInterval(giro);
     }, [carica]);
-    if (!stato) return <Avviso testo="Carico lo stato dei reparti…" />;
+    if (!stato) return <Avviso testo="Carico lo stato dei blocchi…" />;
     if (!stato.ok) return <Avviso testo={stato.messaggio} />;
     const conta = (s) => stato.righe.filter(r => r.stato === s).length;
     const rossi = conta('rosso');
@@ -170,7 +170,7 @@ const Interventi = ({ operatore }) => {
 
             <div className="flex flex-wrap gap-3">
                 <select className="h-9 rounded-md border border-input bg-background px-3 text-sm" value={filtro.reparto} onChange={e => setFiltro(f => ({ ...f, reparto: e.target.value }))}>
-                    <option value="">Tutti i reparti</option>
+                    <option value="">Tutti i blocchi</option>
                     {reparti.map(r => <option key={r.reparto} value={r.reparto}>{r.nome}</option>)}
                 </select>
                 <select className="h-9 rounded-md border border-input bg-background px-3 text-sm" value={filtro.tipo} onChange={e => setFiltro(f => ({ ...f, tipo: e.target.value }))}>
