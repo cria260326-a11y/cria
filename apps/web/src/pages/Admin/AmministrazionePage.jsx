@@ -7,11 +7,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import IntestazionePagina from '@/components/aree/IntestazionePagina';
-import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
+import { useVistaDoppia } from '@/lib/vistaDoppia';
+import SelettoreVista from '@/components/aree/SelettoreVista';
 import { useAmministrazione, righeDel, prossimoPasso, avanza, aggiungi, puoScrivere } from '@/lib/amministrazioneDemo';
 import { REGISTRI } from '@/data/amministrazione';
 import { fmtData } from '@/lib/formato';
 import { OGGI } from '@/data/datiDemo';
+import { funzioniDi } from '@/data/operatori';
 
 const selettore = 'text-sm border border-border rounded-lg px-3 py-2 bg-background max-w-full';
 
@@ -27,13 +29,14 @@ const valoreCella = (campo, riga) => {
 const AmministrazionePage = () => {
     const { registro } = useParams();
     const def = REGISTRI[registro];
-    const { operatore } = useOperatoreAttivo();
+    const vd = useVistaDoppia();
+    const { operatore } = vd;
     const stato = useAmministrazione();
     const [nuovo, setNuovo] = useState({});
     const [aperto, setAperto] = useState(false);
     if (!def) return <Navigate to="/dashboard/admin/amministrazione/fatture" replace />;
     const righe = righeDel(stato, registro);
-    const scrive = puoScrivere(operatore?.funzione);
+    const scrive = funzioniDi(operatore).some(puoScrivere);
 
     const salva = () => {
         const vuoto = def.campi.find(c => !nuovo[c.k] && !c.data);
@@ -66,6 +69,7 @@ const AmministrazionePage = () => {
                     {scrive && <Button size="sm" onClick={() => setAperto(a => !a)}><Plus className="w-4 h-4 mr-1.5" /> Aggiungi</Button>}
                 </>}
             />
+            <SelettoreVista v={vd} />
             <p className="text-xs text-muted-foreground">Compiti del mansionario: {def.compiti}.</p>
 
             {aperto && (

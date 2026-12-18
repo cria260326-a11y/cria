@@ -10,7 +10,8 @@ import { OGGI } from '@/data/datiDemo';
 import { PARAMETRI } from '@/data/catalogo';
 import { nomeOperatore } from '@/data/operatori';
 import { REGOLE_CICLO } from '@/data/incassi';
-import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
+import { useVistaDoppia } from '@/lib/vistaDoppia';
+import SelettoreVista from '@/components/aree/SelettoreVista';
 import { useCicloMensile, accessoCiclo, ripristinaContestazioniDemo } from '@/lib/incassiDemo';
 import { etichettaStatoContestazione, classeStatoContestazione } from '@/lib/etichette';
 import { aggiungiGiorniSolari, mancanoAlTermine } from '@/lib/calendario';
@@ -58,7 +59,7 @@ const Riga = ({ k }) => {
     );
 };
 
-const Elenco = ({ dati, accesso }) => {
+const Elenco = ({ dati, accesso, vd }) => {
     const aperte = dati.contestazioni.filter(k => !k.chiusa);
     const vicine = aperte.filter(k => mancanoAlTermine(OGGI, k.termine.data, 'solari') <= 1);
     const firma = aperte.filter(k => k.inAttesaSecondaFirma);
@@ -72,6 +73,7 @@ const Elenco = ({ dati, accesso }) => {
                 titolo="Contestazioni"
                 sottotitolo="Le contestazioni aperte dagli inquilini. Decide CRIA; il semaforo si rettifica solo con una prova della banca e due firme."
             />
+            <SelettoreVista v={vd} />
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <Numero etichetta="Aperte" valore={aperte.length} tono={aperte.length ? 'attenzione' : 'normale'} />
@@ -130,7 +132,8 @@ const Elenco = ({ dati, accesso }) => {
 const ContestazionePage = () => {
     const { id } = useParams();
     const dati = useCicloMensile();
-    const { operatore } = useOperatoreAttivo();
+    const vd = useVistaDoppia();
+    const { operatore } = vd;
     const accesso = accessoCiclo('contestazioni', operatore);
 
     if (id) {
@@ -159,7 +162,7 @@ const ContestazionePage = () => {
     return (
         <>
             <Helmet><title>Contestazioni - CRIA</title></Helmet>
-            <Elenco dati={dati} accesso={accesso} />
+            <Elenco dati={dati} accesso={accesso} vd={vd} />
         </>
     );
 };
