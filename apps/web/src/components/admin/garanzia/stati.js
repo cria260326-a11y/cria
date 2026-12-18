@@ -1,6 +1,7 @@
 import { Banknote, HandCoins, Percent, Undo2 } from 'lucide-react';
 import { OGGI } from '@/data/datiDemo';
 import { trovaPersonaDemo } from '@/data/personeDemo';
+import { avvocatiCaricati } from '@/lib/avvocatoFonte';
 import { nomeOperatore } from '@/data/operatori';
 import { fmtEuro } from '@/data/catalogo';
 import { nomeMese } from '@/lib/formato';
@@ -102,7 +103,9 @@ export const quantoManca = (mancano, calendario) => {
 
 export const nomeAvvocato = (personaId) => {
     const p = trovaPersonaDemo(personaId);
-    return p ? `Avv. ${p.nome} ${p.cognome}` : '—';
+    if (p) return `Avv. ${p.nome} ${p.cognome}`;
+    const vero = avvocatiCaricati().find(a => a.codice === personaId || a.id === personaId);
+    return vero ? `Avv. ${vero.nome}` : '—';
 };
 
 export const mesiPratica = (p) => p.mesi.map(m => nomeMese(m).toLowerCase()).join(', ');

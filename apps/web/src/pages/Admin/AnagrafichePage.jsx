@@ -16,11 +16,7 @@ import SegnalaDoppione from '@/components/admin/anagrafica/SegnalaDoppione';
 import { Chip, Termine, VistaRistretta } from '@/components/admin/anagrafica/ElementiScheda';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import { MESSAGGI_UNICITA } from '@/lib/unicita';
-import {
-    useAnagrafica, livelloAnagrafica, ripristinaAnagraficaDemo, percorsoSoggetto,
-    risolviDoppione, dichiaraDistinti, chiediCodice, registraCodice, controllaCodiceFiscale,
-    STATO_ACCOUNT, STATO_COPPIA, VERSO, MOTIVI_DISTINTI, FONTI_CODICE, CANALI, REGOLE_DOPPIONI, TERMINI_ANAGRAFICA, PERCORSI,
-} from '@/lib/anagraficheDemo';
+import { useAnagrafica, livelloAnagrafica, ripristinaAnagraficaDemo, percorsoSoggetto, risolviDoppione, dichiaraDistinti, chiediCodice, registraCodice, controllaCodiceFiscale, STATO_ACCOUNT, STATO_COPPIA, VERSO, MOTIVI_DISTINTI, FONTI_CODICE, CANALI, REGOLE_DOPPIONI, TERMINI_ANAGRAFICA, PERCORSI, livelloAnagraficaDi } from '@/lib/anagraficheDemo';
 import { trovaContratto } from '@/data/datiDemo';
 import { nomeOperatore } from '@/data/operatori';
 import { fmtData } from '@/lib/formato';
@@ -402,7 +398,7 @@ const Decisione = ({ d, modello }) => {
 // ─── Pagina ───────────────────────────────────────────────────────────────────
 const AnagrafichePage = () => {
     const { operatore } = useOperatoreAttivo();
-    const livello = livelloAnagrafica(operatore.funzione);
+    const livello = livelloAnagraficaDi(operatore);
     const modello = useAnagrafica();
     const [segnala, setSegnala] = useState(false);
 

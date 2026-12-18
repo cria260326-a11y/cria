@@ -21,10 +21,7 @@ import { STATO_INDENNIZZO, euro } from '@/components/admin/garanzia/stati';
 import { PARAMETRI, PRODOTTI } from '@/data/catalogo';
 import { CONTI_ACCREDITO } from '@/data/garanzia';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
-import {
-    DODICI_MESI_FA, apriPraticaDaContestazione, autorizzaIndennizzo, disponiIndennizzo, formattaIban, ilGiorno, ilGiornoDelMese,
-    mascheraIban, rimandaIndennizzo, useGaranzia, vedeIban, vistaGaranzia,
-} from '@/lib/garanziaDemo';
+import { DODICI_MESI_FA, apriPraticaDaContestazione, autorizzaIndennizzo, disponiIndennizzo, formattaIban, ilGiorno, ilGiornoDelMese, mascheraIban, rimandaIndennizzo, useGaranzia, vedeIban, vistaGaranzia, vedeIbanDi, vistaGaranziaDi } from '@/lib/garanziaDemo';
 import { nomeMese } from '@/lib/formato';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -145,7 +142,7 @@ const RigaIndennizzo = ({ i, ibanPieno }) => {
 const IndennizziPage = () => {
     const { operatore } = useOperatoreAttivo();
     const g = useGaranzia();
-    const vista = vistaGaranzia(operatore.funzione, 'indennizzi');
+    const vista = vistaGaranziaDi(operatore, 'indennizzi');
     const [scheda, setScheda] = useState('da_fare');
 
     const conta = (stato) => g.indennizzi.filter(i => i.stato === stato);
@@ -214,7 +211,7 @@ const IndennizziPage = () => {
                                         </p>
                                     ) : (
                                         <ul className="divide-y divide-border">
-                                            {elenco.map(i => <RigaIndennizzo key={i.id} i={i} ibanPieno={vedeIban(operatore.funzione)} />)}
+                                            {elenco.map(i => <RigaIndennizzo key={i.id} i={i} ibanPieno={vedeIbanDi(operatore)} />)}
                                         </ul>
                                     )}
                                 </CardContent>

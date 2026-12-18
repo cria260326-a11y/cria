@@ -230,8 +230,15 @@ const scriviPratica = async (funzione, argomenti, ripiego) => {
 export const chiediPassaggioLegaleDb = (morositaId, motivo, nota) =>
     scriviPratica('chiedi_passaggio_legale', { la_morosita: morositaId, il_motivo: motivo, la_nota: nota || null }, 'La richiesta non è stata salvata: riprova.');
 
-export const decidiPassaggioLegaleDb = (morositaId, decisione, nota, motivo) =>
-    scriviPratica('decidi_passaggio_legale', { la_morosita: morositaId, la_decisione: decisione, la_nota: nota || null, il_motivo: motivo || null }, 'La decisione non è stata salvata: riprova.');
+export const decidiPassaggioLegaleDb = (morositaId, decisione, nota, motivo, avvocato) =>
+    scriviPratica('decidi_passaggio_legale', { la_morosita: morositaId, la_decisione: decisione, la_nota: nota || null, il_motivo: motivo || null, l_avvocato: avvocato || null }, 'La decisione non è stata salvata: riprova.');
+
+// Fase H: il responsabile legale riassegna la pratica a un altro avvocato o la ritira (torna al gestore).
+export const riassegnaAvvocatoDb = (morositaId, avvocato, motivo) =>
+    scriviPratica('riassegna_pratica_avvocato', { la_morosita: morositaId, l_avvocato: avvocato, il_motivo: motivo }, 'La riassegnazione non è stata salvata: riprova.');
+
+export const ritiraAvvocatoDb = (morositaId, motivo) =>
+    scriviPratica('ritira_pratica_avvocato', { la_morosita: morositaId, il_motivo: motivo }, 'Il ritiro non è stato salvato: riprova.');
 
 export const tappaSfrattoDb = (morositaId, tappa, il, nota) =>
     scriviPratica('sfratto_pratica', { la_morosita: morositaId, l_azione: 'tappa', la_tappa: tappa, la_data: il, la_nota: nota || null }, 'La tappa non è stata salvata: riprova.');

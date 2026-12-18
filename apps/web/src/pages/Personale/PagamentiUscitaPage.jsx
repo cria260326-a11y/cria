@@ -12,6 +12,7 @@ import {
     pagamentiUscita, creaPagamentoUscita, approvaPagamentoUscita, rifiutaPagamentoUscita, pagaPagamentoUscita,
     TIPI_USCITA, STATI_USCITA, euro, dataIt,
 } from '@/lib/personaleFonte';
+import { haFunzione } from '@/data/operatori';
 
 const Nuovo = ({ fatto }) => {
     const [p, setP] = useState({ tipo: 'fornitore', descrizione: '', beneficiario: '', importo: '', scadenza: '' });
@@ -79,8 +80,8 @@ const Voce = ({ x, fatto, approva, paga }) => {
 // Gestisce (crea, approva): Responsabile amministrativo e admin. Segna pagato: Tesoreria e admin.
 const PagamentiUscitaPage = () => {
     const { operatore } = useOperatoreAttivo();
-    const puoGestire = ['admin', 'resp_amministrativo'].includes(operatore?.funzione);
-    const puoPagare = ['admin', 'tesoreria'].includes(operatore?.funzione);
+    const puoGestire = haFunzione(operatore, 'admin', 'resp_amministrativo');
+    const puoPagare = haFunzione(operatore, 'admin', 'tesoreria');
     const [el, setEl] = useState(null);
     const ricarica = () => pagamentiUscita().then(setEl).catch(() => setEl([]));
     useEffect(() => { if (!MODO_DEMO) ricarica(); }, []);

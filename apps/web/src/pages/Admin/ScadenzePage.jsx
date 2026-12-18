@@ -13,12 +13,13 @@ import RigaFase from '@/components/admin/scadenze/RigaFase';
 import DialogProroga from '@/components/admin/scadenze/DialogProroga';
 import CruscottoMese from '@/components/admin/scadenze/CruscottoMese';
 import CausaliProroga from '@/components/admin/scadenze/CausaliProroga';
-import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
+import { useVistaDoppia } from '@/lib/vistaDoppia';
+import SelettoreVista from '@/components/aree/SelettoreVista';
 import {
     useFasi, useProroghe, fasiDi, riprendiTermine, ripristinaScadenzeDemo, riepilogoFasiChiuse, GRUPPI_STATO, STATI_APERTI,
 } from '@/lib/scadenzeDemo';
 import { OGGI } from '@/data/datiDemo';
-import { FUNZIONI } from '@/data/operatori';
+import { FUNZIONI, ilPiuAmpio, soloFunzioni } from '@/data/operatori';
 import { CALENDARI, ORDINE_CALENDARI, FASI } from '@/data/scadenze';
 import { fmtDataLunga } from '@/lib/formato';
 
@@ -80,15 +81,16 @@ const VistaDirezione = ({ fasi, proroghe }) => {
 
 // ─── La pagina ────────────────────────────────────────────────────────────────
 const ScadenzePage = () => {
-    const { operatore, operatoreId } = useOperatoreAttivo();
+    const vd = useVistaDoppia();
+    const { operatore, operatoreId } = vd;
     const fasi = useFasi();
     const proroghe = useProroghe();
     const [params, setParams] = useSearchParams();
     const location = useLocation();
     const [faseInProroga, setFaseInProroga] = useState(null);
 
-    const livello = FUNZIONI[operatore.funzione]?.livello;
-    const vistaDpo = operatore.funzione === 'dpo';
+    const livello = ilPiuAmpio(operatore, f => FUNZIONI[f]?.livello, ['admin', 'direzione', 'responsabile', 'controllo', 'operatore']);
+    const vistaDpo = soloFunzioni(operatore, 'dpo');
     const funzione = params.get('funzione') || 'tutte';
     const calendario = vistaDpo ? 'dati_personali' : (params.get('calendario') || 'tutti');
     const gruppo = GRUPPI_STATO[params.get('stato')] ? params.get('stato') : 'da_seguire';
@@ -134,13 +136,16 @@ const ScadenzePage = () => {
     };
 
     const intestazione = (
+        <>
         <IntestazionePagina
             titolo="Scadenze"
             sottotitolo={`Ogni fase con decorrenza, termine e conseguenza. Termini interni in giorni lavorativi, verso il cliente in giorni solari. Oggi è il ${fmtDataLunga(OGGI)}.`}
         />
+        <SelettoreVista v={vd} />
+        </>
     );
 
-    if (operatore.funzione === 'direzione') {
+    if (soloFunzioni(operatore, 'direzione')) {
         return (
             <>
                 <Helmet><title>Scadenze - CRIA</title></Helmet>

@@ -13,10 +13,7 @@ import NotaMockup from '@/components/NotaMockup';
 import RegistrazioneContratto from '@/components/admin/anagrafica/RegistrazioneContratto';
 import { Chip, Voce, VistaRistretta } from '@/components/admin/anagrafica/ElementiScheda';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
-import {
-    useAnagrafica, livelloAnagrafica, ripristinaAnagraficaDemo, percorsoSoggetto,
-    PERCORSI, STATO_IMMOBILE, FONTE_TITOLARITA, TITOLO,
-} from '@/lib/anagraficheDemo';
+import { useAnagrafica, livelloAnagrafica, ripristinaAnagraficaDemo, percorsoSoggetto, PERCORSI, STATO_IMMOBILE, FONTE_TITOLARITA, TITOLO, livelloAnagraficaDi } from '@/lib/anagraficheDemo';
 import { CONTESTAZIONI, DOCUMENTI } from '@/data/datiDemo';
 import { FASI_PRATICA, MOROSITA } from '@/data/pratiche';
 import { PRODOTTI, nomeProdotto, prezzoProdotto, fmtEuro, COLORE_PRODOTTO } from '@/data/catalogo';
@@ -294,7 +291,7 @@ const Collegamenti = ({ imm }) => {
 const SchedaImmobilePage = () => {
     const { id } = useParams();
     const { operatore } = useOperatoreAttivo();
-    const livello = livelloAnagrafica(operatore.funzione);
+    const livello = livelloAnagraficaDi(operatore);
     const modello = useAnagrafica();
     const indietro = { to: PERCORSI.contratti, label: 'Contratti e immobili' };
 

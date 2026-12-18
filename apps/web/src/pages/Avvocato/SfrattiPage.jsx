@@ -15,6 +15,7 @@ import { classeSelect } from '@/components/admin/garanzia/stati';
 import SfrattoPratica from '@/components/admin/garanzia/SfrattoPratica';
 import ContattoAvvocato from '@/components/admin/garanzia/ContattoAvvocato';
 import AccordiPratica from '@/components/admin/garanzia/AccordiPratica';
+import PartiPratica from '@/components/admin/garanzia/PartiPratica';
 
 // Le pratiche che la responsabile legale ha affidato all'avvocato: inserisce le tappe dello sfratto e, alla fine, l'esito.
 const Scheda = ({ pratica, personaId }) => {
@@ -28,6 +29,7 @@ const Scheda = ({ pratica, personaId }) => {
     return (
         <div className="space-y-3">
             <p className="font-medium text-foreground">{c.immobile?.indirizzo || pratica.id} · {pratica.importo} € da recuperare</p>
+            <PartiPratica contratto={c} />
             <SfrattoPratica pratica={pratica} />
             <ContattoAvvocato pratica={pratica} personaId={personaId} />
             <AccordiPratica pratica={pratica} />

@@ -5,7 +5,7 @@ import { AlertTriangle, ArrowRight, CheckCircle2, Eye, Gauge, Scale, UserRound, 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import IntestazionePagina from '@/components/aree/IntestazionePagina';
 import NotaMockup from '@/components/NotaMockup';
-import { FUNZIONI, OPERATORI, nomeOperatore, operatoriConFunzione, trovaOperatore } from '@/data/operatori';
+import { FUNZIONI, OPERATORI, nomeOperatore, operatoriConFunzione, trovaOperatore, funzioniDi, haFunzione, nomeFunzioni } from '@/data/operatori';
 import { OGGI } from '@/data/datiDemo';
 import { fmtDataLunga } from '@/lib/formato';
 import { INCOMPATIBILITA } from '@/lib/separazione';
@@ -116,7 +116,7 @@ const elenco = (nomi, congiunzione = 'e') => {
 };
 
 // Il nome della voce per chi guarda: «Fasi salite a te» solo al responsabile.
-const etichettaPer = (voce, operatore) => (voce.funzione !== operatore.funzione && voce.etichettaPerAltri) || voce.etichetta;
+const etichettaPer = (voce, operatore) => (!haFunzione(operatore, voce.funzione) && voce.etichettaPerAltri) || voce.etichetta;
 
 // Chi se ne deve occupare: le persone a cui sono assegnate le cose urgenti.
 // Se non sono assegnate a qualcuno, chi ha la funzione: una di loro la prende.
@@ -287,7 +287,7 @@ const VistaFunzione = ({ operatore, voci }) => {
 // Le code di tutte le funzioni: le vede chi coordina (il responsabile
 // operativo) e l'admin, che ha accesso completo.
 const TutteLeFunzioni = ({ voci, operatore }) => {
-    const funzioni = Object.keys(FUNZIONI).filter(f => !['admin', operatore.funzione, 'direzione', 'dpo', 'marketing', 'it'].includes(f));
+    const funzioni = Object.keys(FUNZIONI).filter(f => !['admin', ...funzioniDi(operatore), 'direzione', 'dpo', 'marketing', 'it'].includes(f));
     return (
         <Sezione titolo="Tutte le funzioni" nota="Le code di ogni funzione, con chi ci lavora. Ogni collega entra con il suo account e vede la sua.">
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -380,12 +380,23 @@ const VistaDpo = ({ voci }) => {
 const LavoroPage = () => {
     const { operatore } = useOperatoreAttivo();
     const voci = useTutteLeVoci();
-    const funzione = FUNZIONI[operatore.funzione];
-
-    const vista = {
-        direzione: <VistaDirezione voci={voci} />,
-        dpo: <VistaDpo voci={voci} />,
-    }[operatore.funzione] || <VistaFunzione operatore={operatore} voci={voci} />;
+    // Più funzioni per persona (fase H3): una vista per ogni funzione, una sotto l'altra.
+    const sue = funzioniDi(operatore);
+    const funzione = sue.length > 1
+        ? { etichetta: nomeFunzioni(operatore), cosaFa: sue.map(f => FUNZIONI[f]?.cosaFa).filter(Boolean).join('; ') }
+        : FUNZIONI[operatore.funzione];
+    const vistaPer = (f) => {
+        const op = { ...operatore, funzione: f, funzioni: [f] };
+        return { direzione: <VistaDirezione voci={voci} />, dpo: <VistaDpo voci={voci} /> }[f] || <VistaFunzione operatore={op} voci={voci} />;
+    };
+    const vista = sue.length > 1
+        ? sue.map(f => (
+            <section key={f} className="space-y-4" aria-label={FUNZIONI[f]?.etichetta}>
+                <h2 className="text-lg font-semibold text-foreground border-b border-border pb-1">{FUNZIONI[f]?.etichetta}</h2>
+                {vistaPer(f)}
+            </section>
+        ))
+        : vistaPer(operatore.funzione);
 
     return (
         <div className="space-y-6">
@@ -398,7 +409,7 @@ const LavoroPage = () => {
 
             {vista}
 
-            {['responsabile_operativo', 'admin'].includes(operatore.funzione) && <TutteLeFunzioni voci={voci} operatore={operatore} />}
+            {haFunzione(operatore, 'responsabile_operativo', 'admin') && <TutteLeFunzioni voci={voci} operatore={operatore} />}
 
             <NotaMockup>
                 Ognuno apre la giornata della sua funzione, con il suo account: per esempio

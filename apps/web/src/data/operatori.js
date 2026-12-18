@@ -175,8 +175,11 @@ export const OPERATORI = [
 export const AMMINISTRATORE = { id: 'admin', nome: 'Amministratore', cognome: 'CRIA', email: 'admin@cri-affitti.it', funzione: 'admin', responsabile: null };
 
 // Un collega creato nel database (ruolo interno) non è nell'elenco qui sopra: lo si aggiunge quando entra.
+// Le funzioni che contano sono quelle del database: se è già nell'elenco, si aggiornano.
 export const registraOperatore = (o) => {
-    if (!OPERATORI.some(x => x.id === o.id)) OPERATORI.push(o);
+    const esiste = OPERATORI.find(x => x.id === o.id);
+    if (!esiste) OPERATORI.push(o);
+    else if (o.funzioni?.length) Object.assign(esiste, { funzione: o.funzioni[0], funzioni: o.funzioni });
     return o.id;
 };
 
@@ -189,5 +192,27 @@ export const nomeOperatore = (id) => {
 
 export const funzioneDi = (id) => FUNZIONI[trovaOperatore(id)?.funzione] || null;
 
-export const operatoriConFunzione = (...funzioni) => OPERATORI.filter(o => funzioni.includes(o.funzione));
+// ─── Più funzioni per persona (fase H3) ───────────────────────────────────────
+// Una persona interna può avere più funzioni (es. istruttoria e resp_legale):
+// `funzioni` le elenca tutte, `funzione` è la prima. Chi ha più funzioni vede
+// menu e aree di tutte: un permesso vale se lo dà ALMENO UNA funzione; una
+// vista ridotta (solo aggregati, solo registro) vale solo se TUTTE la danno.
+export const funzioniDi = (o) => (!o ? [] : o.funzioni?.length ? o.funzioni : o.funzione ? [o.funzione] : []);
+export const haFunzione = (o, ...lista) => {
+    const cercate = lista.flat();
+    return funzioniDi(o).some(f => cercate.includes(f));
+};
+export const soloFunzioni = (o, ...lista) => {
+    const cercate = lista.flat();
+    const sue = funzioniDi(o);
+    return sue.length > 0 && sue.every(f => cercate.includes(f));
+};
+// Il risultato migliore fra quelli delle sue funzioni, in un ordine dal più ampio al più stretto.
+export const ilPiuAmpio = (o, calcola, ordine) => {
+    const valori = funzioniDi(o).map(calcola);
+    return ordine.find(v => valori.includes(v)) ?? valori[0];
+};
+export const nomeFunzioni = (o) => funzioniDi(o).map(f => FUNZIONI[f]?.etichetta || f).join(' + ');
+
+export const operatoriConFunzione = (...funzioni) => OPERATORI.filter(o => haFunzione(o, funzioni));
 

@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { MODO_DEMO } from '@/lib/supabase';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import { stipendi, generaStipendi, modificaStipendio, approvaStipendio, STATI_STIPENDIO, euro, primoDelMese } from '@/lib/personaleFonte';
+import { haFunzione } from '@/data/operatori';
 
 const Riga = ({ s, fatto, puoAgire }) => {
     const [mod, setMod] = useState(false);
@@ -47,7 +48,7 @@ const Riga = ({ s, fatto, puoAgire }) => {
 
 const StipendiPage = () => {
     const { operatore } = useOperatoreAttivo();
-    const puoAgire = ['admin', 'resp_amministrativo'].includes(operatore?.funzione);
+    const puoAgire = haFunzione(operatore, 'admin', 'resp_amministrativo');
     const [mese, setMese] = useState(primoDelMese());
     const [el, setEl] = useState(null);
     const ricarica = () => stipendi(mese).then(setEl).catch(() => setEl([]));

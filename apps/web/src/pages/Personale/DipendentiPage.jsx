@@ -10,6 +10,7 @@ import { classeSelect } from '@/components/admin/garanzia/stati';
 import { MODO_DEMO } from '@/lib/supabase';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import { dipendenti, salvaDipendente, cessaDipendente, documentiDipendente, caricaDocumentoDipendente, urlDocumentoDipendente, togliDocumentoDipendente, CONTRATTI, euro, dataIt } from '@/lib/personaleFonte';
+import { haFunzione } from '@/data/operatori';
 
 const VUOTO = { id: null, nome: '', cognome: '', ruolo: '', contratto: 'indeterminato', assuntoIl: '', lordo: '', trattenutePerc: '', note: '' };
 
@@ -86,7 +87,7 @@ const Allegati = ({ d, puoAgire }) => {
 
 const DipendentiPage = () => {
     const { operatore } = useOperatoreAttivo();
-    const puoAgire = ['admin', 'resp_amministrativo'].includes(operatore?.funzione);
+    const puoAgire = haFunzione(operatore, 'admin', 'resp_amministrativo');
     const [el, setEl] = useState(null);
     const [modulo, setModulo] = useState(null);
     const ricarica = () => dipendenti().then(setEl).catch(() => setEl([]));

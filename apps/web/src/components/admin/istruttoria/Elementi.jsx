@@ -3,7 +3,7 @@ import { Info, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { OGGI } from '@/data/datiDemo';
-import { FUNZIONI, nomeOperatore } from '@/data/operatori';
+import { FUNZIONI, nomeOperatore, haFunzione } from '@/data/operatori';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import { mancanoAlTermine, etichettaCalendario } from '@/lib/calendario';
 import { fmtData, nomeMese } from '@/lib/formato';
@@ -50,7 +50,7 @@ export const PulsanteFunzione = ({
     variant, size = 'sm', className = '', allineamento = 'start', type = 'button',
 }) => {
     const { operatore } = useOperatoreAttivo();
-    const consentito = operatore.funzione === 'admin' || funzioni.includes(operatore.funzione);
+    const consentito = haFunzione(operatore, 'admin', funzioni);
     const chi = elenco(funzioni.map(f => FUNZIONI[f].etichetta.toLowerCase()));
     const motivo = !consentito ? `${azione} spetta a: ${chi}.` : disabled ? motivoSpento : null;
     return (

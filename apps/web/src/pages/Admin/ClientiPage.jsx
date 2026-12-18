@@ -14,10 +14,7 @@ import NotaMockup from '@/components/NotaMockup';
 import { Chip, VistaRistretta } from '@/components/admin/anagrafica/ElementiScheda';
 import UtentiDaConfermare from '@/components/admin/anagrafica/UtentiDaConfermare';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
-import {
-    useAnagrafica, livelloAnagrafica, ripristinaAnagraficaDemo, percorsoSoggetto,
-    STATO_ACCOUNT, LEGAMI, PERCORSI,
-} from '@/lib/anagraficheDemo';
+import { useAnagrafica, livelloAnagrafica, ripristinaAnagraficaDemo, percorsoSoggetto, STATO_ACCOUNT, LEGAMI, PERCORSI, livelloAnagraficaDi } from '@/lib/anagraficheDemo';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // UTENTI — O-02
@@ -54,7 +51,7 @@ const DaRivedere = () => (
 const ClientiPage = () => {
     const navigate = useNavigate();
     const { operatore } = useOperatoreAttivo();
-    const livello = livelloAnagrafica(operatore.funzione);
+    const livello = livelloAnagraficaDi(operatore);
     const modello = useAnagrafica();
 
     const [cerca, setCerca] = useState('');

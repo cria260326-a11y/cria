@@ -15,7 +15,7 @@ import { giorniSolariTra } from '@/lib/calendario';
 import { aggiungiMesi } from '@/lib/aggregati';
 import { iniziali, nomeVisualizzato } from '@/lib/aree';
 import { fmtData } from '@/lib/formato';
-import { FUNZIONI, OPERATORI, nomeOperatore, trovaOperatore } from '@/data/operatori';
+import { FUNZIONI, OPERATORI, nomeOperatore, trovaOperatore, funzioniDi, haFunzione, ilPiuAmpio, nomeFunzioni } from '@/data/operatori';
 import { MESI_UTENZA_INTERNA, utenzaDi } from '@/data/direzione';
 import { OGGI } from '@/data/datiDemo';
 
@@ -127,15 +127,19 @@ const ProfiloAdminPage = () => {
         );
     }
 
-    const funzione = FUNZIONI[operatore.funzione];
-    const livello = LIVELLI[funzione.livello];
+    // Più funzioni per persona (fase H3): tutte nel nome, il livello più alto.
+    const sue = funzioniDi(operatore);
+    const funzione = sue.length > 1
+        ? { etichetta: nomeFunzioni(operatore), cosaFa: sue.map(f => FUNZIONI[f]?.cosaFa).filter(Boolean).join('; ') }
+        : FUNZIONI[operatore.funzione];
+    const livello = LIVELLI[ilPiuAmpio(operatore, f => FUNZIONI[f]?.livello, ['admin', 'direzione', 'responsabile', 'controllo', 'operatore'])];
     const responsabile = trovaOperatore(operatore.responsabile);
     const utenza = utenzaDi(operatore.id);
     const scade = utenza ? aggiungiMesi(utenza.attivaDal, MESI_UTENZA_INTERNA) : null;
     const giorni = scade ? giorniSolariTra(OGGI, scade) : null;
     const sotto = OPERATORI.filter(o => o.responsabile === operatore.id);
     const admin = operatore.funzione === 'admin';
-    const azioni = admin ? [] : Object.values(AZIONI).filter(a => a.funzioni.includes(operatore.funzione));
+    const azioni = admin ? [] : Object.values(AZIONI).filter(a => haFunzione(operatore, a.funzioni));
     const salva = (campo) => (valore) => aggiornaPersona({ [campo]: valore });
     const identita = STATO_IDENTITA[persona.statoIdentita] || STATO_IDENTITA.non_caricato;
 
@@ -170,7 +174,7 @@ const ProfiloAdminPage = () => {
                     sottotitolo="Ruolo provvisorio: la lista definitiva dei ruoli arriva con il governo degli accessi.">
                     <div className="space-y-5">
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                            <Voce etichetta="Funzione">{funzione.etichetta}</Voce>
+                            <Voce etichetta={sue.length > 1 ? 'Funzioni' : 'Funzione'}>{funzione.etichetta}</Voce>
                             <Voce etichetta="Livello">{livello.etichetta}</Voce>
                             <Voce etichetta="Responsabile">
                                 {responsabile ? `${nomeOperatore(responsabile.id)} · ${FUNZIONI[responsabile.funzione].etichetta}` : 'Risponde all’organo amministrativo'}

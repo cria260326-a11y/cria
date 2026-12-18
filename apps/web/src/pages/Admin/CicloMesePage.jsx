@@ -6,7 +6,7 @@ import {
     ArrowLeftRight, Scale, ShieldAlert, Umbrella, Handshake, Wallet, Siren,
 } from 'lucide-react';
 import IntestazionePagina from '@/components/aree/IntestazionePagina';
-import { FUNZIONI } from '@/data/operatori';
+import { FUNZIONI, haFunzione, nomeFunzioni } from '@/data/operatori';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import { useRiepilogoCicloMensile } from '@/lib/incassiDemo';
 import { useRiepilogoGaranzia } from '@/lib/garanziaDemo';
@@ -121,7 +121,7 @@ const Scorciatoie = ({ vai }) => (
 
 const Fase = ({ fase, voci, operatore }) => {
     const tono = TONI[fase.tono];
-    const miaFunzione = (v) => v.funzione === operatore?.funzione || v.gestitaDa === operatore?.funzione || operatore?.funzione === 'admin';
+    const miaFunzione = (v) => haFunzione(operatore, 'admin', v.funzione, v.gestitaDa || []);
     const totale = voci.reduce((t, v) => t + valorePer(v, operatore?.id), 0);
     const urgenti = voci.reduce((t, v) => t + (v.urgenti || 0), 0);
     const mia = voci.some(miaFunzione);
@@ -165,7 +165,7 @@ const CicloMesePage = () => {
     const garanzia = useRiepilogoGaranzia();
     const tutte = useMemo(() => [...ciclo, ...garanzia], [ciclo, garanzia]);
     const perChiave = (chiavi) => chiavi.map(k => tutte.find(v => v.chiave === k)).filter(Boolean);
-    const funzione = FUNZIONI[operatore?.funzione]?.etichetta;
+    const funzione = nomeFunzioni(operatore);
 
     return (
         <div className="space-y-6">
@@ -201,7 +201,7 @@ const CicloMesePage = () => {
                         <div className="space-y-0.5">
                             {perChiave(USCITA.voci).map(v => (
                                 <Numero key={v.chiave} voce={v} operatoreId={operatore?.id}
-                                    mia={v.funzione === operatore?.funzione || operatore?.funzione === 'admin'} />
+                                    mia={haFunzione(operatore, 'admin', v.funzione)} />
                             ))}
                         </div>
                         <div className="mt-auto">

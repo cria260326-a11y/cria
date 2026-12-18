@@ -14,10 +14,7 @@ import MappaImmobiliCria, { adessoNellImmobile, percorsoImmobile, titolareAttual
 import RegistrazioneContratto from '@/components/admin/anagrafica/RegistrazioneContratto';
 import { Chip, Termine, VistaRistretta } from '@/components/admin/anagrafica/ElementiScheda';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
-import {
-    useAnagrafica, livelloAnagrafica, ripristinaAnagraficaDemo, percorsoSoggetto,
-    STATO_REGISTRAZIONE, STATO_IMMOBILE,
-} from '@/lib/anagraficheDemo';
+import { useAnagrafica, livelloAnagrafica, ripristinaAnagraficaDemo, percorsoSoggetto, STATO_REGISTRAZIONE, STATO_IMMOBILE, livelloAnagraficaDi } from '@/lib/anagraficheDemo';
 import { useContratti } from '@/lib/contrattiFonte';
 import { PRODOTTI_PROPRIETARIO, nomeProdotto, fmtEuro, COLORE_PRODOTTO } from '@/data/catalogo';
 import { analizzaMesi } from '@/lib/semaforo';
@@ -278,7 +275,7 @@ const SchedaRegistrazioni = ({ coda }) => {
 // ─── La pagina ────────────────────────────────────────────────────────────────
 const ContrattiPage = () => {
     const { operatore } = useOperatoreAttivo();
-    const livello = livelloAnagrafica(operatore.funzione);
+    const livello = livelloAnagraficaDi(operatore);
     const modello = useAnagrafica();
     const contratti = useContratti();
     const [parametri, setParametri] = useSearchParams();

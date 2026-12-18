@@ -1,4 +1,5 @@
-import { supabase } from '@/lib/supabase';
+import { useEffect, useState } from 'react';
+import { supabase, MODO_DEMO } from '@/lib/supabase';
 
 // Dashboard avvocato — db/schema/72.
 const chiama = async (nome, args = {}) => {
@@ -15,9 +16,36 @@ export const supervisioniAvvocato = async () => (await chiama('avvocato_supervis
 export const darePareri = async (id, parere) =>
     esito((await supabase.rpc('avvocato_parere', { la_supervisione: id, il_parere: parere })).error, 'Scrivi il parere e riprova.');
 
-export const chiediSupervisione = async (morosita, nota) => {
-    const { error } = await supabase.rpc('chiedi_supervisione_avvocato', { la_morosita: morosita, la_nota: nota || null });
-    return esito(error, /già richiesta/i.test(error?.message || '') ? 'Supervisione già richiesta.' : 'Non inviata: riprova.');
+// La supervisione: la chiede il credit manager (avvocato «da assegnare») o il
+// responsabile legale, che sceglie subito l'avvocato (fase H, db/schema/86).
+export const chiediSupervisione = async (morosita, nota, avvocato = null) => {
+    const { error } = await supabase.rpc('chiedi_supervisione_avvocato', { la_morosita: morosita, la_nota: nota || null, l_avvocato: avvocato || null });
+    const t = error?.message || '';
+    return esito(error, /già richiesta/i.test(t) ? 'Supervisione già richiesta.' : /responsabile legale|non è un avvocato/i.test(t) ? t : 'Non inviata: riprova.');
+};
+export const assegnaSupervisione = async (id, avvocato) => {
+    const { error } = await supabase.rpc('assegna_supervisione_avvocato', { la_supervisione: id, l_avvocato: avvocato });
+    return esito(error, error?.message || 'Scegli un avvocato e riprova.');
+};
+
+// Gli avvocati tra cui il responsabile legale sceglie. «codice» è l'identificativo
+// usato nei passaggi al legale (codice demo o uuid), «id» l'uuid della persona.
+const AVVOCATI_DEMO = [{ id: 'paolo', codice: 'paolo', nome: 'Paolo Galli' }];
+let avvocatiNoti = null;
+export const avvocatiCaricati = () => avvocatiNoti || (MODO_DEMO ? AVVOCATI_DEMO : []);
+export const caricaAvvocati = async () => {
+    if (MODO_DEMO || !supabase) { avvocatiNoti = AVVOCATI_DEMO; return avvocatiNoti; }
+    try { avvocatiNoti = (await chiama('avvocati_elenco')) || []; } catch { avvocatiNoti = avvocatiNoti || []; }
+    return avvocatiNoti;
+};
+export const useAvvocati = () => {
+    const [elenco, setElenco] = useState(avvocatiCaricati);
+    useEffect(() => {
+        let vivo = true;
+        caricaAvvocati().then(x => { if (vivo) setElenco(x); });
+        return () => { vivo = false; };
+    }, []);
+    return elenco;
 };
 export const praticheAperte = async () => {
     const { data, error } = await supabase.from('pratiche_morosita').select('id, codice, stato, importo').is('chiusa_il', null).order('aperta_il', { ascending: false });

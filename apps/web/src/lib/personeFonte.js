@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase, MODO_DEMO } from '@/lib/supabase';
 import { PERSONE_DEMO, trovaPersonaDemo } from '@/data/personeDemo';
-import { trovaOperatore, registraOperatore } from '@/data/operatori';
+import { trovaOperatore, registraOperatore, funzioniDi } from '@/data/operatori';
 import { creaStoreDemo } from '@/lib/storeDemo';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -49,7 +49,10 @@ const AREA_DEL_RUOLO = {
 export const personaDaRiga = (riga, ruoli = []) => {
     const demo = riga.codice_demo ? trovaPersonaDemo(riga.codice_demo) : null;
     const admin = ruoli.some(r => r.ruolo === 'admin');
-    const interno = ruoli.find(r => r.ruolo === 'interno');
+    const interni = ruoli.filter(r => r.ruolo === 'interno' && r.funzione);
+    const interno = interni[0];
+    // Più funzioni per persona (fase H3): tutte, nell'ordine del database.
+    const funzioni = [...new Set(interni.map(r => r.funzione))];
     return {
         id: riga.codice_demo || riga.id,
         personaDb: riga.id,
@@ -74,10 +77,13 @@ export const personaDaRiga = (riga, ruoli = []) => {
         emailVerificata: true,
         posizioni: demo?.posizioni || [],
         aree: [...new Set(ruoli.map(r => AREA_DEL_RUOLO[r.ruolo]).filter(Boolean))],
-        ruoli: ruoli.map(r => r.ruolo),
+        ruoli: [...new Set(ruoli.map(r => r.ruolo))],
         admin,
         funzione: admin ? 'admin' : interno?.funzione || null,
-        operatoreId: admin ? 'admin' : interno ? (riga.codice_demo || registraOperatore({ id: riga.id, nome: riga.nome || '', cognome: riga.cognome || '', email: riga.email, funzione: interno.funzione, responsabile: interno.responsabile || null })) : null,
+        funzioni: admin ? ['admin'] : funzioni,
+        operatoreId: admin ? 'admin' : interno
+            ? registraOperatore({ id: riga.codice_demo || riga.id, nome: riga.nome || '', cognome: riga.cognome || '', email: riga.email, funzione: interno.funzione, funzioni, responsabile: interno.responsabile || null })
+            : null,
         descrizione: demo?.descrizione || null,
     };
 };
@@ -100,7 +106,7 @@ const ruoliDemo = (p, aggiunti = []) => {
     const r = [];
     if (p.id === 'admin') r.push({ ruolo: 'admin' });
     const operatore = p.operatoreId && p.operatoreId !== 'admin' ? trovaOperatore(p.operatoreId) : null;
-    if (operatore) r.push({ ruolo: 'interno', funzione: operatore.funzione });
+    if (operatore) funzioniDi(operatore).forEach(f => r.push({ ruolo: 'interno', funzione: f }));
     if ((p.posizioni || []).some(x => x.verso === 'locatore')) r.push({ ruolo: 'proprietario' });
     if ((p.posizioni || []).some(x => x.verso === 'conduttore')) r.push({ ruolo: 'inquilino' });
     ['cliente', 'commerciale', 'avvocato'].filter(a => (p.aree || []).includes(a)).forEach(a => r.push({ ruolo: a }));

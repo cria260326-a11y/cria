@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { OGGI, CONTESTAZIONI } from '@/data/datiDemo';
-import { trovaOperatore } from '@/data/operatori';
+import { trovaOperatore, soloFunzioni } from '@/data/operatori';
 import { MODELLI_EMAIL, cicliSolleciti, registroEmailDaiDati, altriMessaggiDaiDati } from '@/data/comunicazioni';
 import { useTutteLePratiche } from '@/lib/praticheDemo';
 import { useTutteLeVerifiche } from '@/lib/verificheDemo';
@@ -23,7 +23,7 @@ import { creaStoreDemo, nuovoIdDemo } from '@/lib/storeDemo';
 
 // La direzione vede i numeri, il DPO controlla chi accede: nessuno dei due
 // lavora sui dati dei clienti (§13.5).
-export const vedeSoloAggregati = (operatore) => ['direzione', 'dpo'].includes(operatore?.funzione);
+export const vedeSoloAggregati = (operatore) => soloFunzioni(operatore, 'direzione', 'dpo');
 export const puoScrivere = (operatore) => Boolean(operatore) && !vedeSoloAggregati(operatore);
 export const motivoSoloAggregati = (operatore) => (operatore?.funzione === 'dpo'
     ? 'Il DPO controlla chi accede ai dati, non li usa: qui vede solo i numeri.'

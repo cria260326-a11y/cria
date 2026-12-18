@@ -14,12 +14,13 @@ import { ORDINE_COLORI } from '@/lib/statoPratica';
 import Schede from '@/components/admin/garanzia/Schede';
 import { STATO_FASE, STATO_PRATICA, mesiPratica, prossimoPasso, testoPrimoContatto } from '@/components/admin/garanzia/stati';
 import { OGGI } from '@/data/datiDemo';
-import { nomeOperatore } from '@/data/operatori';
+import { nomeOperatore, haFunzione, soloFunzioni } from '@/data/operatori';
 import { COLORE_PRODOTTO, PARAMETRI, fmtEuro, nomeProdotto } from '@/data/catalogo';
 import { TERMINI } from '@/data/garanzia';
-import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
+import { useVistaDoppia } from '@/lib/vistaDoppia';
+import SelettoreVista from '@/components/aree/SelettoreVista';
 import AssegnazioneCreditManager from '@/components/admin/garanzia/AssegnazioneCreditManager';
-import { apriPraticaDaContestazione, simulaChiusuraMese, ilGiorno, ilGiornoDelMese, useGaranzia, vistaGaranzia } from '@/lib/garanziaDemo';
+import { apriPraticaDaContestazione, simulaChiusuraMese, ilGiorno, ilGiornoDelMese, useGaranzia, vistaGaranzia, vistaGaranziaDi } from '@/lib/garanziaDemo';
 import { COPERTURA } from '@/lib/etichette';
 import { etichettaCalendario, giorniSolariTra } from '@/lib/calendario';
 import { fmtData, nomeMese } from '@/lib/formato';
@@ -101,15 +102,17 @@ const motivoSenzaPratica = ({ contratto: c, mese: m, motivo, contestazione: k })
 };
 
 const MorositaAdminPage = () => {
-    const { operatore } = useOperatoreAttivo();
+    const vd = useVistaDoppia();
+    const { operatore } = vd;
     const g = useGaranzia();
-    const vista = vistaGaranzia(operatore.funzione, 'morosita');
+    const vista = vistaGaranziaDi(operatore, 'morosita');
     const [scheda, setScheda] = useState('aperte');
 
     // Il gestore pratiche vede soltanto le pratiche affidate a lui; il credit manager quelle gialle, che valuta con il gestore.
-    const mie = operatore.funzione === 'istruttoria' ? g.pratiche.filter(p => p.gestoreId === operatore.id)
-        : operatore.funzione === 'gestore_pratica' ? g.pratiche.filter(p => p.colore === 'giallo')
-            : g.pratiche;
+    // Con più funzioni (fase H3) vede l'insieme: chi ha anche un'altra funzione che vede tutto, vede tutto.
+    const tutte = !soloFunzioni(operatore, 'istruttoria', 'gestore_pratica');
+    const mie = tutte ? g.pratiche : g.pratiche.filter(p => (haFunzione(operatore, 'istruttoria') && p.gestoreId === operatore.id)
+        || (haFunzione(operatore, 'gestore_pratica') && p.colore === 'giallo'));
     const aperte = mie.filter(p => p.stato !== 'chiusa');
     const chiuse = mie.filter(p => p.stato === 'chiusa');
     const daContattare = aperte.filter(p => !p.primoContatto);
@@ -140,6 +143,7 @@ const MorositaAdminPage = () => {
                     titolo="Pratiche di morosità"
                     sottotitolo={`Si apre una pratica quando il mese si chiude senza incasso, il giorno ${PARAMETRI.giornoChiusuraMese}. Il gestore titolare la segue fino alla chiusura.`}
                 />
+                <SelettoreVista v={vd} />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                     <Contatore etichetta="Pratiche aperte" valore={aperte.length} icona={ShieldAlert} colore="bg-red-500"

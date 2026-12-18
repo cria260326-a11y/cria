@@ -3,7 +3,8 @@ import { Helmet } from 'react-helmet';
 import { Card, CardContent } from '@/components/ui/card';
 import IntestazionePagina from '@/components/aree/IntestazionePagina';
 import { fmtEuro, PRODOTTI } from '@/data/catalogo';
-import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
+import { useVistaDoppia } from '@/lib/vistaDoppia';
+import SelettoreVista from '@/components/aree/SelettoreVista';
 import { useCicloMensile, accessoCiclo, MESE_CORRENTE, MESE_PROSSIMO } from '@/lib/incassiDemo';
 import { nomeMese } from '@/lib/formato';
 import { Numero } from '@/components/admin/istruttoria/Elementi';
@@ -24,7 +25,8 @@ const plurale = (n, uno, molti) => `${n} ${n === 1 ? uno : molti}`;
 
 const PagamentiPage = () => {
     const dati = useCicloMensile();
-    const { operatore } = useOperatoreAttivo();
+    const vd = useVistaDoppia();
+    const { operatore } = vd;
     const accesso = accessoCiclo('pagamenti', operatore);
     const [mese, setMese] = useState(MESE_CORRENTE);
     const tutti = mese === TUTTI;
@@ -62,6 +64,7 @@ const PagamentiPage = () => {
                     </label>
                 )}
             />
+            <SelettoreVista v={vd} />
 
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
                 <Numero etichetta={`Attesi ${periodo}`} valore={fmtEuro(t.attesi)} />

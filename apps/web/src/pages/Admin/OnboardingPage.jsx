@@ -6,7 +6,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import IntestazionePagina from '@/components/aree/IntestazionePagina';
 import { PRODOTTI } from '@/data/catalogo';
 import NotaMockup from '@/components/NotaMockup';
-import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
+import { useVistaDoppia } from '@/lib/vistaDoppia';
+import SelettoreVista from '@/components/aree/SelettoreVista';
 import {
     useIstruttoria, accessoIstruttoria, PERCORSO_ISTRUTTORIA,
     simulaDocumentiCandidato, simulaInvioAutocandidatura, simulaRicaricaProprietario, ripristinaIstruttoriaDemo,
@@ -88,13 +89,14 @@ const Simulazioni = ({ dati }) => {
 
 const OnboardingPage = () => {
     const dati = useIstruttoria();
-    const { operatore, operatoreId } = useOperatoreAttivo();
+    const vd = useVistaDoppia();
+    const { operatore, operatoreId } = vd;
     const accesso = accessoIstruttoria(operatore);
     const [params, setParams] = useSearchParams();
     const [mie, setMie] = useState(null);
 
     // Cambiando operatore il filtro torna a quello della sua funzione.
-    useEffect(() => { setMie(null); }, [operatoreId]);
+    useEffect(() => { setMie(null); }, [operatoreId, vd.vista]);
 
     const apri = params.get('apri');
     const vista = VISTE.some(x => x.id === params.get('vista')) ? params.get('vista') : 'da_deliberare';
@@ -102,10 +104,13 @@ const OnboardingPage = () => {
     const cambiaVista = (id) => setParams(id === 'da_deliberare' ? {} : { vista: id }, { replace: true });
 
     const intestazione = (
+        <>
         <IntestazionePagina
             titolo="Istruttoria"
             sottotitolo="Le pratiche assegnate, la verifica dei documenti e la delibera. Il sistema propone, decide una persona: si può sempre dissentire, con un motivo."
         />
+        <SelettoreVista v={vd} />
+        </>
     );
 
     if (accesso.livello === 'numeri' || accesso.livello === 'registro') {

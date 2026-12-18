@@ -1,5 +1,5 @@
 import { supabase, MODO_DEMO } from '@/lib/supabase';
-import { OPERATORI } from '@/data/operatori';
+import { OPERATORI, haFunzione } from '@/data/operatori';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // CHI VEDE COSA — le regole di visibilità
@@ -134,7 +134,7 @@ export const decidi = async ({ id, approva, motivo, chi }) => {
 // ─── Registro delle letture e «chi può vedere questo cliente» ─────────────────
 const NOMI_DEMO = {
     tutto: (funzione) => {
-        const nomi = OPERATORI.filter(o => o.funzione === funzione).map(o => `${o.nome} ${o.cognome}`);
+        const nomi = OPERATORI.filter(o => haFunzione(o, funzione)).map(o => `${o.nome} ${o.cognome}`);
         return nomi.join(', ') || null;
     },
 };

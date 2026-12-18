@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { supabase, MODO_DEMO } from '@/lib/supabase';
 import { creaStoreDemo, nuovoIdDemo } from '@/lib/storeDemo';
 import { REGISTRI, AUTORI_RESP, SOLA_LETTURA } from '@/data/amministrazione';
+import { funzioniDi, haFunzione } from '@/data/operatori';
 
 // I registri dell'amministrazione, nel browser come gli altri store dei mockup.
 const store = creaStoreDemo('criaAmministrazioneDemo', () => ({ aggiunte: {}, stati: {}, verificatori: {} }));
@@ -52,9 +53,9 @@ export const prossimoPasso = (registro, riga, operatore) => {
     const i = flusso.findIndex(([k]) => k === riga.stato);
     if (i < 0 || i === flusso.length - 1) return null;
     const [chiave, etichetta] = flusso[i + 1];
-    if (!puoScrivere(operatore?.funzione)) return { chiave, etichetta, puo: false, perche: 'Sola lettura' };
+    if (!funzioniDi(operatore).some(puoScrivere)) return { chiave, etichetta, puo: false, perche: 'Sola lettura' };
     const soloResp = def.soloResp.includes(chiave) || def.soloResp.includes(`${chiave}:${riga.tipo}`);
-    if (soloResp && !AUTORI_RESP.includes(operatore.funzione)) return { chiave, etichetta, puo: false, perche: 'Lo fa la responsabile amministrativa' };
+    if (soloResp && !haFunzione(operatore, AUTORI_RESP)) return { chiave, etichetta, puo: false, perche: 'Lo fa la responsabile amministrativa' };
     if (registro === 'noteSpese' && chiave === 'approvata' && riga.verificataDa === operatore.id) return { chiave, etichetta, puo: false, perche: 'Chi ha verificato non approva' };
     return { chiave, etichetta, puo: true };
 };
@@ -75,7 +76,7 @@ export const avanza = (registro, riga, operatore) => {
 };
 
 export const aggiungi = (registro, valori, operatore) => {
-    if (!puoScrivere(operatore?.funzione)) return { ok: false, messaggio: 'Questa funzione legge soltanto.' };
+    if (!funzioniDi(operatore).some(puoScrivere)) return { ok: false, messaggio: 'Questa funzione legge soltanto.' };
     const def = REGISTRI[registro];
     const riga = { id: nuovoIdDemo('amm'), ...valori };
     riga.stato = def.flusso(riga)[0][0];

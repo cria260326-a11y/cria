@@ -5,7 +5,7 @@ import {
     MessageSquare, HelpCircle, Package, ShoppingCart, UserCog, Settings, Type, Gauge, ListChecks, ShieldCheck, MonitorCheck, NotebookPen, LogIn, History, DatabaseBackup, Workflow, Receipt, Truck, Wallet, FolderOpen, Briefcase, Undo2, UserSquare, CalendarDays, Landmark, ArrowUpRight,
 } from 'lucide-react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
-import { FUNZIONI, REPARTI } from '@/data/operatori';
+import { FUNZIONI, REPARTI, funzioniDi, haFunzione, nomeFunzioni } from '@/data/operatori';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import { useCorrezioniColore, useRegoleStato } from '@/lib/garanziaDemo';
 import { usePermessiIt } from '@/lib/itFonte';
@@ -14,6 +14,9 @@ import { usePermessiIt } from '@/lib/itFonte';
 // Chi vede quali voci lo decidono ruolo e assegnazione, nel lotto 6; per ora
 // ognuno vede tutte le voci e le pagine mostrano quello che spetta alla sua
 // funzione. La funzione è quella dell'account con cui si è entrati.
+// Le voci dell'amministrazione vera e propria (il gruppo lo vede anche il responsabile legale).
+const AMMINISTRAZIONE = ['admin', 'resp_amministrativo', 'amministrazione', 'commercialista', 'it'];
+
 const NAV_GROUPS = [
     {
         label: 'Oggi',
@@ -36,7 +39,7 @@ const NAV_GROUPS = [
         label: 'Istruttoria',
         items: [
             { label: 'Pratiche da deliberare', path: '/dashboard/admin/onboarding', icon: ClipboardList },
-            { label: 'Supervisione dell’avvocato', path: '/dashboard/admin/supervisione-avvocato', icon: ClipboardList, soloFunzioni: ['admin', 'istruttoria', 'gestore_pratica'] },
+            { label: 'Supervisione dell’avvocato', path: '/dashboard/admin/supervisione-avvocato', icon: ClipboardList, soloFunzioni: ['admin', 'istruttoria', 'gestore_pratica', 'resp_legale'] },
             { label: 'Ricevute P7 da controllare', path: '/dashboard/admin/ricevute-p7', icon: ClipboardList, soloFunzioni: ['admin', 'istruttoria', 'gestore_pratica'] },
         ],
     },
@@ -62,13 +65,14 @@ const NAV_GROUPS = [
     },
     {
         label: 'Amministrazione',
-        soloFunzioni: ['admin', 'resp_amministrativo', 'amministrazione', 'commercialista', 'it'],
+        // Fase H4: anche il responsabile legale, che qui vede solo Documenti legali e Pratiche extra.
+        soloFunzioni: ['admin', 'resp_amministrativo', 'amministrazione', 'commercialista', 'it', 'resp_legale'],
         items: [
-            { label: 'Fatture', path: '/dashboard/admin/amministrazione/fatture', icon: Receipt },
-            { label: 'Fornitori e contratti', path: '/dashboard/admin/amministrazione/fornitori', icon: Truck },
-            { label: 'Note spese', path: '/dashboard/admin/amministrazione/noteSpese', icon: Wallet },
-            { label: 'Documenti e scadenze', path: '/dashboard/admin/amministrazione/documenti', icon: FolderOpen },
-            { label: 'Professionisti esterni', path: '/dashboard/admin/amministrazione/professionisti', icon: Briefcase },
+            { label: 'Fatture', path: '/dashboard/admin/amministrazione/fatture', icon: Receipt, soloFunzioni: AMMINISTRAZIONE },
+            { label: 'Fornitori e contratti', path: '/dashboard/admin/amministrazione/fornitori', icon: Truck, soloFunzioni: AMMINISTRAZIONE },
+            { label: 'Note spese', path: '/dashboard/admin/amministrazione/noteSpese', icon: Wallet, soloFunzioni: AMMINISTRAZIONE },
+            { label: 'Documenti e scadenze', path: '/dashboard/admin/amministrazione/documenti', icon: FolderOpen, soloFunzioni: AMMINISTRAZIONE },
+            { label: 'Professionisti esterni', path: '/dashboard/admin/amministrazione/professionisti', icon: Briefcase, soloFunzioni: AMMINISTRAZIONE },
             { label: 'Documenti legali', path: '/dashboard/admin/documenti-legali', icon: FolderOpen, soloFunzioni: ['admin', 'resp_legale', 'resp_amministrativo', 'amministrazione'] },
             { label: 'Pratiche extra', path: '/dashboard/admin/pratiche-extra', icon: Scale, soloFunzioni: ['admin', 'resp_legale', 'resp_amministrativo', 'amministrazione'] },
             { label: 'Regole dei colori', path: '/dashboard/admin/regole-colori', icon: ShieldAlert, soloFunzioni: ['admin', 'resp_amministrativo', 'amministrazione'] },
@@ -133,6 +137,8 @@ const NAV_GROUPS = [
         label: 'Persone e sistema',
         items: [
             { label: 'Collaboratori', path: '/dashboard/admin/collaboratori', icon: UserCog },
+            // Fase H2: ruoli e funzioni (es. responsabile legale), solo l'admin.
+            { label: 'Ruoli e funzioni', path: '/dashboard/admin/ruoli', icon: ShieldCheck, soloAdmin: true },
             { label: 'Impostazioni', path: '/dashboard/admin/impostazioni', icon: Settings },
             { label: 'Visibilità e accessi', path: '/dashboard/admin/visibilita', icon: ShieldCheck, soloFunzioni: ['admin', 'dpo'] },
         ],
@@ -142,20 +148,20 @@ const NAV_GROUPS = [
 // In testata, con che funzione si sta lavorando.
 const FunzioneInTestata = ({ operatore }) => (
     <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-foreground">
-        <Gauge className="w-3.5 h-3.5 text-muted-foreground" /> {REPARTI[FUNZIONI[operatore.funzione]?.reparto] ? `${REPARTI[FUNZIONI[operatore.funzione].reparto]} · ` : ''}{FUNZIONI[operatore.funzione]?.etichetta}
+        <Gauge className="w-3.5 h-3.5 text-muted-foreground" /> {[...new Set(funzioniDi(operatore).map(f => REPARTI[FUNZIONI[f]?.reparto]).filter(Boolean))].map(x => `${x} · `).join('')}{nomeFunzioni(operatore)}
     </span>
 );
 
 // Le voci che non sono di chi guarda non compaiono nel menu.
 const menuPer = (operatore, permessiIt) => NAV_GROUPS
-    .filter(g => !g.soloFunzioni || g.soloFunzioni.includes(operatore?.funzione))
-    .map(g => ({ ...g, items: g.items.filter(v => (!v.soloAdmin || operatore?.funzione === 'admin') && (!v.soloFunzioni || v.soloFunzioni.includes(operatore?.funzione))
+    .filter(g => !g.soloFunzioni || haFunzione(operatore, g.soloFunzioni))
+    .map(g => ({ ...g, items: g.items.filter(v => (!v.soloAdmin || haFunzione(operatore, 'admin')) && (!v.soloFunzioni || haFunzione(operatore, v.soloFunzioni))
         && (!v.voceIt || permessiIt?.[v.voceIt] === true)) }))
     .filter(g => g.items.length > 0);
 
 const AdminLayout = ({ children, titolo }) => {
     const { operatore } = useOperatoreAttivo();
-    const permessiIt = usePermessiIt(operatore?.funzione);
+    const permessiIt = usePermessiIt(funzioniDi(operatore).join(','));
     useRegoleStato();
     useCorrezioniColore();
     return (

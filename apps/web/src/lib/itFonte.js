@@ -132,7 +132,9 @@ export const caricaAccessi = async ({ giorno = '', persona = '', gruppo = '', ru
 export const VOCI_IT = ['cruscotto_it', 'registro_interventi', 'registro_accessi', 'registro_operazioni'];
 export const caricaPermessiIt = async (funzione) => {
     if (MODO_DEMO || !supabase) {
-        const si = (v) => funzione === 'admin' || (funzione === 'it') || (funzione === 'dpo' && v !== 'cruscotto_it');
+        // Più funzioni (fase H3): basta che una delle funzioni apra la sezione.
+        const sue = String(funzione || '').split(',');
+        const si = (v) => sue.includes('admin') || sue.includes('it') || (sue.includes('dpo') && v !== 'cruscotto_it');
         return Object.fromEntries(VOCI_IT.map(v => [v, si(v)]));
     }
     const esiti = await Promise.all(VOCI_IT.map(v => supabase.rpc('puo_leggere_registro', { il_dato: v })));

@@ -20,11 +20,9 @@ import Traccia from '@/components/admin/garanzia/Traccia';
 import { STATO_BONIFICO, TIPO_BONIFICO, euro } from '@/components/admin/garanzia/stati';
 import { OGGI } from '@/data/datiDemo';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
-import {
-    autorizzaBonifico, disponiBonifico, eseguiBonifico, formattaIban, ilGiorno, mascheraIban, rimandaBonifico,
-    useGaranzia, vedeIban, vistaGaranzia,
-} from '@/lib/garanziaDemo';
+import { autorizzaBonifico, disponiBonifico, eseguiBonifico, formattaIban, ilGiorno, mascheraIban, rimandaBonifico, useGaranzia, vedeIban, vistaGaranzia, vedeIbanDi, vistaGaranziaDi } from '@/lib/garanziaDemo';
 import { fmtData, nomeMese } from '@/lib/formato';
+import { funzioniDi } from '@/data/operatori';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // O-13 — BONIFICI IN USCITA
@@ -156,8 +154,8 @@ const perMese = (lista) => lista.reduce((gruppi, b) => {
 const BonificiPage = () => {
     const { operatore } = useOperatoreAttivo();
     const { bonifici } = useGaranzia();
-    const vista = vistaGaranzia(operatore.funzione, 'bonifici');
-    const [scheda, setScheda] = useState(() => schedaIniziale(operatore.funzione, bonifici));
+    const vista = vistaGaranziaDi(operatore, 'bonifici');
+    const [scheda, setScheda] = useState(() => schedaIniziale(funzioniDi(operatore).find(f => ['tesoreria', 'resp_amministrativo'].includes(f)), bonifici));
     const [tipo, setTipo] = useState('tutti');
 
     const inStato = (stato) => bonifici.filter(b => b.stato === stato);
@@ -202,14 +200,14 @@ const BonificiPage = () => {
                                         <p className="text-xs text-muted-foreground">{gr.bonifici.length} {gr.bonifici.length === 1 ? 'bonifico' : 'bonifici'} · {totale(gr.bonifici)}</p>
                                     </div>
                                     <CardContent className="p-0">
-                                        <ul className="divide-y divide-border">{gr.bonifici.map(b => <RigaBonifico key={b.id} b={b} ibanPieno={vedeIban(operatore.funzione)} />)}</ul>
+                                        <ul className="divide-y divide-border">{gr.bonifici.map(b => <RigaBonifico key={b.id} b={b} ibanPieno={vedeIbanDi(operatore)} />)}</ul>
                                     </CardContent>
                                 </Card>
                             ))
                         ) : (
                             <Card>
                                 <CardContent className="p-0">
-                                    <ul className="divide-y divide-border">{elenco.map(b => <RigaBonifico key={b.id} b={b} ibanPieno={vedeIban(operatore.funzione)} />)}</ul>
+                                    <ul className="divide-y divide-border">{elenco.map(b => <RigaBonifico key={b.id} b={b} ibanPieno={vedeIbanDi(operatore)} />)}</ul>
                                 </CardContent>
                             </Card>
                         )}

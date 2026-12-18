@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import IntestazionePagina from '@/components/aree/IntestazionePagina';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
-import { FUNZIONI } from '@/data/operatori';
+import { FUNZIONI, haFunzione } from '@/data/operatori';
 import {
     DATI, VOCI_SOLO_ADMIN, EVENTO_VISIBILITA, LIVELLI, ORDINE_FUNZIONI, caricaLetture, caricaProposte, caricaRegole, decidi, proponi,
 } from '@/lib/visibilitaFonte';
@@ -36,7 +36,7 @@ const STATO_PROPOSTA = {
 const VisibilitaPage = () => {
     const { operatore, operatoreId } = useOperatoreAttivo();
     const eAdmin = operatore?.funzione === 'admin';
-    const eDpo = operatore?.funzione === 'dpo';
+    const eDpo = haFunzione(operatore, 'dpo');
     const [regole, setRegole] = useState([]);
     const [proposte, setProposte] = useState([]);
     const [scelta, setScelta] = useState(null); // { dato, funzione }

@@ -16,11 +16,7 @@ import { VistaRistretta } from '@/components/admin/anagrafica/ElementiScheda';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import { verificaAzione } from '@/lib/separazione';
 import { normalizzaTelefono } from '@/lib/unicita';
-import {
-    useAnagrafica, livelloAnagrafica, preparaUtente, ripristinaAnagraficaDemo, chiUsa, controllaCodiceFiscale, isCodiceProvvisorio,
-    vociStorico, avvisiRuoli, nomeDaAnagrafica, percorsoSoggetto,
-    PERCORSI, RUOLI_UTENTE, CANALI_CONTATTO, VOCI_STORICO, STATO_ACCOUNT,
-} from '@/lib/anagraficheDemo';
+import { useAnagrafica, livelloAnagrafica, preparaUtente, ripristinaAnagraficaDemo, chiUsa, controllaCodiceFiscale, isCodiceProvvisorio, vociStorico, avvisiRuoli, nomeDaAnagrafica, percorsoSoggetto, PERCORSI, RUOLI_UTENTE, CANALI_CONTATTO, VOCI_STORICO, STATO_ACCOUNT, livelloAnagraficaDi } from '@/lib/anagraficheDemo';
 import { OGGI } from '@/data/datiDemo';
 import { nomeOperatore } from '@/data/operatori';
 import { fmtData } from '@/lib/formato';
@@ -628,7 +624,7 @@ const CreaUtentePage = () => {
     const [params] = useSearchParams();
     const modello = useAnagrafica();
     const { operatore, operatoreId } = useOperatoreAttivo();
-    const livello = livelloAnagrafica(operatore.funzione);
+    const livello = livelloAnagraficaDi(operatore);
 
     const idRipresa = params.get('riprendi');
     const ripresa = idRipresa ? modello.preparazione(idRipresa) : null;

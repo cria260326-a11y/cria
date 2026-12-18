@@ -10,7 +10,7 @@ import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import { useTutteLePratiche } from '@/lib/praticheDemo';
 import { inviaEmail, puoScrivere, motivoSoloAggregati } from '@/lib/comunicazioniDemo';
 import { MODELLI_EMAIL, componiManuale, destinatariLiberi, documentiDaIntegrare, proprietariConNumeroFisso } from '@/data/comunicazioni';
-import { FUNZIONI, nomeOperatore } from '@/data/operatori';
+import { FUNZIONI, nomeOperatore, nomeFunzioni } from '@/data/operatori';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // O-23 — l'invio dalla sezione. Si parte da un modello e da un fatto dei dati —
@@ -149,7 +149,7 @@ const InviaEmail = () => {
                             </div>
                         )}
                         <p className="text-xs text-muted-foreground">
-                            Parte con Postmark a nome di CRIA e resta nel registro con il nome di chi la manda: {nomeOperatore(operatoreId)}, {FUNZIONI[operatore.funzione].etichetta.toLowerCase()}.
+                            Parte con Postmark a nome di CRIA e resta nel registro con il nome di chi la manda: {nomeOperatore(operatoreId)}, {nomeFunzioni(operatore).toLowerCase()}.
                         </p>
                         <Button type="button" onClick={invia} disabled={!puo || !pronta} className="gap-2">
                             <Send className="w-4 h-4" /> Manda l’email
