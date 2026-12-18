@@ -375,6 +375,7 @@ export const leggiModulo = (m) => {
     prodotto.finestraSegnalazione = regole.finestra ? prendi('finestraSegnalazione', interoFra(m.finestraSegnalazione, 1, 31, 'Un numero di giorni, da 1 a 31')) : null;
     prodotto.bonificoProprietario = regole.gestioneIncasso && ['dopo_incasso', 'alla_scadenza'].includes(m.bonificoProprietario) ? m.bonificoProprietario : null;
     prodotto.indennizzoAnticipato = regole.gestioneIncasso && ['subito', 'alla_chiusura'].includes(m.indennizzoAnticipato) ? m.indennizzoAnticipato : null;
+    if (prodotto.bonificoProprietario === 'alla_scadenza' && prodotto.indennizzoAnticipato === 'subito') errori.indennizzoAnticipato = 'Non si può pagare due volte lo stesso canone: con «bonifico alla scadenza» l’indennizzo non può essere «subito»';
     prodotto.giorniRitardoIncasso = regole.gestioneIncasso ? prendi('giorniRitardoIncasso', interoFra(m.giorniRitardoIncasso, 1, 60, 'Un numero di giorni, da 1 a 60')) : null;
     prodotto.indennizzoMesiMax = regole.indennizzo ? prendi('indennizzoMesiMax', interoFra(m.indennizzoMesiMax, 1, 60, 'Un numero di mesi, da 1 a 60')) : null;
 

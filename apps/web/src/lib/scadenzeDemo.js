@@ -246,6 +246,7 @@ const fasiDelleFinestre = () => {
 const fasiDelleContestazioni = (statoContestazioni) => CONTESTAZIONI.flatMap(originale => {
     const k = applicaEsitoContestazione(originale, statoContestazioni);
     const c = trovaContrattoAttuale(k.contrattoId);
+    if (!c) return []; // il contratto di una contestazione dei dati di prova non c'è nel database: niente scadenza
     const locale = statoContestazioni[k.id] || {};
     const interna = CONTESTAZIONI_INTERNE[k.id] || {};
     const assegnatario = locale.assegnataA || interna.assegnataA || unico('assistenza');
@@ -397,7 +398,7 @@ const fasiDelleRichiesteDati = () => {
             tipo: 'accesso_dati',
             oggetto: r.codice,
             riferimento: r.codice,
-            dettaglio: `${r.interessato.nome}, ${r.interessato.ruolo} di ${c.immobile.indirizzo} · arrivata ${CANALE_RICHIESTA[r.canale]}`,
+            dettaglio: `${r.interessato.nome}, ${r.interessato.ruolo} di ${c?.immobile?.indirizzo ?? '—'} · arrivata ${CANALE_RICHIESTA[r.canale]}`,
             soggetto: r.interessato.nome,
             assegnatario: addetto,
             decorrenza: r.ricevutaIl,

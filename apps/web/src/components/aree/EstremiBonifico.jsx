@@ -9,7 +9,7 @@ import { fmtEuro } from '@/data/catalogo';
 // e causale si copiano con un tocco, perché sbagliarli vuol dire un bonifico
 // che non si abbina.
 //
-//   <EstremiBonifico bonifico={prodotto.bonifico} importo={47} causale="CRIA Verifica Inquilino · Mario Rossi" />
+//   <EstremiBonifico bonifico={prodotto.bonifico} importo={49} causale="CRIA Verifica Inquilino · Mario Rossi" />
 // ═════════════════════════════════════════════════════════════════════════════
 
 const copia = async (valore, cosa) => {

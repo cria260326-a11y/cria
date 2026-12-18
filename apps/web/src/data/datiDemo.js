@@ -319,4 +319,4 @@ export const documentiDi = (personaId, contratti) => {
     return DOCUMENTI.filter(d => d.personaId === personaId && (d.contrattoId === null || ids.has(d.contrattoId)));
 };
 
-export const indirizzoCompleto = (c) => `${c.immobile.indirizzo}, ${c.immobile.citta}`;
+export const indirizzoCompleto = (c) => (c?.immobile ? `${c.immobile.indirizzo}, ${c.immobile.citta}` : '—');

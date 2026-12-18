@@ -16,7 +16,7 @@ import { PARAMETRI } from '@/data/catalogo';
 import { nomeMese, fmtData, giorniTra, aggiungiGiorni } from '@/lib/formato';
 
 // I-05 — Segnalazioni ricevute. Si contesta solo una segnalazione di mancato
-// pagamento, entro 7 giorni dalla data della segnalazione.
+// pagamento, entro 5 giorni dalla data della segnalazione.
 
 const TIPO = {
     pagato: { etichetta: 'Pagato', classe: 'bg-green-100 text-green-800', icona: CheckCircle2 },

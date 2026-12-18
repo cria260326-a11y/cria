@@ -410,6 +410,7 @@ const controlliIndennizzo = (c, m, p) => {
 const indennizziDiPartenza = () => garanziaDalDatabase()?.indennizzi || INDENNIZZI;
 
 const componiIndennizzi = (s, perPratica) => [...indennizziDiPartenza(), ...s.indennizzi.nuovi]
+    .filter(i => trovaContrattoAttuale(i.contrattoId))
     .map(i => ({ ...i, ...(s.indennizzi.modifiche[i.id] || {}) }))
     .map(i => {
         const c = trovaContrattoAttuale(i.contrattoId);
@@ -580,7 +581,11 @@ const componiPeriodi = (s, pratiche, indennizzi, recuperi, fasi) => {
 // ─── Tutto insieme ────────────────────────────────────────────────────────────
 const componi = (grezzo, rimborsi = []) => {
     const s = { ...vuoto(), ...grezzo };
-    const senzaIndennizzo = [...praticheDiPartenza(), ...s.pratiche.nuove].map(p => componiPratica(p, s));
+    // Le pratiche il cui contratto non c'è (dati di prova, con un database che ha altri contratti) si saltano:
+    // senza contratto la pratica non si può comporre e la pagina restava bianca.
+    const senzaIndennizzo = [...praticheDiPartenza(), ...s.pratiche.nuove]
+        .filter(p => trovaContrattoAttuale(p.contrattoId))
+        .map(p => componiPratica(p, s));
     const perPratica = Object.fromEntries(senzaIndennizzo.map(p => [p.id, p]));
     const indennizzi = componiIndennizzi(s, perPratica);
     const pratiche = senzaIndennizzo

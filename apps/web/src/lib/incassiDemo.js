@@ -564,10 +564,13 @@ export const canoneDelMese = (c, mese, movimenti) => {
 const costruisci = (statoContestazioni, statoRiconciliazione) => {
     const contratti = contrattiAttuali().map(c => applicaContestazioniAlContratto(c, statoContestazioni));
     // Quelle vere del database più quelle dei dati di prova, nella stessa forma.
+    // Una contestazione il cui contratto non c'è (le costanti dei dati di prova, quando il database
+    // ha altri contratti) si salta: senza contratto la scheda non si può costruire e la pagina restava bianca.
     const contestazioni = [
         ...contestazioniAttuali().map(allaFormaDelleSchermate),
         ...CONTESTAZIONI,
-    ].map(k => contestazioneCompleta(k, statoContestazioni))
+    ].filter(k => trovaContrattoAttuale(k.contrattoId))
+        .map(k => contestazioneCompleta(k, statoContestazioni))
         .sort((a, b) => Number(a.chiusa) - Number(b.chiusa) || b.apertaIl.localeCompare(a.apertaIl));
     const movimenti = tuttiIMovimenti(statoRiconciliazione);
     const conProposte = movimenti.map(m => (m.esito ? m : { ...m, proposta: proponiAbbinamento(m, movimenti) }));

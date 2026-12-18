@@ -466,7 +466,7 @@ const ComeFunziona = () => {
     );
 };
 
-// ─── COSA VEDI, E I 47 € ─────────────────────────────────────────────────────
+// ─── COSA VEDI, E I 49 € ─────────────────────────────────────────────────────
 const VediEScali = () => {
     const t = useT();
     const ref = useRef(null);

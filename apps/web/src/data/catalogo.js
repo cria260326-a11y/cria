@@ -44,7 +44,7 @@ export const PRODOTTI = {
         perChi: 'proprietario',
         garanzia: false,
         incassa: 'proprietario',
-        mesiSuRifiuto: null,    // impostabile dalla scheda prodotto
+        mesiSuRifiuto: 12,      // impostabile dalla scheda prodotto
         sintesi: 'Mesi di sola segnalazione, pagati con l’istruttoria respinta. Segnali l’inquilino se non paga, senza garanzia.',
     },
     P4: {
@@ -92,7 +92,7 @@ export const PARAMETRI = {
     giornoScadenzaCanone: 1,
     giorniFinestraCopertura: 5,      // segnalazione del mancato pagamento: copertura attiva
     giornoChiusuraMese: 11,          // dopo, il mese si marca non rilevato
-    giorniContestazione: 7,          // l'inquilino può contestare entro 7 giorni
+    giorniContestazione: 5,          // l'inquilino può contestare entro 5 giorni (uguale al DB: parametri.giorni_contestazione)
     giorniRispostaContestazione: 5,  // CRIA risponde entro 5 giorni
     mesiValiditaCertificato: 6,
     // La riassicurazione vale il 42% della commissione (§9.2): è la quota di

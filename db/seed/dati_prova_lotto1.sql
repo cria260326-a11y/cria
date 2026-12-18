@@ -48,27 +48,34 @@ values ('cand-pr-savona22', 'fisica', 'Sara', 'Neri', null, null, 'NRESRA91E45F2
 insert into public.persone (codice_demo, tipo, nome, cognome, ragione_sociale, partita_iva, codice_fiscale, data_nascita, luogo_nascita, email, telefono, indirizzo, stato_identita)
 values ('sog-stefano-ricci', 'fisica', 'Stefano', 'Ricci', null, null, 'RCCSFN85S03Z600N', '1985-11-03', 'Buenos Aires (Argentina)', 'stefano.ricci@esempio.it', '+39 340 2233445', '{"via":"Viale Monza 140","cap":"20127","citta":"Milano","paese":"Italia","fonte":"casa"}'::jsonb, 'non_caricato');
 
--- Il listino, com'è oggi nel catalogo del codice.
+-- Il listino deciso dal titolare (P0/P4/CERT 49 una tantum, P5 49 l'anno, P6 100 al mese, P7 49 al mese, P1 8%, P2 10%).
+-- P1E non è nel listino deciso ed è stato tolto (fase E): i contratti di prova che lo usavano sono su P1.
 insert into public.prodotti (codice, nome, descrizione, per_cliente, modello_prezzo, percentuale_canone, prezzo, prezzo_annuo, prezzo_mensile, quota_app_annua, garanzia, franchigia_mesi, incassa, attivo, ordine)
-values ('P1', 'CRIA Gestione · nuovo contratto', 'Incassi tu il canone e ogni mese segnali se è arrivato. Se l’inquilino non paga, interviene la garanzia.', 'proprietario', 'percentuale_canone', 8, null, null, null, 47, true, 1, 'proprietario', true, 1)
+values ('P0', 'Istruttoria', 'Si paga sempre. Se è accettata, si scala dal prodotto che scegli (Gestione finanziaria del proprietario o di CRIA). Se è respinta, il contratto parte con la sola segnalazione.', 'proprietario', 'una_tantum', null, 49, null, null, null, false, null, 'non_applicabile', true, 0)
 on conflict (codice) do nothing;
 insert into public.prodotti (codice, nome, descrizione, per_cliente, modello_prezzo, percentuale_canone, prezzo, prezzo_annuo, prezzo_mensile, quota_app_annua, garanzia, franchigia_mesi, incassa, attivo, ordine)
-values ('P1E', 'CRIA Gestione · contratto esistente', 'Per un contratto già in corso: incassi tu, segnali ogni mese, e la garanzia parte dopo una franchigia di 3 mesi.', 'proprietario', 'percentuale_canone', 7, null, null, null, 47, true, 3, 'proprietario', true, 2)
+values ('P1', 'Gestione finanziaria del proprietario', 'Incassi tu il canone e ogni mese segnali se è arrivato. Se l’inquilino non paga, interviene la garanzia.', 'proprietario', 'percentuale_canone', 8, null, null, null, 0, true, 1, 'proprietario', true, 1)
 on conflict (codice) do nothing;
 insert into public.prodotti (codice, nome, descrizione, per_cliente, modello_prezzo, percentuale_canone, prezzo, prezzo_annuo, prezzo_mensile, quota_app_annua, garanzia, franchigia_mesi, incassa, attivo, ordine)
-values ('P2', 'CRIA Completo', 'Incassa CRIA dall’inquilino e ti bonifica il canone. Non devi segnalare nulla. Se l’inquilino non paga, interviene la garanzia.', 'proprietario', 'percentuale_canone', 9, null, null, null, 0, true, 1, 'cria', true, 3)
+values ('P2', 'Gestione finanziaria di CRIA', 'Incassa CRIA dall’inquilino e ti bonifica il canone. Non devi segnalare nulla. Se l’inquilino non paga, interviene la garanzia.', 'proprietario', 'percentuale_canone', 10, null, null, null, 0, true, 1, 'cria', true, 3)
 on conflict (codice) do nothing;
 insert into public.prodotti (codice, nome, descrizione, per_cliente, modello_prezzo, percentuale_canone, prezzo, prezzo_annuo, prezzo_mensile, quota_app_annua, garanzia, franchigia_mesi, incassa, attivo, ordine)
-values ('P5', 'CRIA Segnalazione', 'Segnali i pagamenti e costruisci lo storico dell’inquilino. Senza garanzia.', 'proprietario', 'abbonamento_annuo', null, null, 47, null, null, false, null, 'proprietario', true, 4)
+values ('P5', 'Segnalazione diretta', 'Segnali i pagamenti e costruisci lo storico dell’inquilino. Senza garanzia, senza istruttoria.', 'proprietario', 'abbonamento_annuo', null, null, 49, null, null, false, null, 'proprietario', true, 4)
 on conflict (codice) do nothing;
 insert into public.prodotti (codice, nome, descrizione, per_cliente, modello_prezzo, percentuale_canone, prezzo, prezzo_annuo, prezzo_mensile, quota_app_annua, garanzia, franchigia_mesi, incassa, attivo, ordine)
-values ('P3', 'CRIA Verifica', 'Un’interrogazione sul candidato: semaforo e sintesi, oppure «non abbiamo informazioni».', 'occasionale', 'una_tantum', null, 47, null, null, null, false, null, 'non_applicabile', true, 5)
+values ('P3', 'Segnalazione da istruttoria respinta', 'Mesi di sola segnalazione, pagati con l’istruttoria respinta. Segnali l’inquilino se non paga, senza garanzia.', 'proprietario', 'una_tantum', null, null, null, null, null, false, null, 'proprietario', true, 5)
 on conflict (codice) do nothing;
 insert into public.prodotti (codice, nome, descrizione, per_cliente, modello_prezzo, percentuale_canone, prezzo, prezzo_annuo, prezzo_mensile, quota_app_annua, garanzia, franchigia_mesi, incassa, attivo, ordine)
-values ('P6', 'CRIA Agenzie', 'Abbonamento per interrogare il database mentre selezioni i candidati dei tuoi annunci.', 'agenzia', 'abbonamento_mensile', null, null, null, null, null, false, null, 'non_applicabile', true, 6)
+values ('P6', 'Abbonamento agenzie', 'Abbonamento per interrogare il database mentre selezioni i candidati dei tuoi annunci.', 'agenzia', 'abbonamento_mensile', null, null, null, 100, null, false, null, 'non_applicabile', true, 6)
 on conflict (codice) do nothing;
 insert into public.prodotti (codice, nome, descrizione, per_cliente, modello_prezzo, percentuale_canone, prezzo, prezzo_annuo, prezzo_mensile, quota_app_annua, garanzia, franchigia_mesi, incassa, attivo, ordine)
-values ('P7', 'Certificato su autocandidatura', 'Porti tu la documentazione, CRIA la istruisce e il certificato dichiara da dove viene il dato.', 'inquilino', 'una_tantum', null, 47, null, null, null, false, null, 'non_applicabile', true, 7)
+values ('P7', 'Autocandidatura', 'Abbonamento: carichi ogni mese la ricevuta dell’affitto e il sistema la legge da solo.', 'inquilino', 'abbonamento_mensile', null, null, null, 49, null, false, null, 'non_applicabile', true, 7)
+on conflict (codice) do nothing;
+insert into public.prodotti (codice, nome, descrizione, per_cliente, modello_prezzo, percentuale_canone, prezzo, prezzo_annuo, prezzo_mensile, quota_app_annua, garanzia, franchigia_mesi, incassa, attivo, ordine)
+values ('P4', 'Interrogazione del database', 'Un’interrogazione sul candidato: semaforo e sintesi, oppure «non abbiamo informazioni».', 'occasionale', 'una_tantum', null, 49, null, null, null, false, null, 'non_applicabile', true, 8)
+on conflict (codice) do nothing;
+insert into public.prodotti (codice, nome, descrizione, per_cliente, modello_prezzo, percentuale_canone, prezzo, prezzo_annuo, prezzo_mensile, quota_app_annua, garanzia, franchigia_mesi, incassa, attivo, ordine)
+values ('CERT', 'Certificato', 'Certificato CRIA dell’inquilino, con codice e QR per la verifica pubblica.', 'inquilino', 'una_tantum', null, 49, null, null, null, false, null, 'non_applicabile', true, 9)
 on conflict (codice) do nothing;
 
 -- Gli immobili, con il loro codice e chi ne è titolare.
@@ -240,7 +247,7 @@ insert into public.coperture_mese (contratto_id, mese, stato, segnalata_il)
 select k.id, '2026-09', 'attiva', '2026-09-03'
   from public.contratti k where k.codice = 'CRIA-7Q4K-2M9P';
 insert into public.contratti (codice, codice_demo, immobile_id, prodotto, canone, giorno_scadenza, data_inizio, data_fine, durata_testo, deposito, attivo_dal, stato, stato_prodotto, registrazione_numero, registrazione_data, registrazione_ufficio, storico_inquilini, di_prova)
-select 'CRIA-3HX8-KD5T', 'c-verdi5', i.id, 'P1E', 950, 1, '2023-06-01', '2027-05-31', '4 + 4 anni', 2850, '2025-11-01', 'attivo', 'attivo', 'TMV23T004512000KP', '2023-06-12', 'Agenzia delle Entrate · DP I Milano', '[{"nome":"Paolo Neri","dal":"2019-06-01","al":"2023-05-31"}]'::jsonb, true
+select 'CRIA-3HX8-KD5T', 'c-verdi5', i.id, 'P1', 950, 1, '2023-06-01', '2027-05-31', '4 + 4 anni', 2850, '2025-11-01', 'attivo', 'attivo', 'TMV23T004512000KP', '2023-06-12', 'Agenzia delle Entrate · DP I Milano', '[{"nome":"Paolo Neri","dal":"2019-06-01","al":"2023-05-31"}]'::jsonb, true
   from public.immobili i where i.codice = 'IMM-0006';
 insert into public.posizioni (contratto_id, persona_id, verso, dal, al)
 select k.id, p.id, 'conduttore', '2023-06-01', null
@@ -919,7 +926,7 @@ insert into public.pratiche_immobili (pratica_id, immobile_id, canone)
 select pr.id, i.id, 900 from public.pratiche pr, public.immobili i
  where pr.codice = 'pr-savona22' and i.codice = 'IMM-0007';
 insert into public.pratiche (codice, persona_id, tipo_flusso, prodotto, stato, canone, aperta_il, quota_pagata_il, dati, di_prova)
-select 'pr-bergamo8', p.id, 'AB', 'P1E', 'in_attesa_firma', 1150, '2026-09-01'::timestamptz, '2026-09-01', '{"contratto":"esistente","immobile":{"indirizzo":"Via Bergamo 8","cap":"20135","citta":"Milano","provincia":"MI","lat":45.46128,"lng":9.21079,"tipologia":"Bilocale","mq":62,"catasto":"Foglio 512 · Particella 33 · Sub 4"},"titolarita":"societa","deposito":2300,"inizio":"2024-03-01","durata":"4 + 4 anni","registrazione":{"numero":"TNE24T003411000KF","data":"2024-03-12","ufficio":"Agenzia delle Entrate · DP II Milano"},"documentiProprietario":[{"tipo":"visura_camerale","etichetta":"Visura camerale","stato":"verificato"},{"tipo":"contratto","etichetta":"Contratto di locazione registrato","stato":"verificato"}],"candidato":{"nome":"Irene Fontana","email":"irene.fontana@esempio.it","cellulare":"+39 333 404 5566","invitatoIl":"2026-09-01","ultimoAccesso":"2026-09-04","inquilinoAttuale":true,"token":"bergamo8-if","documenti":[{"tipo":"consenso","etichetta":"Informativa letta e consenso alla valutazione","stato":"caricato"},{"tipo":"identita","etichetta":"Documento d’identità","stato":"caricato"},{"tipo":"codice_fiscale","etichetta":"Codice fiscale","stato":"caricato"},{"tipo":"movimenti_canone","etichetta":"Pagamenti del canone degli ultimi 12 mesi (solo quei movimenti)","stato":"caricato"},{"tipo":"reddito","etichetta":"Documenti di reddito","stato":"caricato"}]},"istruttoria":{"conclusaIl":"2026-09-10","esito":"approvata","nota":"Contratto registrato e pagamenti degli ultimi 12 mesi coerenti con il canone. Franchigia del contratto esistente."},"pagamento":{"pagataIl":"2026-09-14","prezzoCongelato":true}}'::jsonb, true
+select 'pr-bergamo8', p.id, 'AB', 'P1', 'in_attesa_firma', 1150, '2026-09-01'::timestamptz, '2026-09-01', '{"contratto":"esistente","immobile":{"indirizzo":"Via Bergamo 8","cap":"20135","citta":"Milano","provincia":"MI","lat":45.46128,"lng":9.21079,"tipologia":"Bilocale","mq":62,"catasto":"Foglio 512 · Particella 33 · Sub 4"},"titolarita":"societa","deposito":2300,"inizio":"2024-03-01","durata":"4 + 4 anni","registrazione":{"numero":"TNE24T003411000KF","data":"2024-03-12","ufficio":"Agenzia delle Entrate · DP II Milano"},"documentiProprietario":[{"tipo":"visura_camerale","etichetta":"Visura camerale","stato":"verificato"},{"tipo":"contratto","etichetta":"Contratto di locazione registrato","stato":"verificato"}],"candidato":{"nome":"Irene Fontana","email":"irene.fontana@esempio.it","cellulare":"+39 333 404 5566","invitatoIl":"2026-09-01","ultimoAccesso":"2026-09-04","inquilinoAttuale":true,"token":"bergamo8-if","documenti":[{"tipo":"consenso","etichetta":"Informativa letta e consenso alla valutazione","stato":"caricato"},{"tipo":"identita","etichetta":"Documento d’identità","stato":"caricato"},{"tipo":"codice_fiscale","etichetta":"Codice fiscale","stato":"caricato"},{"tipo":"movimenti_canone","etichetta":"Pagamenti del canone degli ultimi 12 mesi (solo quei movimenti)","stato":"caricato"},{"tipo":"reddito","etichetta":"Documenti di reddito","stato":"caricato"}]},"istruttoria":{"conclusaIl":"2026-09-10","esito":"approvata","nota":"Contratto registrato e pagamenti degli ultimi 12 mesi coerenti con il canone. Franchigia del contratto esistente."},"pagamento":{"pagataIl":"2026-09-14","prezzoCongelato":true}}'::jsonb, true
   from public.persone p where p.codice_demo = 'verdi';
 insert into public.pratiche_immobili (pratica_id, immobile_id, canone)
 select pr.id, i.id, 1150 from public.pratiche pr, public.immobili i
