@@ -384,7 +384,7 @@ export const canoniContoTerzi = (mese, oggi = OGGI) => contrattiAttuali()
         };
     });
 
-// I 47 € di CRIA Verifica si scalano dal primo acquisto entro 30 giorni: finché
+// I 49 € di CRIA Verifica si scalano dal primo acquisto entro 30 giorni: finché
 // il credito è aperto, è uno sconto che il cliente può ancora chiedere (§9.7).
 export const creditiVerifica = (verifiche, oggi = OGGI) => {
     const conStato = verifiche.map(v => ({ ...v, statoCredito: statoCredito(v, oggi) }));
