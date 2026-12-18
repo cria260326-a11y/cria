@@ -10,7 +10,7 @@ import { bonificoPronto } from '@/lib/prodottiDemo';
 // il bonifico non si può scegliere.
 //
 //   <MetodiPagamento metodi={['carta', 'bonifico']} valore={metodo} onScegli={setMetodo}
-//       prodotto={prodotto} importo={47} causale="CRIA Verifica Inquilino · Mario Rossi"
+//       prodotto={prodotto} importo={49} causale="CRIA Verifica Inquilino · Mario Rossi"
 //       notaBonifico="La richiesta parte quando il bonifico arriva" />
 // ═════════════════════════════════════════════════════════════════════════════
 

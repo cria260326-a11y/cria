@@ -20,7 +20,7 @@ const ListaContestazioni = ({ contestazioni, contratti, prospettiva, basePath })
                     <p className="text-sm text-muted-foreground mt-1">
                         {prospettiva === 'locatore'
                             ? 'Quando un inquilino contesta una tua segnalazione di mancato pagamento, la trovi qui.'
-                            : 'Puoi contestare una segnalazione di mancato pagamento entro 7 giorni, dalla pagina Segnalazioni.'}
+                            : 'Puoi contestare una segnalazione di mancato pagamento entro 5 giorni, dalla pagina Segnalazioni.'}
                     </p>
                 </CardContent>
             </Card>
