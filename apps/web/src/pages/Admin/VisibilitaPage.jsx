@@ -9,7 +9,7 @@ import IntestazionePagina from '@/components/aree/IntestazionePagina';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import { FUNZIONI } from '@/data/operatori';
 import {
-    DATI, EVENTO_VISIBILITA, LIVELLI, ORDINE_FUNZIONI, caricaLetture, caricaProposte, caricaRegole, decidi, proponi,
+    DATI, VOCI_SOLO_ADMIN, EVENTO_VISIBILITA, LIVELLI, ORDINE_FUNZIONI, caricaLetture, caricaProposte, caricaRegole, decidi, proponi,
 } from '@/lib/visibilitaFonte';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -78,7 +78,9 @@ const VisibilitaPage = () => {
         setLavoro(true);
         try {
             await proponi({ ...scelta, livello, motivo: motivo.trim(), chi: operatoreId });
-            toast.success('Proposta inviata al DPO. La regola cambia solo se la approva.');
+            toast.success(VOCI_SOLO_ADMIN.includes(scelta.dato)
+                ? 'Regola cambiata: per i registri IT decide l’admin.'
+                : 'Proposta inviata al DPO. La regola cambia solo se la approva.');
             setScelta(null);
         } catch (e) {
             toast.error(e.message || 'Proposta non inviata');
@@ -106,7 +108,7 @@ const VisibilitaPage = () => {
             <Helmet><title>Visibilità e accessi · CRIA</title></Helmet>
             <IntestazionePagina
                 titolo="Visibilità e accessi"
-                sottotitolo="Chi vede cosa. Il super admin propone, il DPO approva: finché non approva, la regola non cambia."
+                sottotitolo="Chi vede cosa. Pratiche e documenti: il super admin propone, il DPO approva. Registri IT: decide il super admin da solo."
                 badge={inAttesa.length > 0 && <span className="rounded-full bg-amber-100 text-amber-800 text-xs font-medium px-2.5 py-1">{inAttesa.length} in attesa</span>}
             />
 
@@ -177,7 +179,7 @@ const VisibilitaPage = () => {
             {eAdmin && scelta && (
                 <Card className="border-primary">
                     <CardContent className="p-5 space-y-3">
-                        <h2 className="font-semibold">Proponi un cambiamento</h2>
+                        <h2 className="font-semibold">{VOCI_SOLO_ADMIN.includes(scelta.dato) ? 'Cambia la regola (decide l’admin)' : 'Proponi un cambiamento'}</h2>
                         <p className="text-sm">{nomeFunzione(scelta.funzione)} · {nomeDato(scelta.dato)}</p>
                         <div className="grid gap-2 sm:grid-cols-2">
                             {Object.entries(LIVELLI).map(([k, l]) => (
@@ -187,9 +189,9 @@ const VisibilitaPage = () => {
                                 </label>
                             ))}
                         </div>
-                        <Textarea rows={3} placeholder="Perché? (almeno 10 caratteri: il DPO lo legge)" value={motivo} onChange={e => setMotivo(e.target.value)} />
+                        <Textarea rows={3} placeholder={VOCI_SOLO_ADMIN.includes(scelta.dato) ? 'Perché? (almeno 10 caratteri: resta nello storico)' : 'Perché? (almeno 10 caratteri: il DPO lo legge)'} value={motivo} onChange={e => setMotivo(e.target.value)} />
                         <div className="flex gap-2">
-                            <Button disabled={!motivoOk || lavoro} onClick={invia}>Invia al DPO</Button>
+                            <Button disabled={!motivoOk || lavoro} onClick={invia}>{VOCI_SOLO_ADMIN.includes(scelta.dato) ? 'Applica' : 'Invia al DPO'}</Button>
                             <Button variant="outline" onClick={() => setScelta(null)}>Annulla</Button>
                         </div>
                     </CardContent>
