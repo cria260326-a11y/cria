@@ -2,7 +2,7 @@ import React from 'react';
 import { EyeOff } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { COLORE_PRODOTTO, nomeProdotto } from '@/data/catalogo';
-import { FUNZIONI, nomeOperatore } from '@/data/operatori';
+import { FUNZIONI, nomeOperatore, haFunzione, nomeFunzioni } from '@/data/operatori';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 
 // Pezzi piccoli comuni a vendite, contabilità, indicatori e profilo (O-25, O-27, O-30, O-32).
@@ -66,7 +66,7 @@ export const Cifra = ({ valore, unita, nota }) => (
 // La matrice vera arriva col lotto 6.
 export const useVistaPerFunzione = (funzioniConNomi) => {
     const { operatore } = useOperatoreAttivo();
-    return { operatore, vedeNomi: operatore.funzione === 'admin' || funzioniConNomi.includes(operatore.funzione) };
+    return { operatore, vedeNomi: haFunzione(operatore, 'admin', funzioniConNomi) };
 };
 
 const elenco = (voci) => (voci.length <= 1 ? voci.join('') : `${voci.slice(0, -1).join(', ')} e ${voci[voci.length - 1]}`);
@@ -75,8 +75,8 @@ export const AvvisoSoloAggregati = ({ operatore, funzioniConNomi, cosa = 'i sing
     <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 text-sm">
         <EyeOff className="w-5 h-5 flex-shrink-0 mt-0.5 text-muted-foreground" />
         <p className="text-muted-foreground">
-            <span className="font-medium text-foreground">Stai operando come {nomeOperatore(operatore.id)} · {FUNZIONI[operatore.funzione].etichetta}: vedi solo aggregati, senza nomi.</span>{' '}
-            {operatore.funzione === 'direzione'
+            <span className="font-medium text-foreground">Stai operando come {nomeOperatore(operatore.id)} · {nomeFunzioni(operatore)}: vedi solo aggregati, senza nomi.</span>{' '}
+            {haFunzione(operatore, 'direzione')
                 ? 'Alla direzione il caso singolo non serve: se serve, lo apre su richiesta, come chiunque.'
                 : `Alla tua funzione ${cosa} non servono.`}{' '}
             Il dettaglio lo vedono {elenco(funzioniConNomi.map(f => FUNZIONI[f].etichetta.toLowerCase()))}.
