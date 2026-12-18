@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2, XCircle } from 'lucide-react';
 import AccessoShell, { SCHEDA, TITOLO_STILE } from '@/components/AccessoShell';
 import { useAuth } from '@/contexts/AuthContext.jsx';
+import { registraAccesso } from '@/lib/itFonte';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // RITORNO DA GOOGLE — F-16
@@ -21,7 +22,11 @@ const AuthCallbackPage = () => {
     const nonAttivo = !loading && !persona;
 
     useEffect(() => {
-        if (!errore && persona) navigate('/dashboard', { replace: true });
+        if (!errore && persona) {
+            // Entrata con Google: resta nel registro degli accessi come quella con la password.
+            registraAccesso('entrata', 'pannello (Google)');
+            navigate('/dashboard', { replace: true });
+        }
     }, [errore, persona, navigate]);
 
     return (
