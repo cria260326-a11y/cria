@@ -77,8 +77,8 @@ values (${q(s.id)}, ${q(s.tipo)}, ${q(s.nome || null)}, ${q(s.cognome || null)},
 });
 
 // ─── Prodotti ────────────────────────────────────────────────────────────────
-const MODELLO = { P1: 'percentuale_canone', P1E: 'percentuale_canone', P2: 'percentuale_canone', P5: 'abbonamento_annuo', P3: 'una_tantum', P6: 'abbonamento_mensile', P7: 'una_tantum' };
-const PER_CLIENTE = { P1: 'proprietario', P1E: 'proprietario', P2: 'proprietario', P5: 'proprietario', P3: 'occasionale', P6: 'agenzia', P7: 'inquilino' };
+const MODELLO = { P0: 'una_tantum', P1: 'percentuale_canone', P2: 'percentuale_canone', P3: 'una_tantum', P4: 'una_tantum', P5: 'abbonamento_annuo', P6: 'abbonamento_mensile', P7: 'abbonamento_mensile' };
+const PER_CLIENTE = { P0: 'proprietario', P1: 'proprietario', P2: 'proprietario', P3: 'proprietario', P4: 'occasionale', P5: 'proprietario', P6: 'agenzia', P7: 'inquilino' };
 scrivi('\n-- Il listino, com\'è oggi nel catalogo del codice.');
 Object.entries(C.PRODOTTI).forEach(([codice, p], i) => {
     scrivi(`insert into public.prodotti (codice, nome, descrizione, per_cliente, modello_prezzo, percentuale_canone, prezzo, prezzo_annuo, prezzo_mensile, quota_app_annua, garanzia, franchigia_mesi, incassa, attivo, ordine)

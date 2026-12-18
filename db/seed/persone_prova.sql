@@ -10,6 +10,10 @@
 -- codice_demo è il nome con cui la persona compare nei dati di prova ancora
 -- nel codice (contratti, pratiche, pagamenti) e in «Operi come» di prima.
 
+-- psql non sostituisce :'variabili' dentro un blocco do $$ ... $$: la password si passa
+-- prima con set_config e dentro il blocco si legge con current_setting.
+select set_config('cria.password_prova', :'password_prova', false);
+
 -- ─── Gli account dei colleghi interni ────────────────────────────────────────
 -- I clienti, l'avvocato, la commerciale e l'admin hanno già il loro account.
 do $$
@@ -41,7 +45,7 @@ begin
             email_change_token_current, phone_change, phone_change_token, reauthentication_token,
             is_sso_user, is_anonymous)
         values ('00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated', v.email,
-            extensions.crypt(:'password_prova', extensions.gen_salt('bf', 10)), now(),
+            extensions.crypt(current_setting('cria.password_prova'), extensions.gen_salt('bf', 10)), now(),
             '{"provider":"email","providers":["email"]}'::jsonb,
             jsonb_build_object('nome', v.nome, 'account_demo', true), now(), now(),
             '', '', '', '', '', '', '', '', false, false);
