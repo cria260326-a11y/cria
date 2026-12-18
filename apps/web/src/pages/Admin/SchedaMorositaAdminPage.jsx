@@ -23,7 +23,7 @@ import AccordiPratica from '@/components/admin/garanzia/AccordiPratica';
 import PartiPratica from '@/components/admin/garanzia/PartiPratica';
 import { STATO_INDENNIZZO, STATO_PRATICA, mesiPratica, nomeAvvocato, prossimoPasso } from '@/components/admin/garanzia/stati';
 import { MOROSITA } from '@/data/pratiche';
-import { FUNZIONI, nomeOperatore, haFunzione } from '@/data/operatori';
+import { FUNZIONI, nomeOperatore, haFunzione, colleghiConFunzione } from '@/data/operatori';
 import { COLORE_PRODOTTO, fmtEuro, nomeProdotto } from '@/data/catalogo';
 import { useVistaDoppia } from '@/lib/vistaDoppia';
 import SelettoreVista from '@/components/aree/SelettoreVista';
@@ -79,7 +79,10 @@ const ChiSeNeOccupa = ({ p }) => {
                         {dalGiorno(p.assegnataIl)} · {p.assegnazione === 'automatica' ? 'assegnazione automatica' : 'assegnata dal responsabile'}
                     </span>
                 </Voce>
-                <Voce etichetta="Legale, se il rientro non è rispettato">{nomeOperatore('laura')}</Voce>
+                <Voce etichetta="Legale, se il rientro non è rispettato">
+                    {/* Fase I2: le persone con funzione resp_legale (tutte); in demo quelle dei dati di prova. */}
+                    {colleghiConFunzione('resp_legale').map(o => nomeOperatore(o.id)).join(', ') || '—'}
+                </Voce>
                 {p.stato === 'al_legale' && (
                     <Voce etichetta="Avvocato esterno">
                         {nomeAvvocato(p.legale.avvocatoId)}
