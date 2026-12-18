@@ -1,7 +1,7 @@
 import { Banknote, HandCoins, Percent, Undo2 } from 'lucide-react';
 import { OGGI } from '@/data/datiDemo';
 import { trovaPersonaDemo } from '@/data/personeDemo';
-import { avvocatiCaricati } from '@/lib/avvocatoFonte';
+import { trovaAvvocato } from '@/lib/avvocatoFonte';
 import { nomeOperatore } from '@/data/operatori';
 import { fmtEuro } from '@/data/catalogo';
 import { nomeMese } from '@/lib/formato';
@@ -104,7 +104,8 @@ export const quantoManca = (mancano, calendario) => {
 export const nomeAvvocato = (personaId) => {
     const p = trovaPersonaDemo(personaId);
     if (p) return `Avv. ${p.nome} ${p.cognome}`;
-    const vero = avvocatiCaricati().find(a => a.codice === personaId || a.id === personaId);
+    // Fase I: codice demo, id della persona o id dell'account (avvocati_nomi, file 88).
+    const vero = trovaAvvocato(personaId);
     return vero ? `Avv. ${vero.nome}` : '—';
 };
 
