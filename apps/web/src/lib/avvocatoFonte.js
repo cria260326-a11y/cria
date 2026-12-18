@@ -38,6 +38,46 @@ export const caricaAvvocati = async () => {
     try { avvocatiNoti = (await chiama('avvocati_elenco')) || []; } catch { avvocatiNoti = avvocatiNoti || []; }
     return avvocatiNoti;
 };
+// ─── Il nome dell'avvocato, ovunque compaia (fase I) ──────────────────────────
+// In dati.passaggiLegale l'avvocato è id_con_account(persona): codice demo per
+// le persone di prova, uuid della persona per quelle vere. Il nome si cerca per
+// codice, id della persona o id dell'account. I nomi li legge chiunque lavori
+// dentro CRIA (avvocati_nomi, db/schema/88), non solo l'ufficio legale.
+let nomiNoti = null;
+let nomiInArrivo = null;
+const EVENTO_NOMI = 'cria:nomi-avvocati';
+export const trovaAvvocato = (chiave) => {
+    if (!chiave) return null;
+    const k = String(chiave);
+    const tutti = [...(nomiNoti || []), ...avvocatiCaricati()];
+    return tutti.find(a => a.codice === k || a.id === k || (a.utente && a.utente === k)) || null;
+};
+export const caricaNomiAvvocati = () => {
+    if (MODO_DEMO || !supabase) { nomiNoti = AVVOCATI_DEMO; return Promise.resolve(nomiNoti); }
+    if (!nomiInArrivo) {
+        nomiInArrivo = chiama('avvocati_nomi')
+            .then(x => { nomiNoti = x || []; })
+            .catch(() => { nomiNoti = nomiNoti || []; })
+            .then(() => {
+                try { window.dispatchEvent(new Event(EVENTO_NOMI)); } catch { /* fuori dal browser */ }
+                return nomiNoti;
+            });
+    }
+    return nomiInArrivo;
+};
+export const scordaNomiAvvocati = () => { nomiNoti = null; nomiInArrivo = null; };
+// Fa ridisegnare la pagina quando i nomi arrivano.
+export const useNomiAvvocati = () => {
+    const [giro, setGiro] = useState(0);
+    useEffect(() => {
+        const ridisegna = () => setGiro(g => g + 1);
+        window.addEventListener(EVENTO_NOMI, ridisegna);
+        caricaNomiAvvocati();
+        return () => window.removeEventListener(EVENTO_NOMI, ridisegna);
+    }, []);
+    return giro;
+};
+
 export const useAvvocati = () => {
     const [elenco, setElenco] = useState(avvocatiCaricati);
     useEffect(() => {

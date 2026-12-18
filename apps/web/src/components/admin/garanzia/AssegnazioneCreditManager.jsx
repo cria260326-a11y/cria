@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { Route } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AzioneGaranzia from './AzioneGaranzia';
-import { nomeOperatore, operatoriConFunzione } from '@/data/operatori';
+import { nomeOperatore, colleghiConFunzione } from '@/data/operatori';
 import { useOperatoreAttivo } from '@/lib/operatoreAttivo';
 import { impostaAssegnazione, useAssegnazioneCreditManager, useGaranzia } from '@/lib/garanziaDemo';
 
@@ -13,7 +13,7 @@ const AssegnazioneCreditManager = () => {
     const { operatoreId } = useOperatoreAttivo();
     const { pratiche } = useGaranzia();
     const attuale = useAssegnazioneCreditManager();
-    const credit = operatoriConFunzione('istruttoria');
+    const credit = colleghiConFunzione('istruttoria');
     const [modo, setModo] = useState(attuale.modo);
     const [gestore, setGestore] = useState(attuale.gestore || credit[0]?.id || '');
     useEffect(() => { setModo(attuale.modo); if (attuale.gestore) setGestore(attuale.gestore); }, [attuale.modo, attuale.gestore]);

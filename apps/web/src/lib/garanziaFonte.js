@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase, MODO_DEMO } from '@/lib/supabase';
+import { scordaNomiAvvocati } from '@/lib/avvocatoFonte';
+import { scordaPersonale } from '@/lib/colleghiFonte';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // LA GARANZIA, DAL DATABASE
@@ -37,6 +39,8 @@ export const caricaGaranzia = async () => {
 };
 
 export const scordaGaranzia = () => {
+    scordaNomiAvvocati();
+    scordaPersonale();
     caricata = null;
     inCorso = null;
     annuncia();

@@ -15,6 +15,8 @@
 // livello: operatore · responsabile · direzione · controllo
 // I reparti (Flussi della pratica v3, §1). Il commerciale e le agenzie hanno il
 // loro ruolo a parte, non sono una funzione interna.
+import { MODO_DEMO } from '@/lib/supabase';
+
 export const REPARTI = {
     prodotti: 'Prodotti',
     marketing: 'Marketing',
@@ -180,10 +182,38 @@ export const registraOperatore = (o) => {
     const esiste = OPERATORI.find(x => x.id === o.id);
     if (!esiste) OPERATORI.push(o);
     else if (o.funzioni?.length) Object.assign(esiste, { funzione: o.funzioni[0], funzioni: o.funzioni });
+    if (!MODO_DEMO_OPERATORI) confermati.add(o.id);
     return o.id;
 };
 
-export const trovaOperatore = (id) => (id === 'admin' ? AMMINISTRATORE : OPERATORI.find(o => o.id === id) || null);
+// ─── Il personale vero (fase I2) ──────────────────────────────────────────────
+// Fuori dalla demo gli elenchi per funzione (chi è responsabile legale, i
+// gestori pratiche fra cui scegliere…) contengono SOLO le persone che il
+// database conferma (personale_nomi, db/schema/88), non i colleghi dei dati di
+// prova. Le persone vere si trovano anche per id della persona e dell'account.
+const MODO_DEMO_OPERATORI = MODO_DEMO;
+const confermati = new Set();
+const alias = new Map();                  // id persona / id account → codice
+export const impostaPersonaleReale = (lista = []) => {
+    lista.forEach(x => {
+        const codice = x.codice || x.id;
+        [x.id, x.utente].filter(Boolean).forEach(k => { if (k !== codice) alias.set(String(k), codice); });
+        const funzioni = Array.isArray(x.funzioni) ? x.funzioni : [];
+        const esiste = OPERATORI.find(o => o.id === codice);
+        const dati = { nome: x.nome || '', cognome: x.cognome || '', funzione: funzioni[0] || null, funzioni };
+        if (codice === 'admin') return;
+        if (esiste) Object.assign(esiste, dati);
+        else OPERATORI.push({ id: codice, email: null, responsabile: null, ...dati });
+        confermati.add(codice);
+    });
+};
+
+export const trovaOperatore = (id) => {
+    if (id === 'admin') return AMMINISTRATORE;
+    const chiave = alias.get(String(id)) || id;
+    if (chiave === 'admin') return AMMINISTRATORE;
+    return OPERATORI.find(o => o.id === chiave) || null;
+};
 
 export const nomeOperatore = (id) => {
     const o = trovaOperatore(id);
@@ -215,4 +245,10 @@ export const ilPiuAmpio = (o, calcola, ordine) => {
 export const nomeFunzioni = (o) => funzioniDi(o).map(f => FUNZIONI[f]?.etichetta || f).join(' + ');
 
 export const operatoriConFunzione = (...funzioni) => OPERATORI.filter(o => haFunzione(o, funzioni));
+// Fase I2: lo stesso, ma fuori dalla demo SOLO con le persone che il database
+// conferma (personale_nomi, lib/colleghiFonte): niente colleghi dei dati di prova.
+// Usato nelle pagine della garanzia e della morosità.
+export const colleghiConFunzione = (...funzioni) => OPERATORI
+    .filter(o => MODO_DEMO_OPERATORI || confermati.has(o.id))
+    .filter(o => haFunzione(o, funzioni));
 
